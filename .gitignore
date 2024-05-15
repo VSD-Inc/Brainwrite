@@ -35,4 +35,5 @@ typings/
 .yarn-integrity
 
 #key-pairs:
-.pem
+*.pem
+Brainwrite Pair.pem
