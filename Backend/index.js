@@ -1,12 +1,9 @@
-import express, { query } from "express";
+import express from "express";
 import cors from 'cors';
 import { connect, disconnect } from './Database/mongoDBServer.js';
-//import { BackendErrorType } from "./src/BackendError.js";
-//import bodyParser from 'body-parser';
+import path from 'path'; // Use import instead of require
 
-// Import the abstracted helper functions from the other files
 const app = express();
-const path = require('path')
 app.use(cors());
 const port = process.env.PORT || 3000;
 
@@ -29,7 +26,7 @@ function isValidQuery(queryList) {
  * @param {Object} post - The post object.
  * @param {string} ratingType - The type of rating (like or dislike).
  * @returns {boolean} - Returns true if the user has not already liked or disliked the post, false otherwise.
-*/
+ */
 // function validateRating(user, post, ratingType) {
 //     let likes = post.likes_list;
 //     let dislikes = post.dislikes_list;
@@ -92,7 +89,7 @@ app.use((error, req, res, next) => {
 let server;
 
 export async function start() {
-    console.log("Starting...")
+    console.log("Starting...");
     if (server)
         return;
     //await connect();
