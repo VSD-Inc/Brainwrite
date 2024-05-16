@@ -40,7 +40,7 @@ jobs:
         run: |
           echo "${{ secrets.AWS_SSH_KEY }}" | tr -d '\r' > /tmp/aws_ssh_key
           chmod 600 /tmp/aws_ssh_key
-          scp -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key -r Backend/* ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }}:~/Backend
+          scp -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key -r Backend/* ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }}:~/Brainwrite/Backend
 
       - name: Deploy frontend build to AWS EC2
         env:
@@ -49,7 +49,10 @@ jobs:
         run: |
           echo "${{ secrets.AWS_SSH_KEY }}" | tr -d '\r' > /tmp/aws_ssh_key
           chmod 600 /tmp/aws_ssh_key
-          scp -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key -r frontend/build/* ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }}:/var/www/html
+          scp -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key -r frontend/build/* ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }}:/tmp/frontend_build
+          ssh -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }} << 'EOF'
+            sudo cp -r /tmp/frontend_build/* /var/www/html
+          EOF
 
       - name: Restart services on AWS EC2
         env:
@@ -59,10 +62,10 @@ jobs:
           echo "${{ secrets.AWS_SSH_KEY }}" | tr -d '\r' > /tmp/aws_ssh_key
           chmod 600 /tmp/aws_ssh_key
           ssh -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }} << 'EOF'
-            cd ~/Backend
+            cd ~/Brainwrite/Backend
             pm2 stop index || true
             pm2 delete index || true
             npm install --production
-            pm2 start index.js --name "Backend"
+            pm2 start index.js --name "backend"
             sudo systemctl restart nginx
           EOF
