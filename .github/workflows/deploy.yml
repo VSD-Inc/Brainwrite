@@ -38,21 +38,27 @@ jobs:
           AWS_SSH_KEY: ${{ secrets.AWS_SSH_KEY }}
           AWS_EC2_PUBLIC_IP: ${{ secrets.AWS_EC2_PUBLIC_IP }}
         run: |
-          scp -i $AWS_SSH_KEY -r Backend/* ec2-user@$AWS_EC2_PUBLIC_IP:~/backend
+          echo "${{ secrets.AWS_SSH_KEY }}" > /tmp/aws_ssh_key
+          chmod 600 /tmp/aws_ssh_key
+          scp -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key -r Backend/* ec2-user@${{ secrets.AWS_EC2_PUBLIC_IP }}:~/backend
 
       - name: Deploy frontend build to AWS EC2
         env:
           AWS_SSH_KEY: ${{ secrets.AWS_SSH_KEY }}
           AWS_EC2_PUBLIC_IP: ${{ secrets.AWS_EC2_PUBLIC_IP }}
         run: |
-          scp -i $AWS_SSH_KEY -r frontend/build/* ec2-user@$AWS_EC2_PUBLIC_IP:/var/www/html
+          echo "${{ secrets.AWS_SSH_KEY }}" > /tmp/aws_ssh_key
+          chmod 600 /tmp/aws_ssh_key
+          scp -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key -r frontend/build/* ec2-user@${{ secrets.AWS_EC2_PUBLIC_IP }}:/var/www/html
 
       - name: Restart services on AWS EC2
         env:
           AWS_SSH_KEY: ${{ secrets.AWS_SSH_KEY }}
           AWS_EC2_PUBLIC_IP: ${{ secrets.AWS_EC2_PUBLIC_IP }}
         run: |
-          ssh -i $AWS_SSH_KEY ec2-user@$AWS_EC2_PUBLIC_IP << 'EOF'
+          echo "${{ secrets.AWS_SSH_KEY }}" > /tmp/aws_ssh_key
+          chmod 600 /tmp/aws_ssh_key
+          ssh -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key ec2-user@${{ secrets.AWS_EC2_PUBLIC_IP }} << 'EOF'
             cd ~/backend
             pm2 stop index || true
             pm2 delete index || true
