@@ -1,11 +1,12 @@
 import express, { query } from "express";
 import cors from 'cors';
-import { connect, disconnect } from './Database/MongoDBServer.js';
+import { connect, disconnect } from './Database/mongoDBServer.js';
 //import { BackendErrorType } from "./src/BackendError.js";
 //import bodyParser from 'body-parser';
 
 // Import the abstracted helper functions from the other files
 const app = express();
+const path = require('path')
 app.use(cors());
 const port = process.env.PORT || 3000;
 
