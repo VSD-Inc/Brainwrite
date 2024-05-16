@@ -65,7 +65,7 @@ jobs:
             cd ~/Brainwrite/Backend
             pm2 stop index || true
             pm2 delete index || true
-            npm install --production
-            pm2 start index.js --name "backend"
+            pm2 start index.js --name "backend" -f
+            sudo systemctl daemon-reload
             sudo systemctl restart nginx
           EOF
