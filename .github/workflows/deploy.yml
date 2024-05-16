@@ -18,24 +18,27 @@ jobs:
         with:
           node-version: '14'
 
-      - name: Install dependencies for backend
-        working-directory: backend
-        run: npm install
+      - name: Install dependencies for Backend
+        run: |
+          cd Backend
+          npm install
 
       - name: Install dependencies for frontend
-        working-directory: frontend
-        run: npm install
+        run: |
+          cd frontend
+          npm install
 
       - name: Build frontend
-        working-directory: frontend
-        run: npm run build
+        run: |
+          cd frontend
+          npm run build
 
-      - name: Deploy backend to AWS EC2
+      - name: Deploy Backend to AWS EC2
         env:
           AWS_SSH_KEY: ${{ secrets.AWS_SSH_KEY }}
           AWS_EC2_PUBLIC_IP: ${{ secrets.AWS_EC2_PUBLIC_IP }}
         run: |
-          scp -i $AWS_SSH_KEY -r backend/* ec2-user@$AWS_EC2_PUBLIC_IP:~/backend
+          scp -i $AWS_SSH_KEY -r Backend/* ec2-user@$AWS_EC2_PUBLIC_IP:~/backend
 
       - name: Deploy frontend build to AWS EC2
         env:
