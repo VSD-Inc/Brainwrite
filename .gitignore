@@ -37,3 +37,5 @@ typings/
 #key-pairs:
 *.pem
 Brainwrite Pair.pem
+aws_ssh_key
+aws_public_key.pub
