@@ -33,13 +33,13 @@ jobs:
           cd frontend
           npm run build
 
-      - name: Debug Secrets
-        env:
-          AWS_EC2_PUBLIC_IP: ${{ secrets.AWS_EC2_PUBLIC_IP }}
-        run: |
-          echo "EC2 Public IP: $AWS_EC2_PUBLIC_IP"
-          echo "Unmasked EC2 Public IP: $AWS_EC2_PUBLIC_IP"  # Debugging step
-          hostname $AWS_EC2_PUBLIC_IP
+      # - name: Debug Secrets
+      #   env:
+      #     AWS_EC2_PUBLIC_IP: ${{ secrets.AWS_EC2_PUBLIC_IP }}
+      #   run: |
+      #     echo "EC2 Public IP: $AWS_EC2_PUBLIC_IP"
+      #     echo "Unmasked EC2 Public IP: $AWS_EC2_PUBLIC_IP"  # Debugging step
+      #     hostname $AWS_EC2_PUBLIC_IP
 
       - name: Deploy Backend to AWS EC2
         env:
