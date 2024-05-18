@@ -38,6 +38,8 @@ jobs:
           AWS_EC2_PUBLIC_IP: ${{ secrets.AWS_EC2_PUBLIC_IP }}
         run: |
           echo "EC2 Public IP: $AWS_EC2_PUBLIC_IP"
+          UNSAFE_AWS_EC2_PUBLIC_IP=${{ secrets.AWS_EC2_PUBLIC_IP }}
+          echo "Unmasked EC2 Public IP: $UNSAFE_AWS_EC2_PUBLIC_IP"
 
       - name: Deploy Backend to AWS EC2
         env:
@@ -57,7 +59,7 @@ jobs:
           chmod 600 /tmp/aws_ssh_key
           ssh -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }} "mkdir -p /tmp/frontend_build"
           scp -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key -r frontend/build/* ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }}:/tmp/frontend_build
-          ssh -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }} << 'EOF'
+          ssh -o StrictHostKeyChecking-no -i /tmp/aws_ssh_key ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }} << 'EOF'
             sudo cp -r /tmp/frontend_build/* /var/www/html
           EOF
 
