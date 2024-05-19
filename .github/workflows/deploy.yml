@@ -41,12 +41,20 @@ jobs:
           echo "${{ secrets.AWS_SSH_KEY }}" | tr -d '\r' > /tmp/aws_ssh_key
           chmod 600 /tmp/aws_ssh_key
           ssh -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }} << 'EOF'
+            echo "Listing home directory before cleanup"
+            ls -al ~
             echo "Listing Backend directory before cleanup"
-            ls -al ~/Brainwrite/Backend
+            ls -al ~/Brainwrite/Backend || echo "Backend directory does not exist"
             rm -rf ~/Brainwrite/Backend
             mkdir -p ~/Brainwrite/Backend
           EOF
           rsync -avz -e "ssh -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key" Backend/ ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }}:~/Brainwrite/Backend
+          ssh -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }} << 'EOF'
+            cd ~/Brainwrite/Backend
+            npm install
+            echo "Listing Backend directory after deployment"
+            ls -al ~/Brainwrite/Backend
+          EOF
 
       - name: Deploy frontend build to AWS EC2
         env:
@@ -65,6 +73,8 @@ jobs:
           ssh -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }} << 'EOF'
             sudo cp -r /tmp/frontend_build/* /var/www/html
             sudo rm -rf /tmp/frontend_build
+            sudo chown -R www-data:www-data /var/www/html
+            sudo chmod -R 755 /var/www/html
             echo "Listing /var/www/html after deployment"
             sudo ls -al /var/www/html
           EOF
@@ -77,10 +87,17 @@ jobs:
           echo "${{ secrets.AWS_SSH_KEY }}" | tr -d '\r' > /tmp/aws_ssh_key
           chmod 600 /tmp/aws_ssh_key
           ssh -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }} << 'EOF'
+            echo "Restarting Backend service"
             cd ~/Brainwrite/Backend
             pm2 stop index || true
             pm2 delete index || true
             pm2 start index.js --name "index" -f
+            echo "Restarting Nginx"
             sudo systemctl daemon-reload
             sudo systemctl restart nginx
+            sudo nginx -s reload
+            echo "Listing Backend processes"
+            pm2 list
+            echo "Listing Nginx status"
+            sudo systemctl status nginx
           EOF
