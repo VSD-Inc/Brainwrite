@@ -54,6 +54,8 @@ jobs:
             npm install
             echo "Listing Backend directory after deployment"
             ls -al ~/Brainwrite/Backend
+            echo "Checking Backend files"
+            md5sum ~/Brainwrite/Backend/*
           EOF
 
       - name: Deploy frontend build to AWS EC2
@@ -70,13 +72,15 @@ jobs:
             mkdir -p /tmp/frontend_build
           EOF
           rsync -avz -e "ssh -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key" frontend/build/ ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }}:/tmp/frontend_build
-          ssh -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }} << 'EOF'
+          ssh -o StrictHostKeyChecking-no -i /tmp/aws_ssh_key ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }} << 'EOF'
             sudo cp -r /tmp/frontend_build/* /var/www/html
             sudo rm -rf /tmp/frontend_build
             sudo chown -R www-data:www-data /var/www/html
             sudo chmod -R 755 /var/www/html
             echo "Listing /var/www/html after deployment"
             sudo ls -al /var/www/html
+            echo "Checking Frontend files"
+            sudo md5sum /var/www/html/*
           EOF
 
       - name: Restart services on AWS EC2
@@ -86,7 +90,7 @@ jobs:
         run: |
           echo "${{ secrets.AWS_SSH_KEY }}" | tr -d '\r' > /tmp/aws_ssh_key
           chmod 600 /tmp/aws_ssh_key
-          ssh -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }} << 'EOF'
+          ssh -o StrictHostKeyChecking-no -i /tmp/aws_ssh_key ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }} << 'EOF'
             echo "Restarting Backend service"
             cd ~/Brainwrite/Backend
             pm2 stop index || true
@@ -100,4 +104,8 @@ jobs:
             pm2 list
             echo "Listing Nginx status"
             sudo systemctl status nginx
+            echo "Checking running Node processes"
+            ps aux | grep node
+            echo "Checking Nginx configuration"
+            sudo nginx -T
           EOF
