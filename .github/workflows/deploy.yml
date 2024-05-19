@@ -41,10 +41,6 @@ jobs:
           echo "${{ secrets.AWS_SSH_KEY }}" | tr -d '\r' > /tmp/aws_ssh_key
           chmod 600 /tmp/aws_ssh_key
           ssh -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }} << 'EOF'
-            echo "Listing home directory before cleanup"
-            ls -al ~
-            echo "Listing Backend directory before cleanup"
-            ls -al ~/Brainwrite/Backend || echo "Backend directory does not exist"
             rm -rf ~/Brainwrite/Backend
             mkdir -p ~/Brainwrite/Backend
           EOF
@@ -52,10 +48,6 @@ jobs:
           ssh -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }} << 'EOF'
             cd ~/Brainwrite/Backend
             npm install
-            echo "Listing Backend directory after deployment"
-            ls -al ~/Brainwrite/Backend
-            echo "Checking Backend files"
-            find ~/Brainwrite/Backend -type f -exec md5sum {} +
           EOF
 
       - name: Deploy frontend build to AWS EC2
@@ -66,21 +58,12 @@ jobs:
           echo "${{ secrets.AWS_SSH_KEY }}" | tr -d '\r' > /tmp/aws_ssh_key
           chmod 600 /tmp/aws_ssh_key
           ssh -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }} << 'EOF'
-            echo "Listing /home/ubuntu/Brainwrite/frontend/build before cleanup"
-            sudo ls -al /home/ubuntu/Brainwrite/frontend/build
             sudo rm -rf /home/ubuntu/Brainwrite/frontend/build/*
-            mkdir -p /tmp/frontend_build
           EOF
-          rsync -avz -e "ssh -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key" frontend/build/ ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }}:/tmp/frontend_build
+          rsync -avz -e "ssh -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key" frontend/build/ ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }}:/home/ubuntu/Brainwrite/frontend/build
           ssh -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }} << 'EOF'
-            sudo cp -r /tmp/frontend_build/* /home/ubuntu/Brainwrite/frontend/build
-            sudo rm -rf /tmp/frontend_build
-            sudo chown -R ubuntu:www-data /home/ubuntu/Brainwrite/frontend/build
+            sudo chown -R www-data:www-data /home/ubuntu/Brainwrite/frontend/build
             sudo chmod -R 755 /home/ubuntu/Brainwrite/frontend/build
-            echo "Listing /home/ubuntu/Brainwrite/frontend/build after deployment"
-            sudo ls -al /home/ubuntu/Brainwrite/frontend/build
-            echo "Checking Frontend files"
-            sudo find /home/ubuntu/Brainwrite/frontend/build -type f -exec md5sum {} +
           EOF
 
       - name: Restart services on AWS EC2
@@ -91,27 +74,16 @@ jobs:
           echo "${{ secrets.AWS_SSH_KEY }}" | tr -d '\r' > /tmp/aws_ssh_key
           chmod 600 /tmp/aws_ssh_key
           ssh -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }} << 'EOF'
-            echo "Restarting Backend service"
             cd ~/Brainwrite/Backend
             pm2 stop index || true
             pm2 delete index || true
             pm2 start index.js --name "index" -f
-            echo "Clearing Nginx cache"
             sudo rm -rf /var/cache/nginx/*
-            echo "Restarting Nginx"
             sudo systemctl daemon-reload
             sudo systemctl restart nginx
             sudo nginx -s reload
-            echo "Listing Backend processes"
             pm2 list
-            echo "Listing Nginx status"
             sudo systemctl status nginx
-            echo "Checking running Node processes"
-            ps aux | grep node
-            echo "Checking Nginx configuration"
             sudo nginx -T
-            echo "Checking Nginx access log"
-            sudo tail -n 50 /var/log/nginx/access.log
-            echo "Checking Nginx error log"
             sudo tail -n 50 /var/log/nginx/error.log
           EOF
