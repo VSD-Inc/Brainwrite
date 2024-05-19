@@ -8,7 +8,7 @@ function App() {
         <img src={logo} className="App-logo" alt="logo" />
         <p>
           Edit <code>src/App.js</code> and save to reload.
-          Also, Hello World! Website coming soon! Test 12! 
+          Also, Hello World! Website coming soon! NEIGHBOT! 
         </p>
         <a
           className="App-link"
