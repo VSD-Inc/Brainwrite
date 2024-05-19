@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - main
+      - dev  # Add this for development branch
 
 jobs:
-  deploy:
+  deploy-prod:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     steps:
@@ -33,7 +35,7 @@ jobs:
           cd frontend
           npm run build
 
-      - name: Deploy Backend to AWS EC2
+      - name: Deploy Backend to AWS EC2 (Prod)
         env:
           AWS_SSH_KEY: ${{ secrets.AWS_SSH_KEY }}
           AWS_EC2_PUBLIC_IP: ${{ secrets.AWS_EC2_PUBLIC_IP }}
@@ -50,7 +52,7 @@ jobs:
             npm install
           EOF
 
-      - name: Deploy frontend build to AWS EC2
+      - name: Deploy frontend build to AWS EC2 (Prod)
         env:
           AWS_SSH_KEY: ${{ secrets.AWS_SSH_KEY }}
           AWS_EC2_PUBLIC_IP: ${{ secrets.AWS_EC2_PUBLIC_IP }}
@@ -58,6 +60,8 @@ jobs:
           echo "${{ secrets.AWS_SSH_KEY }}" | tr -d '\r' > /tmp/aws_ssh_key
           chmod 600 /tmp/aws_ssh_key
           ssh -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }} << 'EOF'
+            sudo chown -R ubuntu:www-data /home/ubuntu/Brainwrite/frontend/build
+            sudo chmod -R 775 /home/ubuntu/Brainwrite/frontend/build
             sudo rm -rf /home/ubuntu/Brainwrite/frontend/build/*
           EOF
           rsync -avz -e "ssh -o StrictHostKeyChecking=no -i /tmp/aws_ssh_key" frontend/build/ ubuntu@${{ secrets.AWS_EC2_PUBLIC_IP }}:/home/ubuntu/Brainwrite/frontend/build
@@ -66,7 +70,7 @@ jobs:
             sudo chmod -R 755 /home/ubuntu/Brainwrite/frontend/build
           EOF
 
-      - name: Restart services on AWS EC2
+      - name: Restart services on AWS EC2 (Prod)
         env:
           AWS_SSH_KEY: ${{ secrets.AWS_SSH_KEY }}
           AWS_EC2_PUBLIC_IP: ${{ secrets.AWS_EC2_PUBLIC_IP }}
