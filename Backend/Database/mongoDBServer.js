@@ -1,32 +1,33 @@
-import mongoose from 'mongoose';
-import dotenv from 'dotenv';
+/** @format */
 
-dotenv.config();
+import mongoose from "mongoose";
+import dotenv from "dotenv";
 
-const db = process.env.JEST_WORKER_ID === undefined ? "SocialRhythmnDB" : "SocialRhythmnDBTest"
+dotenv.config(); // This should load environment variables from .env file
+
+const username = process.env.DB_USERNAME;
 const password = process.env.DB_PASSWORD;
-const uri = 'mongodb+srv://gouweijan:' + password + `@socialrhythmdb.fupvhxa.mongodb.net/${db}?retryWrites=true&w=majority&appName=SocialRhythmDBTest`;
+const cluster = process.env.DB_CLUSTER;
+const dbName = process.env.DB_NAME;
+
+const uri = `mongodb+srv://${username}:${password}@${cluster}/${dbName}?retryWrites=true&w=majority`;
 
 async function connect() {
-    try {
-        await mongoose.connect(uri);
-        console.log(`Connected to MongoDB using ${db}`);
-
-    } catch (error) {
-        console.error(error);
-    }
+  try {
+    await mongoose.connect(uri);
+    console.log(`Connected to MongoDB using database ${dbName}`);
+  } catch (error) {
+    console.error("Error connecting to MongoDB:", error);
+  }
 }
 
 async function disconnect() {
-    try {
-        await mongoose.disconnect();
-        console.log("Disconnected from MongoDB");
-
-    } catch (error) {
-        console.error(error);
-    }
+  try {
+    await mongoose.disconnect();
+    console.log("Disconnected from MongoDB");
+  } catch (error) {
+    console.error("Error disconnecting from MongoDB:", error);
+  }
 }
 
 export { connect, disconnect };
-
-

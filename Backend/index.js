@@ -1,6 +1,8 @@
+/** @format */
+
 import express from "express";
-import cors from 'cors';
-import { connect, disconnect } from './Database/mongoDBServer.js';
+import cors from "cors";
+import { connect, disconnect } from "./Database/mongoDBServer.js";
 //import path from 'path';
 
 const app = express();
@@ -8,7 +10,7 @@ app.use(cors());
 const port = process.env.PORT || 3000;
 
 app.get("/", (request, response) => {
-    response.send({ worked: true });
+  response.send({ worked: true });
 });
 
 /**
@@ -17,7 +19,7 @@ app.get("/", (request, response) => {
  * @returns {boolean} - Returns true if all query fields are present, false otherwise.
  */
 function isValidQuery(queryList) {
-    return queryList.every(field => field !== undefined);
+  return queryList.every((field) => field !== undefined);
 }
 
 /**
@@ -78,10 +80,11 @@ function isValidQuery(queryList) {
 
 // Handles errors thrown to Express
 app.use((error, req, res, next) => {
-    const msg = error.message !== undefined ? error.message : "Something went wrong.";
-    const status = error.status !== undefined ? error.status : 700;
-    console.error(error);
-    res.status(status).send(msg);
+  const msg =
+    error.message !== undefined ? error.message : "Something went wrong.";
+  const status = error.status !== undefined ? error.status : 700;
+  console.error(error);
+  res.status(status).send(msg);
 });
 
 // Launch server
@@ -89,16 +92,17 @@ app.use((error, req, res, next) => {
 let server;
 
 export async function start() {
-    console.log("Starting...");
-    if (server)
-        return;
-    //await connect();
-    server = app.listen(port, () => console.log(`App is running on port ${port}`));
+  console.log("Starting...");
+  if (server) return;
+  await connect();
+  server = app.listen(port, () =>
+    console.log(`App is running on port ${port}`)
+  );
 }
 
 export async function stop() {
-    server.close();
-    //await disconnect();
+  server.close();
+  await disconnect();
 }
 
 await start();
