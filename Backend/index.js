@@ -7,9 +7,12 @@ import { connect, disconnect } from "./Database/mongoDBServer.js";
 
 const app = express();
 app.use(cors());
-const port = process.env.PORT || 3000;
+const port = process.env.PORT || 4000;
 
 app.get("/", (request, response) => {
+  response.send({ worked: true });
+});
+app.get("/test", (request, response) => {
   response.send({ worked: true });
 });
 
