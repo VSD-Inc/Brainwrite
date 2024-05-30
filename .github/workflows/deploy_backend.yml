@@ -27,4 +27,4 @@ jobs:
       - name: Pull image from Docker Hub
         uses: docker pull vesidious/brainwrite-backend:latest
       - name: Run Docker Container
-        uses: docker run -d -p 3000:3000 --name backend-app-container -e DB_PASSWORD = ${{secrets.MONGO_PASSWORD}} vesidious/brainwrite-backend
+        uses: docker run -d -p 3000:3000 --name backend-app-container -e DB_PASSWORD = '${{secrets.MONGO_PASSWORD}}' vesidious/brainwrite-backend
