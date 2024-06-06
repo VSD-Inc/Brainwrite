@@ -11,7 +11,7 @@ RUN npm run build
 FROM nginx:1.27-alpine
 
 # Install Certbot
-RUN apk add --no-cache certbot certbot-nginx
+RUN apk add --no-cache certbot certbot-nginx curl
 
 WORKDIR /usr/share/nginx/html
 RUN rm -rf  *
