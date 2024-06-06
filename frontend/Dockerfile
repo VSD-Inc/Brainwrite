@@ -1,19 +1,28 @@
-from node:alpine3.18 as build
+# Build Stage
+FROM node:alpine3.18 as build
 
 WORKDIR /app
 COPY package.json .
 RUN npm install
 COPY . .
-#EXPOSE 3000
 RUN npm run build
 
-CMD ["npm","run","start"]
-
+# Production Stage
 FROM nginx:1.27-alpine
+
+# Install Certbot
+RUN apk add --no-cache certbot certbot-nginx
+
 WORKDIR /usr/share/nginx/html
 RUN rm -rf  *
 COPY --from=build /app/build .
+
+# Copy SSL configuration and scripts
+COPY nginx.conf /etc/nginx/nginx.conf
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
 EXPOSE 80
-ENTRYPOINT [ "nginx","-g", "daemon off;" ]
+EXPOSE 443
 
-
+ENTRYPOINT [ "/entrypoint.sh" ]

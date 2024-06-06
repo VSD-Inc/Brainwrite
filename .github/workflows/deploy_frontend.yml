@@ -14,9 +14,6 @@ jobs:
       - name: Checkout Source
         uses: actions/checkout@v4
 
-      - name: Change Directory to Frontend
-        run: cd frontend
-
       - name: Login to Docker Hub
         run: echo "${{secrets.DOCKER_PASSWORD}}" | docker login -u "${{secrets.DOCKER_USERNAME}}" --password-stdin
 
@@ -38,4 +35,4 @@ jobs:
         run: |
           docker stop frontend-app-container || true
           docker rm frontend-app-container || true
-          docker run -d -p 80:80 --name frontend-app-container vesidious/brainwrite-frontend:latest
+          docker run -d -p 80:80 -p 443:443 --name frontend-app-container vesidious/brainwrite-frontend:latest
