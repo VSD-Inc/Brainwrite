@@ -33,4 +33,6 @@ jobs:
         run: |
           docker stop frontend-app-container || true
           docker rm frontend-app-container || true
-          docker run -d -p 4000:80 --name frontend-app-container -e DB_PASSWORD="${{secrets.MONGO_PASSWORD}}" vesidious/brainwrite-frontend:latest
+          docker run -d -p 80:80 --name frontend-app-container vesidious/brainwrite-frontend:latest
+
+#
