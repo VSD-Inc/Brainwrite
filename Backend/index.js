@@ -3,16 +3,17 @@
 import express from "express";
 import cors from "cors";
 import { connect, disconnect } from "./Database/mongoDBServer.js";
-//import path from 'path';
+import mongoose from "mongoose";
 
 const app = express();
 app.use(cors());
 const port = process.env.PORT || 4000;
 
+// Define the Email schema and model
+const emailSchema = new mongoose.Schema({ email: String });
+const Email = mongoose.model("Email", emailSchema);
+
 app.get("/", (request, response) => {
-  response.send({ worked: true });
-});
-app.get("/test", (request, response) => {
   response.send({ worked: true });
 });
 
@@ -25,61 +26,20 @@ function isValidQuery(queryList) {
   return queryList.every((field) => field !== undefined);
 }
 
-/**
- * Validates the rating for a post.
- * @param {Object} user - The user object.
- * @param {Object} post - The post object.
- * @param {string} ratingType - The type of rating (like or dislike).
- * @returns {boolean} - Returns true if the user has not already liked or disliked the post, false otherwise.
- */
-// function validateRating(user, post, ratingType) {
-//     let likes = post.likes_list;
-//     let dislikes = post.dislikes_list;
-
-//     if (likes.includes(user.username) || dislikes.includes(user.username)) {
-//         return false;
-//     }
-//     else {
-//         return true;
-//     }
-// }
-
-/**
- * Search query field: { username, password }
- * Login API endpoint.
- * Validates the username and password provided in the query parameters.
- * If valid, returns a JSON object with a success message and account information.
- * If invalid, throws a backend error with an appropriate message.
- * @httpMethod GET
- * @example
- * Request:
- *    GET /api/feed?username=johndoe&xPosts=10&pageNum=0
- * Response (Success):
- *    [
- *      {
- *          "_id": "5ff8ac275c821433f8f59c29",
- *          "username": "johndoe",
- *          "title": "Example Post",
- *          "description": "This is an example post.",
- *          "date_created": "2023-05-10T12:00:00Z",
- *          // Additional fields...
- *      },
- *      // Additional posts...
- *    ]
- * Response (Error): // See BackendError.js for more information
- */
-// app.get('/api/login', async (req, res, next) => {
-//     try {
-//         let query = req.query;
-//         if (!isValidQuery([query.username, query.password]))
-//             throw BackendErrorType.INVALID_QUERY;
-//         let responseData = await login(query.username, query.password);
-//         res.json(responseData);
-
-//     } catch (error) {
-//         next(error);
-//     }
-// });
+// Endpoint to get the first email
+app.get("/api/getFirstEmail", async (req, res) => {
+  try {
+    const firstEmail = await Email.findOne().exec();
+    if (firstEmail) {
+      res.send(firstEmail.email);
+    } else {
+      res.status(404).send("No emails found");
+    }
+  } catch (error) {
+    console.error("Error fetching the first email:", error);
+    res.status(500).send("Internal Server Error");
+  }
+});
 
 // Handles errors thrown to Express
 app.use((error, req, res, next) => {
@@ -91,7 +51,6 @@ app.use((error, req, res, next) => {
 });
 
 // Launch server
-
 let server;
 
 export async function start() {
