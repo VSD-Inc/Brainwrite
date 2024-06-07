@@ -12,7 +12,7 @@ function App() {
     const fetchFirstEmail = async () => {
       try {
         const response = await axios.get(
-          "http://localhost:4000/api/getFirstEmail"
+          `${process.env.REACT_APP_SERVER_BASE_URL}/getFirstEmail`
         );
         setFirstEmail(response.data);
       } catch (error) {
