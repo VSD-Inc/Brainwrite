@@ -5,7 +5,7 @@ download_ssl_options() {
   echo "Creating Certbot SSL options."
   mkdir -p /etc/letsencrypt  # Ensure the directory exists
   chmod 755 /etc/letsencrypt  # Set correct permissions
-  
+
   for i in 1 2 3; do
     curl -f -o /etc/letsencrypt/options-ssl-nginx.conf https://raw.githubusercontent.com/certbot/certbot/master/certbot-nginx/certbot_nginx/_internal/tls_configs/options-ssl-nginx.conf && break || sleep 5
   done
@@ -56,6 +56,8 @@ certbot certonly --nginx -d brainwrite.io -d www.brainwrite.io --non-interactive
 # Check if certificate files are created
 if [ ! -f /etc/letsencrypt/live/brainwrite.io/fullchain.pem ] || [ ! -f /etc/letsencrypt/live/brainwrite.io/privkey.pem ]; then
   echo "Certbot did not generate certificates correctly. Exiting."
+  echo "Certbot log:"
+  cat /var/log/letsencrypt/letsencrypt.log
   exit 1
 fi
 
