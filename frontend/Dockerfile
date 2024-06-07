@@ -14,7 +14,7 @@ FROM nginx:1.27-alpine
 RUN apk add --no-cache certbot certbot-nginx curl
 
 WORKDIR /usr/share/nginx/html
-RUN rm -rf  *
+RUN rm -rf *
 COPY --from=build /app/build .
 
 # Copy SSL configuration and scripts
