@@ -3,6 +3,9 @@
 # Function to download Certbot's default SSL configurations
 download_ssl_options() {
   echo "Creating Certbot SSL options."
+  mkdir -p /etc/letsencrypt  # Ensure the directory exists
+  chmod 755 /etc/letsencrypt  # Set correct permissions
+  
   for i in 1 2 3; do
     curl -f -o /etc/letsencrypt/options-ssl-nginx.conf https://raw.githubusercontent.com/certbot/certbot/master/certbot-nginx/certbot_nginx/_internal/tls_configs/options-ssl-nginx.conf && break || sleep 5
   done
@@ -21,6 +24,11 @@ download_ssl_options() {
     exit 1
   fi
 }
+
+# Ensure required directories exist and have correct permissions
+mkdir -p /etc/letsencrypt/live/brainwrite.io
+chmod 755 /etc/letsencrypt/live
+chmod 755 /etc/letsencrypt/live/brainwrite.io
 
 # Download Certbot's default SSL configurations if they do not exist
 if [ ! -f /etc/letsencrypt/options-ssl-nginx.conf ]; then
@@ -43,7 +51,7 @@ if ! grep -q "BEGIN DH PARAMETERS" /etc/letsencrypt/ssl-dhparams.pem; then
 fi
 
 # Obtain initial certificates using Certbot
-certbot certonly --nginx -d brainwrite.io -d www.brainwrite.io --non-interactive --agree-tos -m your-email@example.com
+certbot certonly --nginx -d brainwrite.io -d www.brainwrite.io --non-interactive --agree-tos -m vesidious@gmail.com
 
 # Check if certificate files are created
 if [ ! -f /etc/letsencrypt/live/brainwrite.io/fullchain.pem ] || [ ! -f /etc/letsencrypt/live/brainwrite.io/privkey.pem ]; then
