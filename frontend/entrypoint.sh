@@ -3,22 +3,29 @@
 # Obtain initial certificates using Certbot
 certbot certonly --nginx -d brainwrite.io -d www.brainwrite.io --non-interactive --agree-tos -m your-email@example.com
 
-# Download Certbot's default SSL configurations if they do not exist
+# Function to download Certbot's default SSL configurations
 download_ssl_options() {
   echo "Creating Certbot SSL options."
-  curl -f -o /etc/letsencrypt/options-ssl-nginx.conf https://raw.githubusercontent.com/certbot/certbot/master/certbot/certbot-nginx/nginx-options-ssl.conf
+  for i in 1 2 3; do
+    curl -f -o /etc/letsencrypt/options-ssl-nginx.conf https://raw.githubusercontent.com/certbot/certbot/master/certbot-nginx/certbot_nginx/_internal/tls_configs/options-ssl-nginx.conf && break || sleep 5
+  done
+
   if [ $? -ne 0 ]; then
-    echo "Failed to download options-ssl-nginx.conf. Exiting."
+    echo "Failed to download options-ssl-nginx.conf after 3 attempts. Exiting."
     exit 1
   fi
 
-  curl -f -o /etc/letsencrypt/ssl-dhparams.pem https://raw.githubusercontent.com/certbot/certbot/master/certbot/certbot/ssl-dhparams.pem
+  for i in 1 2 3; do
+    curl -f -o /etc/letsencrypt/ssl-dhparams.pem https://raw.githubusercontent.com/certbot/certbot/master/certbot/certbot/ssl-dhparams.pem && break || sleep 5
+  done
+
   if [ $? -ne 0 ]; then
-    echo "Failed to download ssl-dhparams.pem. Exiting."
+    echo "Failed to download ssl-dhparams.pem after 3 attempts. Exiting."
     exit 1
   fi
 }
 
+# Download Certbot's default SSL configurations if they do not exist
 if [ ! -f /etc/letsencrypt/options-ssl-nginx.conf ]; then
   download_ssl_options
 fi
