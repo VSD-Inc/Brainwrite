@@ -50,8 +50,8 @@ if ! grep -q "BEGIN DH PARAMETERS" /etc/letsencrypt/ssl-dhparams.pem; then
   exit 1
 fi
 
-# Obtain initial certificates using Certbot
-certbot certonly --nginx -d brainwrite.io -d www.brainwrite.io --non-interactive --agree-tos -m vesidious@gmail.com
+# Obtain initial certificates using Certbot with the webroot plugin
+certbot certonly --webroot -w /usr/share/nginx/html -d brainwrite.io -d www.brainwrite.io --non-interactive --agree-tos -m vesidious@gmail.com
 
 # Check if certificate files are created
 if [ ! -f /etc/letsencrypt/live/brainwrite.io/fullchain.pem ] || [ ! -f /etc/letsencrypt/live/brainwrite.io/privkey.pem ]; then
