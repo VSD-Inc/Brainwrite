@@ -16,7 +16,7 @@ download_ssl_options() {
   fi
 
   for i in 1 2 3; do
-    curl -f -o /etc/letsencrypt/ssl-dhparams.pem https://raw.githubusercontent.com/certbot/certbot/master/certbot/ssl-dhparams.pem && break || sleep 5
+    curl -f -o /etc/letsencrypt/ssl-dhparams.pem https://raw.githubusercontent.com/certbot/certbot/master/certbot/certbot/ssl-dhparams.pem && break || sleep 5
   done
 
   if [ $? -ne 0 ]; then
