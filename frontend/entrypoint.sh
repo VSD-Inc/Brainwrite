@@ -50,7 +50,31 @@ if ! grep -q "BEGIN DH PARAMETERS" /etc/letsencrypt/ssl-dhparams.pem; then
   exit 1
 fi
 
-# Obtain initial certificates using Certbot with the webroot plugin
+# Temporary Nginx configuration for Certbot challenge
+cat <<EOF > /etc/nginx/nginx.conf
+events {
+  worker_connections 1024;
+}
+http {
+  server {
+    listen 80;
+    server_name brainwrite.io www.brainwrite.io;
+
+    location /.well-known/acme-challenge/ {
+      root /usr/share/nginx/html;
+    }
+
+    location / {
+      return 301 https://\$host\$request_uri;
+    }
+  }
+}
+EOF
+
+# Start Nginx to serve the challenge files
+nginx
+
+# Obtain initial certificates using Certbot
 certbot certonly --webroot -w /usr/share/nginx/html -d brainwrite.io -d www.brainwrite.io --non-interactive --agree-tos -m vesidious@gmail.com
 
 # Check if certificate files are created
@@ -61,8 +85,77 @@ if [ ! -f /etc/letsencrypt/live/brainwrite.io/fullchain.pem ] || [ ! -f /etc/let
   exit 1
 fi
 
+# Update Nginx configuration for SSL
+cat <<EOF > /etc/nginx/nginx.conf
+worker_processes 1;
+
+events {
+    worker_connections 1024;
+}
+
+http {
+    # Redirect non-www HTTP to www HTTPS
+    server {
+        listen 80;
+        server_name brainwrite.io www.brainwrite.io;
+
+        location / {
+            return 301 https://www.brainwrite.io\$request_uri;
+        }
+    }
+
+    # Serve the application for www HTTPS
+    server {
+        listen 443 ssl;
+        server_name www.brainwrite.io;
+
+        ssl_certificate /etc/letsencrypt/live/brainwrite.io/fullchain.pem;
+        ssl_certificate_key /etc/letsencrypt/live/brainwrite.io/privkey.pem;
+
+        root /usr/share/nginx/html;
+        index index.html;
+
+        location / {
+            try_files \$uri \$uri/ /index.html;
+        }
+
+        location /api/ {
+            proxy_pass http://localhost:4000; # Your backend port
+            proxy_http_version 1.1;
+            proxy_set_header Upgrade \$http_upgrade;
+            proxy_set_header Connection 'upgrade';
+            proxy_set_header Host \$host;
+            proxy_cache_bypass \$http_upgrade;
+        }
+
+        error_page 404 /index.html;
+        location = /index.html {
+            internal;
+        }
+    }
+
+    # Redirect non-www HTTPS to www HTTPS
+    server {
+        listen 443 ssl;
+        server_name brainwrite.io;
+
+        ssl_certificate /etc/letsencrypt/live/brainwrite.io/fullchain.pem;
+        ssl_certificate_key /etc/letsencrypt/live/brainwrite.io/privkey.pem;
+        include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+        ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+
+        location / {
+            return 301 https://www.brainwrite.io\$request_uri;
+        }
+    }
+}
+EOF
+
 # Verify Nginx configuration
 nginx -t || exit 1
+
+# Reload Nginx with the new configuration
+nginx -s reload
 
 # Start cron job for certificate renewal
 crond -l 2 -b
