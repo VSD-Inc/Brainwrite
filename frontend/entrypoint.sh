@@ -16,7 +16,7 @@ download_ssl_options() {
   fi
 
   for i in 1 2 3; do
-    curl -f -o /etc/letsencrypt/ssl-dhparams.pem https://raw.githubusercontent.com/certbot/certbot/master/certbot/certbot/ssl-dhparams.pem && break || sleep 5
+    curl -f -o /etc/letsencrypt/ssl-dhparams.pem https://raw.githubusercontent.com/certbot/certbot/master/certbot/ssl-dhparams.pem && break || sleep 5
   done
 
   if [ $? -ne 0 ]; then
@@ -40,7 +40,7 @@ if ! grep -q "ssl_protocols" /etc/letsencrypt/options-ssl-nginx.conf; then
   exit 1
 fi
 
-if ! grep -q "-----BEGIN DH PARAMETERS-----" /etc/letsencrypt/ssl-dhparams.pem; then
+if ! grep -q "BEGIN DH PARAMETERS" /etc/letsencrypt/ssl-dhparams.pem; then
   echo "ssl-dhparams.pem file is invalid. Exiting."
   exit 1
 fi
