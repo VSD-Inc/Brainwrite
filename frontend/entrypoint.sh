@@ -1,8 +1,5 @@
 #!/bin/sh
 
-# Obtain initial certificates using Certbot
-certbot certonly --nginx -d brainwrite.io -d www.brainwrite.io --non-interactive --agree-tos -m your-email@example.com
-
 # Function to download Certbot's default SSL configurations
 download_ssl_options() {
   echo "Creating Certbot SSL options."
@@ -42,6 +39,15 @@ fi
 
 if ! grep -q "BEGIN DH PARAMETERS" /etc/letsencrypt/ssl-dhparams.pem; then
   echo "ssl-dhparams.pem file is invalid. Exiting."
+  exit 1
+fi
+
+# Obtain initial certificates using Certbot
+certbot certonly --nginx -d brainwrite.io -d www.brainwrite.io --non-interactive --agree-tos -m your-email@example.com
+
+# Check if certificate files are created
+if [ ! -f /etc/letsencrypt/live/brainwrite.io/fullchain.pem ] || [ ! -f /etc/letsencrypt/live/brainwrite.io/privkey.pem ]; then
+  echo "Certbot did not generate certificates correctly. Exiting."
   exit 1
 fi
 
