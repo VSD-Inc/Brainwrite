@@ -151,14 +151,17 @@ http {
 }
 EOF
 
+# Stop the temporary Nginx
+nginx -s stop
+
 # Verify Nginx configuration
 nginx -t || exit 1
 
-# Reload Nginx with the new configuration
-nginx -s reload
+# Start Nginx with the new configuration
+nginx
 
 # Start cron job for certificate renewal
 crond -l 2 -b
 
-# Start nginx
-nginx -g "daemon off;"
+# Keep the container running
+tail -f /dev/null
