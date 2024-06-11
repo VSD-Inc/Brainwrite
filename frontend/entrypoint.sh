@@ -1,5 +1,9 @@
 #!/bin/sh
 
+# Ensure required directories exist and have correct permissions
+mkdir -p /usr/share/nginx/html/.well-known/acme-challenge/
+chmod -R 755 /usr/share/nginx/html/.well-known
+
 # Function to download Certbot's default SSL configurations
 download_ssl_options() {
   echo "Creating Certbot SSL options."
@@ -73,6 +77,12 @@ CERT_DIR="/etc/letsencrypt/live/brainwrite.io"
 FULLCHAIN="$CERT_DIR/fullchain.pem"
 PRIVKEY="$CERT_DIR/privkey.pem"
 
+# Debugging information
+echo "Checking existence of certificates in $CERT_DIR"
+ls -l $CERT_DIR
+echo "Checking permissions of $CERT_DIR"
+ls -ld $CERT_DIR
+
 # Check if certificates already exist and are not expiring soon
 if [ -f "$FULLCHAIN" ] && [ -f "$PRIVKEY" ] && ! is_cert_expiring_soon "$FULLCHAIN"; then
   echo "Existing certificates found and are valid."
@@ -91,6 +101,7 @@ http {
 
     location /.well-known/acme-challenge/ {
       root /usr/share/nginx/html;
+      try_files \$uri =404;
     }
 
     location / {
@@ -101,9 +112,17 @@ http {
 EOF
 
   # Start Nginx to serve the challenge files
+  echo "Starting temporary Nginx configuration for Certbot challenge..."
   nginx
 
+  # Check if Nginx started successfully
+  if ! pgrep nginx > /dev/null; then
+    echo "Nginx failed to start. Exiting."
+    exit 1
+  fi
+
   # Obtain initial certificates using Certbot (using staging for testing)
+  echo "Requesting certificates from Let's Encrypt (staging)..."
   certbot certonly --webroot -w /usr/share/nginx/html -d brainwrite.io -d www.brainwrite.io --non-interactive --agree-tos -m vesidious@gmail.com --staging
 
   # Check if certificate files are created
@@ -115,6 +134,7 @@ EOF
   fi
 
   # Stop the temporary Nginx
+  echo "Stopping temporary Nginx..."
   nginx -s stop
 fi
 
@@ -127,17 +147,23 @@ events {
 }
 
 http {
-    # Redirect non-www HTTP to www HTTPS
+    include /etc/nginx/mime.types;  # Ensure this line is included
+    default_type application/octet-stream;
+
     server {
         listen 80;
         server_name brainwrite.io www.brainwrite.io;
+
+        location /.well-known/acme-challenge/ {
+            root /usr/share/nginx/html;
+            try_files \$uri =404;
+        }
 
         location / {
             return 301 https://www.brainwrite.io\$request_uri;
         }
     }
 
-    # Serve the application for www HTTPS
     server {
         listen 443 ssl;
         server_name www.brainwrite.io;
@@ -153,7 +179,7 @@ http {
         }
 
         location /api/ {
-            proxy_pass http://localhost:4000; # Your backend port
+            proxy_pass http://localhost:4000;
             proxy_http_version 1.1;
             proxy_set_header Upgrade \$http_upgrade;
             proxy_set_header Connection 'upgrade';
@@ -167,15 +193,14 @@ http {
         }
     }
 
-    # Redirect non-www HTTPS to www HTTPS
     server {
         listen 443 ssl;
         server_name brainwrite.io;
 
         ssl_certificate /etc/letsencrypt/live/brainwrite.io/fullchain.pem;
         ssl_certificate_key /etc/letsencrypt/live/brainwrite.io/privkey.pem;
-        include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
-        ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+        include /etc/letsencrypt/options-ssl-nginx.conf;
+        ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
 
         location / {
             return 301 https://www.brainwrite.io\$request_uri;
@@ -188,6 +213,7 @@ EOF
 nginx -t || exit 1
 
 # Start Nginx with the new configuration
+echo "Starting Nginx with new configuration..."
 nginx
 
 # Start cron job for certificate renewal
