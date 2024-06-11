@@ -25,7 +25,7 @@ jobs:
 
   deploy:
     needs: build
-    runs-on: ["self-hosted", "ip-172-31-36-172"]
+    runs-on: ["self-hosted", "brainwrite-dev-runner"]
     steps:
       - name: Pull image from Docker Hub
         run: docker pull vesidious/brainwrite-backend:dev
