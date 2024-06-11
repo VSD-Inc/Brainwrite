@@ -26,7 +26,7 @@ I am going to leave these in the readme since they give nothing away. May change
 terminal -> new terminal
 In terminal, you should be on the project root
 
-Before running the project, you need to install node and NPM. (I'll update this later with instructions)
+Before running the project, you need to install node v20.13.1 and npm 10.5.2. (I'll update this later with instructions)
 
 cd Backend
 npm install
