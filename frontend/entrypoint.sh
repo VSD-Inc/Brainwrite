@@ -50,8 +50,37 @@ if ! grep -q "BEGIN DH PARAMETERS" /etc/letsencrypt/ssl-dhparams.pem; then
   exit 1
 fi
 
-# Temporary Nginx configuration for Certbot challenge
-cat <<EOF > /etc/nginx/nginx.conf
+# Function to check if certificate is about to expire (within 30 days)
+is_cert_expiring_soon() {
+  CERT_FILE=$1
+  if [ -f "$CERT_FILE" ]; then
+    EXPIRY_DATE=$(openssl x509 -enddate -noout -in "$CERT_FILE" | cut -d= -f2)
+    EXPIRY_TIMESTAMP=$(date -d "$EXPIRY_DATE" +%s)
+    CURRENT_TIMESTAMP=$(date +%s)
+    SECONDS_IN_30_DAYS=$((30 * 24 * 60 * 60))
+
+    if [ $((EXPIRY_TIMESTAMP - CURRENT_TIMESTAMP)) -le $SECONDS_IN_30_DAYS ]; then
+      return 0 # Certificate is expiring soon
+    else
+      return 1 # Certificate is not expiring soon
+    fi
+  else
+    return 1 # Certificate file does not exist
+  fi
+}
+
+CERT_DIR="/etc/letsencrypt/live/brainwrite.io"
+FULLCHAIN="$CERT_DIR/fullchain.pem"
+PRIVKEY="$CERT_DIR/privkey.pem"
+
+# Check if certificates already exist and are not expiring soon
+if [ -f "$FULLCHAIN" ] && [ -f "$PRIVKEY" ] && ! is_cert_expiring_soon "$FULLCHAIN"; then
+  echo "Existing certificates found and are valid."
+else
+  echo "No valid existing certificates found. Attempting to issue new certificates."
+
+  # Temporary Nginx configuration for Certbot challenge
+  cat <<EOF > /etc/nginx/nginx.conf
 events {
   worker_connections 1024;
 }
@@ -71,18 +100,22 @@ http {
 }
 EOF
 
-# Start Nginx to serve the challenge files
-nginx
+  # Start Nginx to serve the challenge files
+  nginx
 
-# Obtain initial certificates using Certbot
-certbot certonly --webroot -w /usr/share/nginx/html -d brainwrite.io -d www.brainwrite.io --non-interactive --agree-tos -m vesidious@gmail.com
+  # Obtain initial certificates using Certbot (using staging for testing)
+  certbot certonly --webroot -w /usr/share/nginx/html -d brainwrite.io -d www.brainwrite.io --non-interactive --agree-tos -m vesidious@gmail.com --staging
 
-# Check if certificate files are created
-if [ ! -f /etc/letsencrypt/live/brainwrite.io/fullchain.pem ] || [ ! -f /etc/letsencrypt/live/brainwrite.io/privkey.pem ]; then
-  echo "Certbot did not generate certificates correctly. Exiting."
-  echo "Certbot log:"
-  cat /var/log/letsencrypt/letsencrypt.log
-  exit 1
+  # Check if certificate files are created
+  if [ ! -f "$FULLCHAIN" ] || [ ! -f "$PRIVKEY" ]; then
+    echo "Certbot did not generate certificates correctly. Exiting."
+    echo "Certbot log:"
+    cat /var/log/letsencrypt/letsencrypt.log
+    exit 1
+  fi
+
+  # Stop the temporary Nginx
+  nginx -s stop
 fi
 
 # Update Nginx configuration for SSL
@@ -150,9 +183,6 @@ http {
     }
 }
 EOF
-
-# Stop the temporary Nginx
-nginx -s stop
 
 # Verify Nginx configuration
 nginx -t || exit 1

@@ -1,0 +1,21 @@
+{
+  "name": "brainwrite",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "npm --prefix frontend build",
+    "start:frontend": "npm --prefix frontend start",
+    "builrunlocal:frontend": "npm run build && npm run start:frontend",
+    "start:backend": "npm --prefix Backend start",
+    "start:local": "npm run builrunlocal:frontend && npm run start:backend",
+    "build:fe": "docker build -t vesidious/brainwrite-frontend:latest --build-arg REACT_APP_NODE_ENV='production' --build-arg REACT_APP_SERVER_BASE_URL='${{secrets.REACT_APP_SERVER_BASE_URL}}' ./frontend",
+    "build:be": "docker build -t vesidious/brainwrite-backend:latest -f ./Backend/Dockerfile ./Backend",
+    "run:fe": "docker run -d -p 80:80 -p 443:443 --name frontend-app-container vesidious/brainwrite-frontend:latest",
+    "run:be": "docker run -d -p 4000:4000 --name backend-app-container -e DB_PASSWORD='${{secrets.MONGO_PASSWORD}}' vesidious/brainwrite-backend:latest",
+    "kill": "docker stop $(docker ps -a -q) && docker system prune -f",
+    "build:docker": "npm run build:fe && npm run build:be",
+    "start:docker": "npm run run:fe && npm run run:be",
+    "deploy": "npm run build:docker && npm run start:docker",
+    "deploy:fe": "npm run build:fe && npm run run:fe",
+    "deploy:be": "npm run build:be && npm run run:be"
+  }
+}
