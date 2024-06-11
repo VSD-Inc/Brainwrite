@@ -39,3 +39,5 @@ cd frontend
 npm install
 npm start
 Should either open the website, or give you a link (Ex. "Localhost:80") that you can paste into chrome
+
+TEST!
