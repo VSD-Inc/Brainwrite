@@ -27,10 +27,11 @@ jobs:
 
   deploy:
     needs: build
-    runs-on: self-hosted
+    runs-on: [self-hosted, aws-dev-ec2]
     steps:
       - name: Pull Image from Docker Hub
         run: docker pull vesidious/brainwrite-frontend:latest
+
       - name: Run Docker Container
         run: |
           docker stop frontend-app-container || true

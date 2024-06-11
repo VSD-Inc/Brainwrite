@@ -27,10 +27,11 @@ jobs:
 
   deploy:
     needs: build
-    runs-on: self-hosted
+    runs-on: [self-hosted, ip-172-31-36-172]
     steps:
       - name: Pull Image from Docker Hub
         run: docker pull vesidious/brainwrite-frontend:dev
+
       - name: Run Docker Container
         run: |
           docker stop dev-frontend-app-container || true
