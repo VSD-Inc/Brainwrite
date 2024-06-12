@@ -25,13 +25,25 @@ jobs:
 
   deploy:
     needs: build
-    runs-on: self-hosted
+    runs-on: ["self-hosted", "ip-172-31-36-172"]
     steps:
       - name: Pull image from Docker Hub
         run: docker pull vesidious/brainwrite-backend:dev
 
-      - name: Run Docker Container
+      - name: Stop and Remove Existing Container
         run: |
           docker stop dev-backend-app-container || true
           docker rm dev-backend-app-container || true
-          docker run -d -p 4000:4000 --name dev-backend-app-container -e DB_PASSWORD="${{secrets.MONGO_PASSWORD}}" vesidious/brainwrite-backend:dev
+      - name: Remove Inactive Containers
+        run: docker container prune -f
+
+      - name: Run Docker Container
+        run: |
+          docker run -d -p 4000:4000 --name dev-backend-app-container \
+            -e DB_USERNAME="${{secrets.MONGO_USERNAME}}" \
+            -e DB_PASSWORD="${{secrets.MONGO_PASSWORD}}" \
+            -e DB_CLUSTER="${{secrets.DB_CLUSTER}}" \
+            -e DB_NAME="${{secrets.DB_NAME}}" \
+            vesidious/brainwrite-backend:dev
+
+#

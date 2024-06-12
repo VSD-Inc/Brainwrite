@@ -14,7 +14,10 @@ const uri = `mongodb+srv://${username}:${password}@${cluster}/${dbName}?retryWri
 
 async function connect() {
   try {
-    await mongoose.connect(uri);
+    await mongoose.connect(uri, {
+      useNewUrlParser: true,
+      useUnifiedTopology: true,
+    });
     console.log(`Connected to MongoDB using database ${dbName}`);
   } catch (error) {
     console.error("Error connecting to MongoDB:", error);
