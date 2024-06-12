@@ -36,4 +36,4 @@ jobs:
         run: |
           docker stop dev-frontend-app-container || true
           docker rm dev-frontend-app-container || true
-          docker run -d -p 8080:80 --name dev-frontend-app-container vesidious/brainwrite-frontend:dev
+          docker run -d -p 80:80 --name dev-frontend-app-container vesidious/brainwrite-frontend:dev
