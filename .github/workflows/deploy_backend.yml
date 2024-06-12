@@ -25,7 +25,7 @@ jobs:
 
   deploy:
     needs: build
-    runs-on: self-hosted
+    runs-on: ["self-hosted", "aws-dev-ec2"]
     steps:
       - name: Pull image from Docker Hub
         run: docker pull vesidious/brainwrite-backend:latest

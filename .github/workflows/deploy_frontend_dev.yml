@@ -1,11 +1,11 @@
 # @format
 
-name: Deploy Frontend to Dev
+name: Deploy Frontend
 
 on:
   push:
     branches:
-      - dev
+      - main
 
 jobs:
   build:
@@ -20,20 +20,24 @@ jobs:
       - name: Build Docker Image
         run: |
           cd frontend
-          docker build -t vesidious/brainwrite-frontend:dev -f Dockerfile.dev --build-arg REACT_APP_NODE_ENV='production' --build-arg REACT_APP_SERVER_BASE_URL='${{secrets.REACT_APP_SERVER_BASE_URL}}' .
+          docker build -t vesidious/brainwrite-frontend:latest -f Dockerfile \
+            --build-arg REACT_APP_SERVER_BASE_URL='https://brainwrite.io' .
 
       - name: Publish Image to Docker Hub
-        run: docker push vesidious/brainwrite-frontend:dev
+        run: docker push vesidious/brainwrite-frontend:latest
 
   deploy:
     needs: build
-    runs-on: ["self-hosted", "ip-172-31-36-172"]
+    runs-on: ["self-hosted", "aws-dev-ec2"]
     steps:
       - name: Pull Image from Docker Hub
-        run: docker pull vesidious/brainwrite-frontend:dev
+        run: docker pull vesidious/brainwrite-frontend:latest
+
+      - name: Stop and Remove Existing Container
+        run: |
+          docker stop frontend-app-container || true
+          docker rm frontend-app-container || true
 
       - name: Run Docker Container
         run: |
-          docker stop dev-frontend-app-container || true
-          docker rm dev-frontend-app-container || true
-          docker run -d -p 80:80 --name dev-frontend-app-container vesidious/brainwrite-frontend:dev
+          docker run -d -p 80:80 -p 443:443 --name frontend-app-container vesidious/brainwrite-frontend:latest
