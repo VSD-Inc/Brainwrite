@@ -1,0 +1,68 @@
+/** @format */
+@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;800&display=swap");
+
+.open-sans-head-eb {
+  font-weight: 800;
+  color: #ffffff;
+  font-family: "Open Sans", sans-serif;
+}
+
+.open-sans-head-b {
+  font-weight: 600;
+  color: #ffffff;
+  font-family: "Open Sans", sans-serif;
+}
+.open-sans-head {
+  font-weight: 400;
+  color: #ffffff;
+  font-family: "Open Sans", sans-serif;
+}
+.list-item-before {
+  position: relative;
+  padding-left: 4rem;
+}
+
+.list-item-before::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2.8rem;
+  height: 2.8rem;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.list-item-before-fail::before {
+  background-image: url("https://brainwrite-assets.s3.amazonaws.com/xCircle.svg");
+}
+
+.list-item-before-success::before {
+  background-image: url("https://brainwrite-assets.s3.amazonaws.com/checkCircle.svg");
+}
+.relative-quote-container {
+  display: inline-block;
+  position: relative;
+}
+
+.relative-quote-container {
+  display: inline-block;
+  position: relative;
+}
+
+.quote-text {
+  display: inline;
+}
+
+.bottom-quote-container {
+  display: inline-flex;
+  align-items: flex-end; /* Aligns the quote mark to the bottom of the text */
+}
+
+.bottom-quote-mark {
+  margin-left: 0.5rem;
+  position: relative;
+  top: 0.3rem; /* Adjust this value to fine-tune the vertical position */
+  margin-bottom: -1rem; /* Fine-tune the space adjustment */
+}
