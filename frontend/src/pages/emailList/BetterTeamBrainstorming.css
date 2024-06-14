@@ -1,0 +1,47 @@
+/** @format */
+/** BetterTeamBrainstorming.css */
+@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;800&display=swap");
+
+.brainstorming-text {
+  font-weight: 800;
+  color: #0d2a4f;
+  font-family: "Open Sans", sans-serif;
+  font-size: 3.5vw; /* Adjust as needed */
+  line-height: 1.2; /* Adjust to desired line-height */
+}
+
+.better-team-text {
+  font-weight: 400;
+  color: #0d2a4f;
+  font-family: "Open Sans", sans-serif;
+  font-size: 3.5vw; /* Adjust as needed */
+  line-height: 1.2; /* Change to vw! */
+}
+
+.open-sans-reg {
+  font-weight: 400;
+  color: #000000;
+  font-family: "Open Sans", sans-serif;
+  font-size: 1.3vw; /* Adjust as needed */
+  line-height: 1.2; /* Change to vw! */
+  margin-right: 6vw;
+  margin-top: 2vw;
+}
+
+.get-started-button-large {
+  font-weight: 800;
+  color: #ffffff;
+  font-family: "Open Sans", sans-serif;
+  font-size: 1vw; /* Adjust as needed */
+  line-height: 1.5vw; /* Change to vw if needed */
+  margin-right: 10; /* Remove right margin */
+  margin-top: 4vw; /* Add top margin for spacing */
+  padding: 1vw 3vw; /* Adjust padding for better alignment */
+  width: 15vw;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.container-move-up {
+  margin-top: -12vw; /* Adjust this value to move the containers higher or lower */
+}
