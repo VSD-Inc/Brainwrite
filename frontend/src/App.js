@@ -3,8 +3,9 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import "./App.css";
-import logo from "./logo.svg";
-import LandingPage from "./components/LandingPage";
+//import LandingPage from "./LandingPage";
+import TopBar from "./components/TopBar";
+import LandingPage from "./pages/emailList/LandingPage";
 
 // function App() {
 //   const [firstEmail, setFirstEmail] = useState(null);
@@ -43,13 +44,12 @@ import LandingPage from "./components/LandingPage";
 //     </div>
 //   );
 // }
-
-function App() {
+const App = () => {
   return (
     <div className="App">
+      <TopBar />
       <LandingPage />
     </div>
   );
-}
-
+};
 export default App;
