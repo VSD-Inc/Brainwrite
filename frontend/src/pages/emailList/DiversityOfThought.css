@@ -1,0 +1,251 @@
+/** @format */
+
+@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap");
+
+/* Reduced margin-top to condense spacing between rows */
+.staggered {
+  margin-top: 4vw;
+}
+
+/* Bring the boxes closer to the header */
+.content {
+  margin-top: -1.5vw; /* Shrink margin-top */
+  padding-top: 0;
+}
+
+.sticky-header {
+  margin-top: -2.5vw; /* Header to top */
+}
+.grid-container .box {
+  margin-bottom: 0; /* adjusts box spacing when they're stacked */
+  height: 13vw;
+}
+
+/* Background color with 50% opacity */
+.bg-opacity-dark-cyan {
+  background-color: rgba(56, 130, 158, 0.5);
+}
+
+/* Uniform size for all boxes */
+.box {
+  height: 12vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Reduced left and right margins for boxes */
+.increased-margin {
+  margin: 0 6vw;
+}
+
+/* Reduced gap between boxes */
+.grid-gap {
+  gap: 0.5vw;
+}
+
+/* Ensure the content box fills the fixed height and centers text */
+.box-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  height: 100%;
+}
+
+/* Styling for box text */
+.staggered-box-text {
+  font-weight: 600;
+  font-family: "Open Sans", sans-serif;
+  font-size: 14pt;
+}
+
+/* Grid layout for boxes */
+.grid-container {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5vw;
+  align-items: stretch; /* Ensure all items stretch to the same height */
+}
+
+/* Styling for the header */
+.diversity-head-eb {
+  font-weight: 800;
+  font-family: "Open Sans", sans-serif;
+  font-size: 4vw;
+}
+
+/* Styling for the sub-header */
+.diversity-head-reg {
+  font-weight: 400;
+  font-family: "Open Sans", sans-serif;
+  font-size: 4vw;
+}
+
+/* Font-weight styles for various text elements */
+.semi-bold {
+  font-weight: 700;
+  font-family: "Open Sans", sans-serif;
+}
+
+.regular {
+  font-weight: 400;
+  font-family: "Open Sans", sans-serif;
+}
+
+/* Styling for check mark icons */
+.check-mark {
+  width: 2.5vw;
+  height: 2.5vw;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  margin-bottom: 0.5vw;
+  font-size: 1.2vw;
+}
+
+.box-text-size {
+  font-size: 5vw;
+}
+
+/* Responsive adjustments for larger screens */
+@media (min-width: 768px) {
+  .grid-container {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Maintain staggered effect with reduced margin-top */
+  .grid-container .box:nth-child(even) {
+    margin-top: 5vw;
+  }
+}
+
+/* Tablets in landscape */
+@media (min-width: 768px) and (max-width: 1367px) {
+  .grid-container {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .box {
+    height: 14vw;
+  }
+
+  .staggered-box-text {
+    font-size: 12pt;
+  }
+
+  .diversity-head-eb,
+  .diversity-head-reg {
+    font-size: 3vw;
+  }
+
+  .staggered {
+    margin-top: 3vw;
+  }
+
+  .grid-container .box:nth-child(even) {
+    margin-top: 4vw;
+  }
+
+  .grid-container .box:nth-child(odd) {
+    margin-bottom: 2vw;
+  }
+  /* Reduced gap between stacked boxes */
+  .grid-container .box:nth-child(odd) {
+    margin-bottom: 1vw;
+  }
+  .grid-container .box {
+    margin-bottom: 5vw; /* adjusts box spacing when they're stacked */
+    height: 30vw;
+  }
+}
+
+/* iPad in portrait (1024x1336) */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .grid-container {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .box {
+    height: 20vw;
+  }
+
+  .staggered-box-text {
+    font-size: 14pt;
+  }
+
+  .diversity-head-eb,
+  .diversity-head-reg {
+    font-size: 6vw;
+  }
+  .semi-bold {
+    font-size: 2vw;
+  }
+
+  .staggered {
+    margin-top: 3vw;
+  }
+
+  .grid-container .box:nth-child(even) {
+    margin-top: 5vw;
+  }
+
+  .grid-container .box:nth-child(odd) {
+    margin-bottom: 2vw;
+  }
+
+  .increased-margin {
+    margin: 0 4vw;
+  }
+}
+
+/* iPhone 12 and Similar Widths (390 x 844) */
+@media (max-width: 599px) {
+  .grid-container {
+    grid-template-columns: 1fr;
+  }
+
+  .box {
+    align-items: stretch; /* Stretches items to the same height */
+  }
+
+  .staggered-box-text {
+    font-size: 10pt;
+  }
+
+  .diversity-head-eb {
+    font-size: 7vw;
+  }
+
+  .diversity-head-reg {
+    font-size: 7vw;
+  }
+  .semi-bold {
+    font-size: 3vw;
+  }
+  .increased-margin {
+    margin: 0 4vw;
+  }
+
+  .check-mark {
+    display: none;
+  }
+
+  .grid-container .box {
+    margin-bottom: 15vw; /* adjusts box spacing when they're stacked */
+    align-items: stretch; /* Ensure all items stretch to the same height */
+  }
+
+  /* Bring the boxes closer to the header */
+  .content {
+    margin-top: 10.5vw; /* Shrink margin-top */
+    padding-top: 0;
+  }
+
+  .sticky-header {
+    margin-top: -40.5vw; /* Header to top */
+  }
+}
