@@ -121,19 +121,10 @@
   .grid-container .box:nth-child(even) {
     margin-top: 5vw;
   }
-
-  /* Reduced gap between stacked boxes */
-  .grid-container .box:nth-child(odd) {
-    margin-bottom: 1vw;
-  }
-  .grid-container .box {
-    margin-bottom: 5vw; /* adjusts box spacing when they're stacked */
-    height: 30vw;
-  }
 }
 
 /* Tablets in landscape */
-@media (min-width: 768px) and (max-width: 991px) {
+@media (min-width: 768px) and (max-width: 1367px) {
   .grid-container {
     grid-template-columns: 1fr 1fr;
   }
@@ -161,6 +152,14 @@
 
   .grid-container .box:nth-child(odd) {
     margin-bottom: 2vw;
+  }
+  /* Reduced gap between stacked boxes */
+  .grid-container .box:nth-child(odd) {
+    margin-bottom: 1vw;
+  }
+  .grid-container .box {
+    margin-bottom: 5vw; /* adjusts box spacing when they're stacked */
+    height: 30vw;
   }
 }
 
