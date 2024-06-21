@@ -6,6 +6,7 @@ import "./App.css";
 //import LandingPage from "./LandingPage";
 import TopBar from "./components/TopBar";
 import LandingPage from "./pages/emailList/LandingPage";
+import useScrollTo from "./hooks/useScrollTo";
 
 // function App() {
 //   const [firstEmail, setFirstEmail] = useState(null);
@@ -44,12 +45,17 @@ import LandingPage from "./pages/emailList/LandingPage";
 //     </div>
 //   );
 // }
+/** @format */
+
 const App = () => {
+  const [readyToTransformRef, scrollToReadyToTransform] = useScrollTo();
+
   return (
     <div className="App">
       <TopBar />
-      <LandingPage />
+      <LandingPage readyToTransformRef={readyToTransformRef} />
     </div>
   );
 };
+
 export default App;

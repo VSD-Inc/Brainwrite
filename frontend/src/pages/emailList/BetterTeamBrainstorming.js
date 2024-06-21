@@ -3,7 +3,7 @@
 import React from "react";
 import "./BetterTeamBrainstorming.css"; // Make sure to create this CSS file
 
-const BetterTeamBrainstorming = () => {
+const BetterTeamBrainstorming = ({ onGetStartedClick }) => {
   return (
     <div className="container flex flex-col items-center justify-center min-h-screen w-full text-center relative">
       <div className="absolute top-[21%] bottom-[30%] w-full px-[5%] flex justify-between">
@@ -21,6 +21,7 @@ const BetterTeamBrainstorming = () => {
           <div
             className="get-started-button-large mt-auto px-4 py-2 bg-[#2389AF] rounded-xl hover:bg-cyan-700 cursor-pointer"
             style={{ margin: "0" }}
+            onClick={onGetStartedClick}
           >
             <span>Get started</span>
           </div>
