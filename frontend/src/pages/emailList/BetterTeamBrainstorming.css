@@ -1,7 +1,38 @@
 /** @format */
-/** BetterTeamBrainstorming.css */
+
 @import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;800&display=swap");
 
+/* Debugging Styles */
+/* .container {
+  background-color: rgba(255, 0, 0, 0.1);
+  border: 2px solid rgba(255, 0, 0, 0.5);
+}
+
+.grid-container {
+  background-color: rgba(0, 0, 255, 0.1);
+  border: 2px solid rgba(0, 0, 255, 0.5);
+}
+
+.content-box {
+  background-color: rgba(0, 255, 0, 0.1);
+  border: 2px solid rgba(0, 255, 0, 0.5);
+}
+
+.info-box {
+  background-color: rgba(255, 255, 0, 0.1);
+  border: 2px solid rgba(255, 255, 0, 0.5);
+}
+
+.heading {
+  background-color: rgba(128, 0, 128, 0.1);
+  border: 1px dashed rgba(128, 0, 128, 0.5);
+}
+
+.description {
+  background-color: rgba(255, 165, 0, 0.1);
+  border: 1px dashed rgba(255, 165, 0, 0.5);
+}
+ */
 .brainstorming-text {
   font-weight: 800;
   color: #0d2a4f;
@@ -32,16 +63,24 @@
   font-weight: 800;
   color: #ffffff;
   font-family: "Open Sans", sans-serif;
-  font-size: 1vw; /* Adjust as needed */
+  font-size: 1.1vw; /* Adjust as needed */
   line-height: 1.5vw; /* Change to vw if needed */
-  margin-right: 10; /* Remove right margin */
-  margin-top: 4vw; /* Add top margin for spacing */
-  padding: 1vw 3vw; /* Adjust padding for better alignment */
-  width: 15vw;
+  width: 60%;
+  height: 4vw;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
-.container-move-up {
-  margin-top: -12vw; /* Adjust this value to move the containers higher or lower */
+.description {
+  /* "Unlock creativity and eliminate..." text */
+  margin-top: 10%; /*  % margin from the heading */
+}
+.content-box {
+  flex: 0 0 47%;
+  height: auto;
+  min-height: 100%;
+}
+
+.info-box {
+  flex: 0 0 37%;
 }

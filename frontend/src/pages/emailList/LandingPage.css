@@ -1,21 +1,19 @@
-/**
- * LandingPage.css
- *
- * @format
- */
+/** @format */
 
 .scroll-container {
   height: 100vh;
   width: 100vw;
   overflow-y: scroll;
-  scroll-snap-type: y mandatory;
-  scroll-behavior: smooth;
+  /* Removed scroll-snap-type and scroll-behavior properties */
+  scroll-snap-type: none;
+  /* scroll-behavior: smooth; */
 }
 
 .scroll-page {
   height: 100vh;
   width: 100%;
-  scroll-snap-align: start;
+  /* Removed scroll-snap-align property */
+  /* scroll-snap-align: start; */
   display: flex;
   justify-content: center;
   align-items: center;

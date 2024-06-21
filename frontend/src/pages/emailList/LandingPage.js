@@ -2,7 +2,6 @@
 
 import React from "react";
 import BetterTeamBrainstorming from "./BetterTeamBrainstorming";
-
 import WhatIsBrainwriting from "./WhatIsBrainwriting";
 import DiversityOfThought from "./DiversityOfThought";
 import ToolsForSuccesfulBrainstorming from "./ToolsForSuccesfulBrainstorming";
