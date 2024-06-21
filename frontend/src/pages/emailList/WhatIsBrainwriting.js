@@ -37,7 +37,7 @@ const WhatIsBrainwriting = () => {
             </div>
           </div>
           <div className="flex w-full">
-            <div className="bg-white text-center rounded-3xl p-[1vw] mx-[4vw] flex items-start">
+            <div className="bg-white text-left rounded-3xl p-[1vw] mx-[4vw] flex items-start">
               <img
                 loading="lazy"
                 src="https://brainwrite-assets.s3.amazonaws.com/Brainwrite+Logo+PF+1.svg"
