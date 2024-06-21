@@ -1,5 +1,5 @@
 /** @format */
-@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap");
 
 .scroll-container {
   height: 100vh;
@@ -23,282 +23,34 @@
   font-weight: 800;
   color: #ffffff;
   font-family: "Open Sans", sans-serif;
-  font-size: 4.5vw; /* Adjust as needed */
+  font-size: 4vw; /* Adjust as needed */
 }
 .open-sans-head-reg {
   font-weight: 400;
   color: #ffffff;
   font-family: "Open Sans", sans-serif;
-  font-size: 4.5vw; /* Adjust as needed */
+  font-size: 4vw; /* Adjust as needed */
 }
-.open-sans-eb {
-  font-weight: 800;
-  color: #ffffff;
-  font-family: "Open Sans", sans-serif;
-  font-size: 1.5vw; /* Adjust as needed */
-}
-
-.open-sans-p-b {
-  font-weight: 600;
-  color: #ffffff;
-  font-family: "Open Sans", sans-serif;
-  font-size: 1.5vw; /* Adjust as needed */
-}
-
-.open-sans-head {
+.open-sans-box {
   font-weight: 400;
-  color: #ffffff;
-  font-family: "Open Sans", sans-serif;
-  font-size: 1.5vw; /* Adjust as needed */
-}
-
-.list-item-before {
-  position: relative;
-  padding-left: 4vw; /* Adjust as needed */
-}
-
-.list-item-before::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 2.8vw; /* Adjust as needed */
-  height: 2.8vw; /* Adjust as needed */
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-}
-
-.list-item-before-fail::before {
-  background-image: url("https://brainwrite-assets.s3.amazonaws.com/xCircle.svg");
-}
-
-.list-item-before-success::before {
-  background-image: url("https://brainwrite-assets.s3.amazonaws.com/checkCircle.svg");
-}
-
-.relative-quote-container {
-  display: inline-block;
-  position: relative;
-}
-
-.quote-text {
-  font-weight: 600;
-  color: #ffffff;
   font-family: "Open Sans", sans-serif;
   font-size: 1.3vw; /* Adjust as needed */
 }
-.top-quote-mark {
-  width: 2.5vw; /* Adjust as needed */
-  height: 2.5vw; /* Adjust as needed */
+
+.open-sans-box-eb {
+  font-weight: 800;
+  font-family: "Open Sans", sans-serif;
+  font-size: 1.3vw; /* Adjust as needed */
+}
+.open-sans-box-b {
+  font-weight: 700;
+  font-family: "Open Sans", sans-serif;
+  font-size: 1.3vw; /* Adjust as needed */
 }
 
-.bottom-quote-mark {
-  position: absolute;
-  bottom: 0;
-  right: -2.5vw; /* Adjust as needed */
-  width: 2.5vw; /* Adjust as needed */
-  height: 2.5vw; /* Adjust as needed */
-}
-
-/* Media queries */
-@media (max-width: 1200px) {
-  .open-sans-head-eb,
-  .open-sans-head-reg {
-    font-size: 3.5vw;
-  }
-  .open-sans-eb,
-  .open-sans-p-b,
-  .open-sans-head {
-    font-size: 1.2vw;
-  }
-  .quote-text {
-    font-size: 1.2vw;
-  }
-}
-
-@media (max-width: 1024px) {
-  .quote-text {
-    font-size: 1.5vw;
-  }
-  .top-quote-mark,
-  .bottom-quote-mark {
-    width: 2vw;
-    height: 2vw;
-  }
-  .list-item-before::before {
-    width: 2vw;
-    height: 2vw;
-  }
-}
-
-@media (max-width: 912px) {
-  .open-sans-head-eb,
-  .open-sans-head-reg {
-    font-size: 4vw;
-  }
-  .open-sans-eb,
-  .open-sans-p-b,
-  .open-sans-head {
-    font-size: 1.8vw;
-  }
-  .quote-text {
-    font-size: 1.8vw;
-  }
-  .top-quote-mark,
-  .bottom-quote-mark {
-    width: 2.5vw;
-    height: 2.5vw;
-  }
-  .list-item-before::before {
-    width: 2.5vw;
-    height: 2.5vw;
-  }
-}
-
-@media (max-width: 768px) {
-  .open-sans-head-eb,
-  .open-sans-head-reg {
-    font-size: 6vw;
-  }
-  .open-sans-eb,
-  .open-sans-p-b,
-  .open-sans-head {
-    font-size: 2.5vw;
-  }
-  .quote-text {
-    font-size: 2vw;
-  }
-  .list-item-before::before {
-    width: 3vw;
-    height: 3vw;
-  }
-  .list-item-before {
-    padding-left: 5vw;
-  }
-  .top-quote-mark,
-  .bottom-quote-mark {
-    width: 3vw;
-    height: 3vw;
-  }
-
-  .grid {
-    display: flex;
-    flex-direction: column;
-  }
-  .col-span-2,
-  .col-span-3 {
-    width: 100%;
-    margin-bottom: 2vw; /* Add space between the boxes */
-  }
-}
-
-@media (max-width: 480px) {
-  .open-sans-head-eb,
-  .open-sans-head-reg {
-    font-size: 8vw;
-  }
-  .open-sans-eb,
-  .open-sans-p-b,
-  .open-sans-head {
-    font-size: 3.5vw;
-  }
-  .quote-text {
-    font-size: 3vw;
-  }
-  .list-item-before::before {
-    width: 4vw;
-    height: 4vw;
-  }
-  .list-item-before {
-    padding-left: 6vw;
-  }
-  .top-quote-mark,
-  .bottom-quote-mark {
-    width: 4vw;
-    height: 4vw;
-  }
-}
-
-/* Ensure header remains visible */
-.header {
-  position: fixed;
-  top: 0;
-  width: 100%;
-  background: rgba(13, 42, 79, 0.75); /* Adjust background as needed */
-  z-index: 1000;
-  padding: 1vw;
-  text-align: center;
-}
-
-.header h1 {
-  margin: 0;
-  font-size: 2vw;
-  color: white;
-}
-
-.content {
-  padding-top: 5vw; /* Ensure content starts below the fixed header */
-}
-
-@media (max-width: 1024px) {
-  .header h1 {
-    font-size: 3vw;
-  }
-  .content {
-    padding-top: 8vw; /* Increase padding for smaller screens */
-  }
-}
-
-@media (max-width: 768px) {
-  .header h1 {
-    font-size: 4vw;
-  }
-  .content {
-    padding-top: 10vw; /* Increase padding for smaller screens */
-  }
-}
-
-@media (max-width: 480px) {
-  .header h1 {
-    font-size: 5vw;
-  }
-  .content {
-    padding-top: 12vw; /* Increase padding for smaller screens */
-  }
-}
-
-/* Specific adjustments for iPad Pro (1024x1366) and Surface Pro (912x1368) */
-@media (min-width: 1024px) and (min-height: 1366px) {
-  .open-sans-eb,
-  .open-sans-p-b,
-  .open-sans-head {
-    font-size: 2.5vw;
-  }
-
-  .scroll-page {
-    height: calc(100vh - 5vw); /* Adjust height to account for header */
-    justify-content: flex-start; /* Ensure content starts from the top */
-    padding: 2vw; /* Add padding to reduce empty space */
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2vw;
-    width: 100%;
-  }
-}
-
-@media (min-width: 912px) and (min-height: 1368px) {
-  .scroll-page {
-    height: calc(100vh - 5vw); /* Adjust height to account for header */
-    justify-content: flex-start; /* Ensure content starts from the top */
-    padding: 2vw; /* Add padding to reduce empty space */
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2vw;
-    width: 100%;
-  }
+.open-sans-dots {
+  font-weight: 400;
+  color: #ffffff;
+  font-family: "Open Sans", sans-serif;
+  font-size: 5.5vw; /* Adjust as needed */
 }
