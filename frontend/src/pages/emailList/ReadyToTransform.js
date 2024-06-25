@@ -8,40 +8,43 @@ import axios from "axios";
 const ReadyToTransform = ({ onBackToTopClick }) => {
   const [emailInput, setEmailInput] = useState("");
   const [error, setError] = useState("");
-
-  ///////////////////////////////
   const [firstEmail, setFirstEmail] = useState(null);
+
   useEffect(() => {
     const fetchFirstEmail = async () => {
+      console.log("Fetching the first email...");
       try {
         const response = await axios.get(
           `${process.env.REACT_APP_SERVER_BASE_URL}/api/getFirstEmail`
         );
+        console.log("First email fetched:", response.data);
         setFirstEmail(response.data);
       } catch (error) {
         console.error("Error fetching first email:", error);
       }
     };
-    ///////////////////////////////
-
     fetchFirstEmail();
   }, []);
+
   const postEmail = async (email) => {
+    console.log("Posting email:", email);
     try {
       const response = await axios.post(
         `${process.env.REACT_APP_SERVER_BASE_URL}/api/postEmail`,
-        { email }
+        { email },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
       );
       if (response.status === 201) {
         console.log("Email saved successfully");
-        // Optionally, you can show a success message to the user
       } else {
         console.error("Failed to save email:", response.data);
-        // Optionally, you can show an error message to the user
       }
     } catch (error) {
       console.error("Error posting email:", error);
-      // Optionally, you can show an error message to the user
     }
   };
 
@@ -52,21 +55,25 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
 
   const handleKeyPress = (event) => {
     if (event.key === "Enter") {
+      console.log("Enter key pressed");
       if (validateEmail(emailInput)) {
         setError("");
         postEmail(emailInput);
       } else {
         setError("Please enter a valid email address.");
+        console.log("Invalid email format:", emailInput);
       }
     }
   };
 
   const handleSignUpClick = () => {
+    console.log("Sign Up button clicked");
     if (validateEmail(emailInput)) {
       setError("");
       postEmail(emailInput);
     } else {
       setError("Please enter a valid email address.");
+      console.log("Invalid email format:", emailInput);
     }
   };
 
@@ -100,6 +107,7 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
           onChange={(e) => {
             setEmailInput(e.target.value);
             setError("");
+            console.log("Email input changed:", e.target.value);
           }}
           onKeyPress={handleKeyPress}
           className="email-box ml-2 w-full border-none focus:outline-none placeholder-[#8694A7]"
@@ -125,7 +133,6 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
           alt="^"
           className="mr-[0.4vw] h-auto w-[1.8vw]"
         ></img>
-        {/* Back To Top */}
         {firstEmail ? (
           <div>
             <p>Contact us</p>
