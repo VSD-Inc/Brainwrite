@@ -1,0 +1,17 @@
+/** @format */
+
+.email-box::placeholder {
+  color: #8694a7; /* Use your desired green color */
+  font-size: 0.8vw;
+}
+.hover\:stroke-white:hover svg {
+  stroke: white;
+}
+.error-message {
+  color: red;
+  font-size: 1vw;
+  margin-top: 1vw;
+  margin-bottom: 1.5vw;
+  text-align: center;
+  font-weight: bold;
+}

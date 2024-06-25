@@ -1,8 +1,7 @@
 /** @format */
 
 import React from "react";
-import "./BetterTeamBrainstorming.css"; // Make sure to create this CSS file
-
+import "./BetterTeamBrainstorming.css";
 const BetterTeamBrainstorming = ({ onGetStartedClick }) => {
   return (
     <div className="container flex flex-col items-center justify-center min-h-screen w-full text-center relative">
@@ -11,7 +10,7 @@ const BetterTeamBrainstorming = ({ onGetStartedClick }) => {
           <div>
             <h1 className="heading better-team-text" style={{ margin: "0" }}>
               Better Team
-              <span className="brainstorming-text"> Brainstorming</span>
+              <span className="brainstorming-text"> Ideation</span>
             </h1>
             <p className="description open-sans-reg">
               Unlock creativity and eliminate bias with our innovative
@@ -26,7 +25,7 @@ const BetterTeamBrainstorming = ({ onGetStartedClick }) => {
             <span>Get started</span>
           </div>
         </div>
-        <div className="info-box border-2 p-[5%] rounded-3xl shadow-md text-left bg-gray-400">
+        <div className="info-box p-[5%] rounded-3xl text-left bg-gray-400">
           {/* Add content for the second box here */}
         </div>
       </div>

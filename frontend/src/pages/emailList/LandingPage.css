@@ -11,13 +11,13 @@
 }
 
 .scroll-page {
-  height: 100vh;
   width: 100%;
   /* Removed scroll-snap-align property */
   /* scroll-snap-align: start; */
   display: flex;
   justify-content: center;
   align-items: center;
+  flex-direction: column;
 }
 
 /* Media queries */
@@ -40,4 +40,10 @@
     height: 100vh;
     width: 100%;
   }
+}
+.leverage-resize {
+  height: 110vh; /* Increase height by 3 times the screen */
+}
+.drawbacks-resize {
+  height: 150vh; /* Increase height by 3 times the screen */
 }

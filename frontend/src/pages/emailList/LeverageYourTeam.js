@@ -1,7 +1,7 @@
 /** @format */
 
 import React from "react";
-import "./WhatIsBrainwriting.css"; // Ensure you have the required CSS file
+import "./LeverageYourTeam.css";
 
 const ListItem = ({ className, children }) => (
   <li
@@ -22,7 +22,7 @@ const WhatIsBrainwriting = () => {
       <div className="relative max-w-[90vw] mb-[1vw] w-full">
         <div className="grid grid-cols-1 gap-[0.3vw] px-[2vw] container">
           <div className="flex items-center justify-center">
-            <hr className="h-[0.2vw] w-full bg-white" />
+            <hr className="h-[0.2vw] w-full bg-white shadow-md" />
           </div>
           <div className="flex justify-end w-full mt-[4vw]">
             <div className="bg-white/20 text-center rounded-3xl py-[0.9vw] px-[5vw] mr-[4vw] open-sans-box text-white">
