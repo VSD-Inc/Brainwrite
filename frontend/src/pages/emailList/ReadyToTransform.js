@@ -1,6 +1,6 @@
 /** @format */
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./PageStyles.css";
 import "./ReadyToTransform.css";
 import axios from "axios";
@@ -9,6 +9,23 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
   const [emailInput, setEmailInput] = useState("");
   const [error, setError] = useState("");
 
+  ///////////////////////////////
+  const [firstEmail, setFirstEmail] = useState(null);
+  useEffect(() => {
+    const fetchFirstEmail = async () => {
+      try {
+        const response = await axios.get(
+          `${process.env.REACT_APP_SERVER_BASE_URL}/api/getFirstEmail`
+        );
+        setFirstEmail(response.data);
+      } catch (error) {
+        console.error("Error fetching first email:", error);
+      }
+    };
+    ///////////////////////////////
+
+    fetchFirstEmail();
+  }, []);
   const postEmail = async (email) => {
     try {
       const response = await axios.post(
@@ -109,6 +126,14 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
           className="mr-[0.4vw] h-auto w-[1.8vw]"
         ></img>
         {/* Back To Top */}
+        {firstEmail ? (
+          <div>
+            <p>Contact us</p>
+            <p>{firstEmail}</p>
+          </div>
+        ) : (
+          <p>Loading...</p>
+        )}
       </div>
     </div>
   );
