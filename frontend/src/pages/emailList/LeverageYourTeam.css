@@ -1,0 +1,56 @@
+/** @format */
+@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap");
+
+.scroll-container {
+  height: 100vh;
+  width: 100vw;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+}
+
+.scroll-page {
+  height: 100vh;
+  width: 100%;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column; /* Ensure column layout */
+  justify-content: flex-start; /* Start from the top */
+  align-items: center;
+}
+
+.open-sans-head-eb {
+  font-weight: 800;
+  color: #ffffff;
+  font-family: "Open Sans", sans-serif;
+  font-size: 4vw; /* Adjust as needed */
+}
+.open-sans-head-reg {
+  font-weight: 400;
+  color: #ffffff;
+  font-family: "Open Sans", sans-serif;
+  font-size: 4vw; /* Adjust as needed */
+}
+.open-sans-box {
+  font-weight: 400;
+  font-family: "Open Sans", sans-serif;
+  font-size: 1.3vw; /* Adjust as needed */
+}
+
+.open-sans-box-eb {
+  font-weight: 800;
+  font-family: "Open Sans", sans-serif;
+  font-size: 1.3vw; /* Adjust as needed */
+}
+.open-sans-box-b {
+  font-weight: 700;
+  font-family: "Open Sans", sans-serif;
+  font-size: 1.3vw; /* Adjust as needed */
+}
+
+.open-sans-dots {
+  font-weight: 400;
+  color: #ffffff;
+  font-family: "Open Sans", sans-serif;
+  font-size: 5.5vw; /* Adjust as needed */
+}

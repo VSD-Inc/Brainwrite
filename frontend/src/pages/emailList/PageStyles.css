@@ -3,7 +3,7 @@
  *
  * @format
  */
-@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap");
 
 .page {
   height: 100vh;
@@ -13,5 +13,24 @@
   align-items: center;
 }
 * {
+  font-family: "Open Sans", sans-serif;
+}
+
+.semi-bold {
+  font-weight: 700;
+  font-family: "Open Sans", sans-serif;
+}
+.actual-semi-bold {
+  font-weight: 600;
+  font-family: "Open Sans", sans-serif;
+}
+
+.extra-bold {
+  font-weight: 800;
+  font-family: "Open Sans", sans-serif;
+}
+
+.regular {
+  font-weight: 400;
   font-family: "Open Sans", sans-serif;
 }

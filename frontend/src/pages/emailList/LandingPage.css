@@ -1,24 +1,23 @@
-/**
- * LandingPage.css
- *
- * @format
- */
+/** @format */
 
 .scroll-container {
   height: 100vh;
   width: 100vw;
   overflow-y: scroll;
-  scroll-snap-type: y mandatory;
-  scroll-behavior: smooth;
+  /* Removed scroll-snap-type and scroll-behavior properties */
+  scroll-snap-type: none;
+  /* scroll-behavior: smooth; */
+  padding-top: 80px; /* Adjust this value based on the height of your top bar */
 }
 
 .scroll-page {
-  height: 100vh;
   width: 100%;
-  scroll-snap-align: start;
+  /* Removed scroll-snap-align property */
+  /* scroll-snap-align: start; */
   display: flex;
   justify-content: center;
   align-items: center;
+  flex-direction: column;
 }
 
 /* Media queries */
@@ -41,4 +40,10 @@
     height: 100vh;
     width: 100%;
   }
+}
+.leverage-resize {
+  height: 110vh; /* Increase height by 3 times the screen */
+}
+.drawbacks-resize {
+  height: 150vh; /* Increase height by 3 times the screen */
 }

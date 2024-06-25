@@ -1,0 +1,19 @@
+/** @format */
+
+@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap");
+
+/* Styling for the header */
+.diversity-head-eb {
+  font-weight: 800;
+  font-family: "Open Sans", sans-serif;
+  font-size: 4vw;
+}
+
+/* Styling for the sub-header */
+.diversity-head-reg {
+  font-weight: 400;
+  font-family: "Open Sans", sans-serif;
+  font-size: 4vw;
+}
+
+/* Font-weight styles for various text elements */
