@@ -40,6 +40,24 @@ app.get("/api/getFirstEmail", async (req, res) => {
     res.status(500).send("Internal Server Error");
   }
 });
+app.post("/api/postEmail", async (req, res) => {
+  const { email } = req.body;
+
+  // Simple email validation
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!email || !emailRegex.test(email)) {
+    return res.status(400).send("Invalid email format");
+  }
+
+  try {
+    const newEmail = new Email({ email });
+    await newEmail.save();
+    res.status(201).send("Email saved successfully");
+  } catch (error) {
+    console.error("Error saving email:", error);
+    res.status(500).send("Internal Server Error");
+  }
+});
 
 // Handles errors thrown to Express
 app.use((error, req, res, next) => {
