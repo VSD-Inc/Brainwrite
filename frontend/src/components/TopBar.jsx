@@ -15,12 +15,12 @@ function TopBar() {
       />
       <div className="button-img">
         <div className="flex gap-3">
-          <div className="login-button w-32 px-6 py-2 whitespace-nowrap rounded-lg border-2 border-sky-950 text-sky-950 hover:bg-gray-100 cursor-pointer">
+          {/* <div className="login-button w-32 px-6 py-2 whitespace-nowrap rounded-lg border-2 border-sky-950 text-sky-950 hover:bg-gray-100 cursor-pointer">
             Login
           </div>
           <div className="get-started-button w-32 px-4 py-2 text-white bg-[#2389AF] rounded-lg hover:bg-cyan-700 cursor-pointer">
             Get started
-          </div>
+          </div> */}
         </div>
       </div>
     </div>
