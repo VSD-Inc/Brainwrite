@@ -4,33 +4,37 @@ import React, { useState, useEffect } from "react";
 import "./PageStyles.css";
 import "./ReadyToTransform.css";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
+
+const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
+//const serverUrl = "http://localhost:4000";
 
 const ReadyToTransform = ({ onBackToTopClick }) => {
   const [emailInput, setEmailInput] = useState("");
   const [error, setError] = useState("");
-  const [firstEmail, setFirstEmail] = useState(null);
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    const fetchFirstEmail = async () => {
-      console.log("Fetching the first email...");
-      try {
-        const response = await axios.get(
-          `${process.env.REACT_APP_SERVER_BASE_URL}/api/getFirstEmail`
-        );
-        console.log("First email fetched:", response.data);
-        setFirstEmail(response.data);
-      } catch (error) {
-        console.error("Error fetching first email:", error);
-      }
-    };
-    fetchFirstEmail();
-  }, []);
+  // const [firstEmail, setFirstEmail] = useState(null);
+
+  // useEffect(() => {
+  //   const fetchFirstEmail = async () => {
+  //     console.log("Fetching the first email...");
+  //     try {
+  //       const response = await axios.get(`${serverUrl}/api/getFirstEmail`);
+  //       console.log("First email fetched:", response.data);
+  //       setFirstEmail(response.data);
+  //     } catch (error) {
+  //       console.error("Error fetching first email:", error);
+  //     }
+  //   };
+  //   fetchFirstEmail();
+  // }, []);
 
   const postEmail = async (email) => {
     console.log("Posting email:", email);
     try {
       const response = await axios.post(
-        `${process.env.REACT_APP_SERVER_BASE_URL}/api/postEmail`,
+        `${serverUrl}/api/postEmail`,
         { email },
         {
           headers: {
@@ -40,11 +44,14 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
       );
       if (response.status === 201) {
         console.log("Email saved successfully");
+        navigate("/signup-successful");
       } else {
         console.error("Failed to save email:", response.data);
+        setError("Connection Error");
       }
     } catch (error) {
       console.error("Error posting email:", error);
+      setError("Connection Error");
     }
   };
 
@@ -55,25 +62,21 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
 
   const handleKeyPress = (event) => {
     if (event.key === "Enter") {
-      console.log("Enter key pressed");
       if (validateEmail(emailInput)) {
         setError("");
         postEmail(emailInput);
       } else {
         setError("Please enter a valid email address.");
-        console.log("Invalid email format:", emailInput);
       }
     }
   };
 
   const handleSignUpClick = () => {
-    console.log("Sign Up button clicked");
     if (validateEmail(emailInput)) {
       setError("");
       postEmail(emailInput);
     } else {
       setError("Please enter a valid email address.");
-      console.log("Invalid email format:", emailInput);
     }
   };
 
@@ -85,10 +88,10 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
         className="w-[5vw] mt-[8vw] mb-[3vw] h-auto"
       ></img>
       <h1 className="extra-bold text-[2.2vw] mb-[2vw] mx-[36vw]">
-        Ready to Transform Your Brainstorming?
+        Ready to Transform Your Ideation?
       </h1>
       <h1 className="semi-bold text-[1.3vw] mb-[0.8vw] mx-[36vw]">
-        Join the Future of Ideation Today
+        Innovate Together Distraction-Free
       </h1>
       <p className="regular text-[1.1vw] mx-[34vw] mb-[2.5vw]">
         Sign up now to be among the first to experience <br></br>
@@ -107,7 +110,6 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
           onChange={(e) => {
             setEmailInput(e.target.value);
             setError("");
-            console.log("Email input changed:", e.target.value);
           }}
           onKeyPress={handleKeyPress}
           className="email-box ml-2 w-full border-none focus:outline-none placeholder-[#8694A7]"
@@ -133,14 +135,14 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
           alt="^"
           className="mr-[0.4vw] h-auto w-[1.8vw]"
         ></img>
-        {firstEmail ? (
+        {/* {firstEmail ? (
           <div>
             <p>Contact us</p>
             <p>{firstEmail}</p>
           </div>
         ) : (
           <p>Loading...</p>
-        )}
+        )} */}
       </div>
     </div>
   );
