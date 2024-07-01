@@ -23,7 +23,7 @@ const ListItem = ({ imgUrl, HeaderText, pText }) => {
 const DiversityOfThought = () => {
   return (
     <div>
-      <div className="flex flex-col items-center justify-center min-h-screen w-full text-center">
+      <div className="flex flex-col items-center justify-center min-h-screen w-full text-center mt-[5vw]">
         <div className="sticky-header">
           <h1 className="text-[#0D2A4F] diversity-head-eb">
             Drawbacks {""}

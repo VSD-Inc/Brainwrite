@@ -8,6 +8,7 @@ import ToolsForSuccesfulBrainstorming from "./ToolsForSuccesfulBrainstorming";
 import ReadyToTransform from "./ReadyToTransform";
 import useScrollTo from "../../hooks/useScrollTo";
 import "./LandingPage.css";
+import BottomBar from "../../components/BottomBar.jsx";
 
 const LandingPage = () => {
   const [readyToTransformRef, scrollToReadyToTransform] = useScrollTo();
@@ -25,12 +26,18 @@ const LandingPage = () => {
       <div className="drawbacks-resize">
         <DrawbacksOfTraditional />
       </div>
-      <div className="scroll-page">
+      <div className="scroll-page last-page drawbacks-resize">
         <ToolsForSuccesfulBrainstorming />
       </div>
-      <div className="scroll-page" ref={readyToTransformRef}>
-        <ReadyToTransform onBackToTopClick={scrollToBetterTeamBrainstorming} />
+      <div className="scroll-page last-page" ref={readyToTransformRef}>
+        <ReadyToTransform
+          onBackToTopClick={scrollToBetterTeamBrainstorming}
+          className="h-full"
+        />
       </div>
+      {/* <div>
+        <BottomBar />
+      </div> */}
     </div>
   );
 };

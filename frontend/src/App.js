@@ -14,7 +14,7 @@ const App = () => {
   return (
     <Router>
       <div className="App">
-        <TopBar />
+        <TopBar className="topBar py-[10000vw]" />
         <Routes>
           <Route
             path="/"

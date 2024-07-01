@@ -1,6 +1,6 @@
 /** @format */
 
-@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap");
 
 /* Debugging Styles */
 /* .container {
@@ -36,7 +36,7 @@
 .brainstorming-text {
   font-weight: 800;
   color: #0d2a4f;
-  font-family: "Open Sans", sans-serif;
+  font-family: "Poppins", sans-serif;
   font-size: 3.5vw; /* Adjust as needed */
   line-height: 1.2; /* Adjust to desired line-height */
 }
@@ -44,7 +44,7 @@
 .better-team-text {
   font-weight: 400;
   color: #0d2a4f;
-  font-family: "Open Sans", sans-serif;
+  font-family: "Poppins", sans-serif;
   font-size: 3.5vw; /* Adjust as needed */
   line-height: 1.2; /* Change to vw! */
 }
@@ -52,7 +52,7 @@
 .open-sans-reg {
   font-weight: 400;
   color: #000000;
-  font-family: "Open Sans", sans-serif;
+  font-family: "Poppins", sans-serif;
   font-size: 1.3vw; /* Adjust as needed */
   line-height: 1.2; /* Change to vw! */
   margin-right: 6vw;
@@ -62,7 +62,7 @@
 .get-started-button-large {
   font-weight: 800;
   color: #ffffff;
-  font-family: "Open Sans", sans-serif;
+  font-family: "Poppins", sans-serif;
   font-size: 1.1vw; /* Adjust as needed */
   line-height: 1.5vw; /* Change to vw if needed */
   width: 60%;
