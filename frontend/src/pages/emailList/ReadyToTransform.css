@@ -15,3 +15,28 @@
   text-align: center;
   font-weight: bold;
 }
+
+@media screen and (max-width: 1280px) {
+  .email-box::placeholder {
+    color: #8694a7; /* Use your desired green color */
+    font-size: 1vw;
+  }
+}
+@media screen and (max-width: 1024px) {
+  .email-box::placeholder {
+    color: #8694a7; /* Use your desired green color */
+    font-size: 1.3vw;
+  }
+}
+@media screen and (max-width: 768px) {
+  .email-box::placeholder {
+    color: #8694a7; /* Use your desired green color */
+    font-size: 2vw;
+  }
+}
+@media screen and (max-width: 640px) {
+  .email-box::placeholder {
+    color: #8694a7; /* Use your desired green color */
+    font-size: 3.7vw;
+  }
+}

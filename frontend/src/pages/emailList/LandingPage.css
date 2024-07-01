@@ -3,47 +3,60 @@
 .scroll-container {
   height: 100vh;
   width: 100vw;
-  overflow-y: scroll;
-  /* Removed scroll-snap-type and scroll-behavior properties */
+  overflow-y: auto;
   scroll-snap-type: none;
-  /* scroll-behavior: smooth; */
+  scroll-behavior: smooth;
   padding-top: 80px; /* Adjust this value based on the height of your top bar */
 }
 
-.scroll-page {
-  width: 100%;
-  /* Removed scroll-snap-align property */
-  /* scroll-snap-align: start; */
+.scroll-page,
+.last-page {
+  width: 100vw;
+  height: 100vh; /* Ensure it takes the full viewport height */
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: column;
 }
 
+.leverage-resize,
+.drawbacks-resize {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
 /* Media queries */
 @media (max-width: 1200px) {
-  .scroll-page {
-    height: 100vh;
+  .scroll-page,
+  .leverage-resize,
+  .drawbacks-resize {
     width: 100%;
   }
 }
 
 @media (max-width: 768px) {
-  .scroll-page {
-    height: 100vh;
+  .scroll-page,
+  .leverage-resize,
+  .drawbacks-resize {
     width: 100%;
   }
 }
 
 @media (max-width: 480px) {
-  .scroll-page {
-    height: 100vh;
+  .scroll-page,
+  .leverage-resize,
+  .drawbacks-resize {
     width: 100%;
   }
 }
-.leverage-resize {
-  height: 110vh; /* Increase height by 3 times the screen */
-}
-.drawbacks-resize {
-  height: 150vh; /* Increase height by 3 times the screen */
+
+/* Adjusting the height of the last page */
+.last-page {
+  min-height: calc(
+    100vh - 80px
+  ); /* Adjust 80px based on the height of your bottom bar */
 }

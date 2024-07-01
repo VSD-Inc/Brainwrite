@@ -6,7 +6,7 @@ import "./TopBar.css";
 
 function TopBar() {
   return (
-    <div className="top-bar open-sans-button-eb flex flex-wrap justify-between self-stretch px-8 py-4 w-full text-sm font-bold text-center bg-white drop-shadow-md">
+    <div className="top-bar open-sans-button-eb flex flex-wrap justify-between self-stretch px-8 py-[2.4vh] w-full text-sm font-bold text-center bg-white drop-shadow-md">
       <img
         loading="lazy"
         src="https://cdn.builder.io/api/v1/image/assets/TEMP/96dbec0a08bd1396de4b86ed30a4b96c6f2bed0236bdbccbffcacdf63e3dd1d9?apiKey=b18afcfe443a4ed49e9c27108e0fa8fd"
