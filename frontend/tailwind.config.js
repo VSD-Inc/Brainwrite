@@ -6,13 +6,14 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Open Sans"'], //, "sans-serif"],
+        poppins: ["Poppins"],
+        comicsans: ["Comic Neue"],
       },
-      fontWeight: {
-        extrabold: 800,
-      },
-      fontSize: {
-        "25px": "25px",
+      colors: {
+        bwdblue: "#0D2A4F",
+        bwblue: "#0082AA",
+        bwpblue: "#E9F3F7",
+        bworange: "#FFCDAA",
       },
     },
   },
