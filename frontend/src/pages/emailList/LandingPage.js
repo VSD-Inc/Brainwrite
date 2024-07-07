@@ -16,28 +16,28 @@ const LandingPage = () => {
     useScrollTo();
 
   return (
-    <div className="scroll-container">
-      <div className="scroll-page" ref={BetterTeamBrainstormingRef}>
-        <BetterTeamBrainstorming onGetStartedClick={scrollToReadyToTransform} />
+    <div className="scroll-container w-full h-full overflow-auto scroll-smooth text-poppins">
+      <div className="flex flex-col justify-center items-center w-full">
+        <div ref={BetterTeamBrainstormingRef} className="w-full">
+          <BetterTeamBrainstorming
+            onGetStartedClick={scrollToReadyToTransform}
+          />
+        </div>
+        <div className="w-full">
+          <LeverageYourTeam />
+        </div>
+        <div className="w-full">
+          <DrawbacksOfTraditional />
+        </div>
+        <div className="w-full">
+          <ToolsForSuccesfulBrainstorming />
+        </div>
+        <div ref={readyToTransformRef} className="w-full">
+          <ReadyToTransform
+            onBackToTopClick={scrollToBetterTeamBrainstorming}
+          />
+        </div>
       </div>
-      <div className="leverage-resize">
-        <LeverageYourTeam />
-      </div>
-      <div className="drawbacks-resize">
-        <DrawbacksOfTraditional />
-      </div>
-      <div className="scroll-page last-page drawbacks-resize">
-        <ToolsForSuccesfulBrainstorming />
-      </div>
-      <div className="scroll-page last-page" ref={readyToTransformRef}>
-        <ReadyToTransform
-          onBackToTopClick={scrollToBetterTeamBrainstorming}
-          className="h-full"
-        />
-      </div>
-      {/* <div>
-        <BottomBar />
-      </div> */}
     </div>
   );
 };
