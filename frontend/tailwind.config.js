@@ -15,6 +15,19 @@ module.exports = {
         bwpblue: "#E9F3F7",
         bworange: "#FFCDAA",
       },
+      screens: {
+        sm: "414px",
+        // => @media (min-width: 640px) { ... }
+
+        md: "650px",
+        // => @media (min-width: 768px) { ... }
+
+        lg: "850px",
+        // => @media (min-width: 1024px) { ... }
+
+        xl: "1080px",
+        // => @media (min-width: 1280px) { ... }
+      },
     },
   },
   plugins: [],

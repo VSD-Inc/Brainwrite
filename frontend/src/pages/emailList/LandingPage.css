@@ -1,7 +1,6 @@
 /** @format */
 
 .scroll-container {
-  height: 100vh;
   width: 100vw;
   overflow-y: auto;
   scroll-snap-type: none;
@@ -12,7 +11,7 @@
 .scroll-page,
 .last-page {
   width: 100vw;
-  height: 100vh; /* Ensure it takes the full viewport height */
+  min-height: 100vh; /* Use min-height instead of height */
   display: flex;
   justify-content: center;
   align-items: center;
@@ -29,7 +28,7 @@
   min-height: 100vh;
 }
 
-/* Media queries */
+/* Media queries
 @media (max-width: 1200px) {
   .scroll-page,
   .leverage-resize,
@@ -53,7 +52,7 @@
     width: 100%;
   }
 }
-
+ */
 /* Adjusting the height of the last page */
 .last-page {
   min-height: calc(
