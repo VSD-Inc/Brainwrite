@@ -1,0 +1,21 @@
+/** @format */
+
+.shadow-custom-1 {
+  box-shadow: 0px 0.1px 0.2px -5px rgba(0, 0, 0, 0.07),
+    0px 0.2px 0.5px -5px rgba(0, 0, 0, 0.101),
+    0.1px 0.4px 0.9px -5px rgba(0, 0, 0, 0.124),
+    0.1px 0.6px 1.5px -5px rgba(0, 0, 0, 0.145),
+    0.2px 1px 2.3px -5px rgba(0, 0, 0, 0.166),
+    0.3px 1.5px 3.6px -5px rgba(0, 0, 0, 0.189),
+    0.5px 2.5px 6px -5px rgba(0, 0, 0, 0.22),
+    1px 5px 12px -5px rgba(0, 0, 0, 0.29);
+}
+
+/* .shadow-custom-1 {
+  box-shadow: 0.4px 2.3px 1.9px -5px rgba(0, 0, 0, 0.281),
+    0.9px 5.5px 4.6px -5px rgba(0, 0, 0, 0.404),
+    1.6px 10.4px 8.6px -5px rgba(0, 0, 0, 0.5),
+    2.9px 18.5px 15.4px -5px rgba(0, 0, 0, 0.596),
+    5.4px 34.7px 28.8px -5px rgba(0, 0, 0, 0.719),
+    13px 83px 69px -5px rgba(0, 0, 0, 1);
+} */
