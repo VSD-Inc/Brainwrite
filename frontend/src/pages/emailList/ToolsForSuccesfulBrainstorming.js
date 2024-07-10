@@ -17,7 +17,7 @@ const ListItem = ({ imgUrl, HeaderText, pText }) => {
         <h1 className="font-extrabold text-[1.2rem] mb-[1vw]">{`${HeaderText}`}</h1>
       </div>
       <div className="flex-grow">
-        <p className="font-regular">{`${pText}`}</p>
+        <p className="font-regular text-base xl:text-xl lg:text-lg md:text-base sm:text-base">{`${pText}`}</p>
       </div>
     </div>
   );
@@ -27,12 +27,12 @@ const ToolsForSuccesfulBrainstorming = () => {
   return (
     <div className="mt-[5vw] bg-gradient-to-b from-[#FFFFFF] to-[#FFCDAA] w-full flex flex-col items-center py-8 min-h-screen">
       <div className="text-[#0D2A4F] flex flex-col items-center align-start xl:mb-[2vw] lg:mb-[1.5vw] md:mb-[1vw] sm:mb-[0.5vw] mb-[1vw] w-full text-center">
-        <h1 className="text-[#0D2A4F] leading-[2.5rem] text-[2rem] xl:text-[3.5vw] font-poppins mx-[15vw] xl:mb-[4vw] lg:mb-[1.5vw] md:mb-[1vw] sm:mb-[0.5vw] mb-[8vw]">
+        <h1 className="text-[#0D2A4F] leading-[2.5rem] text-3xl xl:text-xlheader lg:text-lgheader md:text-4xl sm:text-3xl font-poppins mx-[15vw] xl:mb-[4vw] lg:mb-[1.5vw] md:mb-[1vw] sm:mb-[0.5vw] mb-[8vw]">
           Our Tools for {""}
           <span className="font-extrabold">Successful </span>
           Ideation
         </h1>
-        <p className="xl:text-[1.3vw] lg:text-[1.5vw] md:text-[2vw] sm:text-[2.5vw] text-[1rem] mx-[7vw] xl:mb-[2vw] mb-[8vw]">
+        <p className="text-base xl:text-2xl lg:text-xl md:text-xl mx-[7vw] xl:mb-[2vw] mb-[8vw]">
           Harness your team's collective intelligence with:
         </p>
       </div>
