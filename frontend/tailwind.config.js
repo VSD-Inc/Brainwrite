@@ -9,6 +9,12 @@ module.exports = {
         poppins: ["Poppins"],
         comicsans: ["Comic Neue"],
       },
+
+      fontSize: {
+        lgheader: ['36px', '48px'],
+        xlheader: ['48px', '64px'],
+      },
+
       colors: {
         bwdblue: "#0D2A4F",
         bwblue: "#0082AA",
