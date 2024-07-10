@@ -41,7 +41,7 @@ const TimelineElement = ({
         <span className="text-[#0D2A4F] semi-bold">{index + 1}</span>
       </div>
 
-      <span className="semi-bold text-[1.5vw] text-center">
+      <span className="semi-bold text-base xl:text-xl lg:text-lg md:text-base sm:text-base text-center">
         {textL1}
         <br />
         {textL2}
@@ -52,8 +52,8 @@ const TimelineElement = ({
 
 const WhatIsBrainwriting = () => {
   return (
-    <div className="flex flex-col items-center justify-start min-h-screen w-full text-center bg-gradient-to-b to-[#0D2A4F] from-[#FFFFFF] p-[2vw] pt-[1vw]">
-      <h1 className="lg:text-[3rem] text-[1.8rem] md:text-[2rem] text-[#0D2A4F] mb-[2vw] font-normal mt-[2vw]">
+    <div className="flex flex-col items-center justify-start min-h-screen w-full text-center bg-gradient-to-b to-[#0D2A4F] from-[#FFFFFF] p-2 pt-1">
+      <h1 className="text-3xl xl:text-xlheader lg:text-lgheader md:text-4xl sm:text-3xl text-[#0D2A4F] font-normal mt-2 mb-20 sm:mb-12">
         Leverage your team’s abilities <br className="hidden lg:block" />
         with
         <span className="font-extrabold"> Brainwriting</span>
@@ -62,7 +62,7 @@ const WhatIsBrainwriting = () => {
         <div className="grid grid-cols-1 gap-[0.3vw] px-[2vw]">
           <div className="mx-0 lg:mx-[23vw] mb-[5vw]">
             <div className="flex justify-end w-full mt-[4vw]">
-              <div className="bg-white/50 text-center rounded-3xl py-[0.7vw] px-[2vw] mb-[3vw] mr-[2vw] text-[0.9rem] lg:text-[1rem] md:text-[1.1rem] font-normal text-[#0D2A4F]">
+              <div className="bg-white/50 text-center rounded-3xl py-2 px-6 mb-6 mr-[2vw] text-base xl:text-xl lg:text-lg md:text-base sm:text-base text-[#0D2A4F]">
                 How does brainwrite.io
                 <span className="font-extrabold"> work? </span>
               </div>
@@ -76,7 +76,7 @@ const WhatIsBrainwriting = () => {
             </div>
           </div>
           {/* horizontal timeline: */}
-          <div className="flex hidden lg:block xl:block ">
+          <div className="flex hidden lg:block xl:block mb-20">
             <div className="flex flex-col items-center w-full">
               <div className="flex items-center w-full justify-center mt-[2vw]">
                 <div className="relative flex items-center justify-between w-full max-w-[80vw]">
