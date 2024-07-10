@@ -12,8 +12,12 @@ module.exports = {
       colors: {
         bwdblue: "#0D2A4F",
         bwblue: "#0082AA",
-        bwpblue: "#E9F3F7",
+        bwpblue: "#91C4D7",
+        bwxpblue: "#E9F3F7",
         bworange: "#FFCDAA",
+        bwgray: "#8694A7",
+        bwpgray: "#C2CAD3",
+        bwxpgray: "#E1E4E9",
       },
       screens: {
         sm: "414px",
@@ -22,7 +26,7 @@ module.exports = {
         md: "650px",
         // => @media (min-width: 768px) { ... }
 
-        lg: "850px",
+        lg: "910px",
         // => @media (min-width: 1024px) { ... }
 
         xl: "1080px",
