@@ -1,0 +1,107 @@
+import React from "react";
+import BottomBar from "../../components/BottomBar.jsx";
+
+const Login = () => {
+  return (
+    <div className="flex flex-col min-h-screen">
+      <div className="flex flex-col items-center justify-center flex-1 bg-white">
+        <div className="max-w-md w-full">
+          <h1 className="text-2xl font-bold text-center text-gray-700">Sign In</h1>
+
+          <button className="w-[335px] xl:w-[400px] mx-auto py-2 mt-4 text-gray-500 bg-white border border-black rounded hover:bg-gray-300 text-lg flex items-center justify-center">
+            <img src="https://brainwrite-assets.s3.amazonaws.com/google-icon.svg" alt="Google logo" className="w-6 h-6 mr-2" />
+            Sign in with Google
+          </button>
+
+          <div className="w-[335px] xl:w-[400px] mx-auto relative mt-6">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-gray-300"></div>
+            </div>
+            <div className="relative flex justify-center text-sm">
+              <span className="px-2 bg-white text-gray-500">or</span>
+            </div>
+          </div>
+
+          <form className="w-[335px] xl:w-[400px] mx-auto mt-8 space-y-6">
+            <div className="relative">
+              <label htmlFor="email" className="sr-only">
+                Email address
+              </label>
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <img src="https://brainwrite-assets.s3.amazonaws.com/email-icon.svg" alt="Email icon" className="w-5 h-5 text-gray-400" />
+              </div>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                required
+                placeholder="Email address"
+                className="w-full px-10 py-2 mt-1 border border-gray-300 rounded focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              />
+            </div>
+            <div className="relative">
+              <label htmlFor="password" className="sr-only">
+                Password
+              </label>
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <img src="https://brainwrite-assets.s3.amazonaws.com/Vector.svg" alt="Password icon" className="w-5 h-5 text-gray-400" />
+              </div>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                placeholder="Password"
+                className="w-full px-10 py-2 mt-1 border border-gray-300 rounded focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              />
+              <div className="absolute inset-y-6 right-0 pr-3 flex items-center">
+                <button
+                  type="button"
+                  className="text-sm font-medium text-blue-500 hover:text-blue-400 focus:outline-none"
+                  onClick={() => alert('Forgot password clicked')}
+                >
+                  Forgot?
+                </button>
+              </div>
+            </div>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center">
+                <input
+                  id="remember_me"
+                  name="remember_me"
+                  type="checkbox"
+                  className="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
+                />
+                <label htmlFor="remember_me" className="block ml-2 text-sm text-gray-900">
+                  Remember me
+                </label>
+              </div>
+            </div>
+            <div>
+              <button
+                type="submit"
+                className="w-full px-4 py-2 text-white bg-bwblue rounded-3xl hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              >
+                Continue
+              </button>
+            </div>
+          </form>
+
+          <div className="mt-4 text-center">
+            <span className="text-gray-500">Don't have an account? </span>
+            <button
+              type="button"
+              className="font-medium text-indigo-600 hover:text-indigo-500 focus:outline-none"
+              onClick={() => alert('Sign up clicked')}
+            >
+              Sign up
+            </button>
+          </div>
+        </div>
+      </div>
+      <BottomBar />
+    </div>
+  );
+};
+
+export default Login;
