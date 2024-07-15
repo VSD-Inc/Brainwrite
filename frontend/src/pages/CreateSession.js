@@ -1,9 +1,13 @@
 /** @format */
 
-import React from "react";
+import React, { useState } from "react";
 import BottomBar from "../components/BottomBar.jsx";
 
 const CreateSession = () => {
+    const [quickBIsOpen, setQuickBIsOpen] = useState(false);
+    const [deepBIsOpen, setDeepBIsOpen] = useState(false);
+    const changeQuickBState = () => { setQuickBIsOpen(!quickBIsOpen) }
+    const changeDeepBState = () => { setDeepBIsOpen(!deepBIsOpen) }
 
     return (
         <div className="h-full text-xlheader">
@@ -21,25 +25,18 @@ const CreateSession = () => {
                 <img className="mx-auto mt-1" src="https://brainwrite-assets.s3.amazonaws.com/orangeline.svg" alt="line" />
             </div>
 
-            {/* closed dropdowns */}
+            {/* closed quick bw */}
 
-            <div class="flex-col justify-center mt-14 md:hidden">
-                <div className="flex justify-between mx-auto rounded-lg bg-white py-3 my-3 max-w-[335px] drop-shadow-custom">
+            <div className="flex-col justify-center mt-14 md:hidden">
+                <div className={`hover:cursor-pointer flex justify-between mx-auto rounded-lg bg-white py-3 my-3 max-w-[335px] drop-shadow-custom ${quickBIsOpen ? "hidden" : "block"}`} onClick={changeQuickBState}>
                     <img src="https://brainwrite-assets.s3.amazonaws.com/quickbrainwrite.svg" alt="quick brainwrite" className="ml-4" />
                     <p class="text-sm font-medium mr-auto ml-4">Quick Brainwrite</p>
                     <img src="https://brainwrite-assets.s3.amazonaws.com/dropdownarrow.svg" alt="dropdown arrow" className="mr-4" />
                 </div>
-                <div class="flex justify-between mx-auto rounded-lg py-3 my-3 max-w-[335px] bg-white drop-shadow-custom">
-                    <img src="https://brainwrite-assets.s3.amazonaws.com/deeplightbulb.svg" alt="deep brainwrite" className="ml-4 px-1" />
-                    <p class="text-sm font-medium mr-auto ml-4">Deep Brainwrite</p>
-                    <img src="https://brainwrite-assets.s3.amazonaws.com/dropdownarrow.svg" alt="dropdown arrow" className="mr-4" />
-                </div>
-            </div>
 
-            {/* dropdown open for small/mobile screens*/}
+                {/* open quick brainwrite */}
 
-            {/* <div className="flex-col justify-center mt-14 md:hidden">
-                <div class="mx-auto rounded-lg bg-white py-3 my-3 max-w-[335px] drop-shadow-custom">
+                <div class={`hover:cursor-pointer mx-auto rounded-lg bg-white py-3 my-3 max-w-[335px] drop-shadow-custom ${!quickBIsOpen ? "hidden" : "block"}`} onClick={changeQuickBState}>
                     <div className="flex justify-between">
                         <img src="https://brainwrite-assets.s3.amazonaws.com/quickbrainwrite.svg" alt="quick brainwrite" className="ml-4" />
                         <p className="text-sm font-medium mr-auto ml-4">Quick Brainwrite</p>
@@ -57,7 +54,16 @@ const CreateSession = () => {
                     </div>
                 </div>
 
-                <div className="mx-auto rounded-lg bg-white py-3 my-3 max-w-[335px] drop-shadow-custom">
+                {/* closed deep brainwrite */}
+
+                <div class={`hover:cursor-pointer flex justify-between mx-auto rounded-lg py-3 my-3 max-w-[335px] bg-white drop-shadow-custom ${deepBIsOpen ? "hidden" : "block"}`} onClick={changeDeepBState}>
+                    <img src="https://brainwrite-assets.s3.amazonaws.com/deeplightbulb.svg" alt="deep brainwrite" className="ml-4 px-1" />
+                    <p class="text-sm font-medium mr-auto ml-4">Deep Brainwrite</p>
+                    <img src="https://brainwrite-assets.s3.amazonaws.com/dropdownarrow.svg" alt="dropdown arrow" className="mr-4" />
+                </div>
+
+                {/* open deep brainwrite */}
+                <div className={`hover:cursor-pointer mx-auto rounded-lg bg-white py-3 my-3 max-w-[335px] drop-shadow-custom ${!deepBIsOpen ? "hidden" : "block"}`} onClick={changeDeepBState}>
                     <div class="flex justify-between">
                         <img src="https://brainwrite-assets.s3.amazonaws.com/deeplightbulb.svg" alt="deep brainwrite" class="ml-4 px-1" />
                         <p className="text-sm font-medium mr-auto ml-4">Deep Brainwrite</p>
@@ -75,7 +81,7 @@ const CreateSession = () => {
                     </div>
                 </div>
 
-            </div> */}
+            </div>
 
             {/* medium screen deep/quick descriptions */}
 
@@ -121,7 +127,7 @@ const CreateSession = () => {
 
             {/* customize */}
 
-            <div className="flex justify-center mt-6">
+            <div className="flex justify-center mt-8">
                 <button className="flex bg-bworange hover:bg-bwdorange text-base py-3 w-[250px] rounded-3xl font-medium justify-center items-center space-x-2">
                     <img src="https://brainwrite-assets.s3.amazonaws.com/settings.svg" alt="settings" className="w-[20px]" />
                     <span>Customize</span>
