@@ -20,7 +20,10 @@ module.exports = {
         bwblue: "#0082AA",
         bwpblue: "#E9F3F7",
         bworange: "#FFCDAA",
-        bwdorange: "#FFB683"
+        bwdorange: "#FFB683",
+        bwgray: "#8694A7",
+        bwpgray: "#C2CAD3",
+        bwxpgray: "#E1E4E9",
       },
 
       dropShadow: {
