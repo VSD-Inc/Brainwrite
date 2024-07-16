@@ -11,8 +11,8 @@ module.exports = {
       },
 
       fontSize: {
-        lgheader: ['36px', '48px'],
-        xlheader: ['48px', '64px'],
+        lgheader: ["36px", "48px"],
+        xlheader: ["48px", "64px"],
       },
 
       colors: {
@@ -21,10 +21,16 @@ module.exports = {
         bwpblue: "#91C4D7",
         bwxpblue: "#E9F3F7",
         bworange: "#FFCDAA",
+        bwdorange: "#FFB683",
         bwgray: "#8694A7",
         bwpgray: "#C2CAD3",
         bwxpgray: "#E1E4E9",
       },
+
+      dropShadow: {
+        custom: "0 4px 2px rgba(20, 20, 20, 0.15)",
+      },
+
       screens: {
         sm: "414px",
         // => @media (min-width: 640px) { ... }
