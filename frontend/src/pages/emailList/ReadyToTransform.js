@@ -19,7 +19,7 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
     try {
       const response = await axios.post(
         `${serverUrl}/api/postEmail`,
-        { email },
+        { email: email },
         {
           headers: {
             "Content-Type": "application/json",

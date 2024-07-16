@@ -1,0 +1,4 @@
+localhost {
+    reverse_proxy http://localhost:3000
+    tls internal
+}

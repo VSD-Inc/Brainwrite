@@ -1,9 +1,17 @@
 /** @format */
 
+// /** @format */
+
 import React, { useState, useRef, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { useCookies } from "react-cookie";
+import axios from "axios";
 import BottomBar from "../components/BottomBar.jsx";
 import "./BeginHere.css";
+import { LOGOUT } from "../constants/actionTypes.js";
+import { useDispatch } from "react-redux";
 
+// Mock data
 const titles = [
   "Webflow Case Study",
   "Crest Marketing Campaigns",
@@ -31,6 +39,7 @@ for (let i = 0; i < titles.length; i++) {
   mockdata.push({ title: titles[i], date: dates[i] });
 }
 
+// Grid item component
 const GridItem = ({ title, date }) => {
   return (
     <div className="flex-shrink-0 flex-col h-[140px] bg-bwblue/10 hover:bg-bwblue/20 rounded-lg w-[56vw] md:w-[250px] md:h-[170px] text-left shadow-md slide-item cursor-pointer">
@@ -42,7 +51,37 @@ const GridItem = ({ title, date }) => {
   );
 };
 
+// Server URL
+const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
+
+// Main component
 const BeginHere = () => {
+  //consts
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  //AUTH STUFF:
+  // Authentication state
+  const [user, setUser] = useState(JSON.parse(localStorage.getItem("profile")));
+  console.log(user);
+
+  //Logout
+  const logout = () => {
+    dispatch({ type: LOGOUT });
+    navigate("/login");
+    setUser(null);
+  };
+
+  //This would be an effect that changes any time location changes.
+
+  useEffect(() => {
+    const token = user?.token;
+    setUser(JSON.parse(localStorage.getItem("profile")));
+  }, [location]);
+
+  //SCROLL BOX STUFF:
+  // Scroll state
   const [currentPositionDesktop, setCurrentPositionDesktop] = useState(0);
   const [currentScrollPercentageDesktop, setCurrentScrollPercentageDesktop] =
     useState(0);
@@ -55,7 +94,7 @@ const BeginHere = () => {
   const scrollTimeoutRefDesktop = useRef(null);
   const scrollTimeoutRefMobile = useRef(null);
 
-  // Adjusting scroll percentage for bottom bar for desktop:
+  // Adjusting scroll percentage for bottom bar for desktop
   useEffect(() => {
     const scrollContainer = scrollContainerRefDesktop.current;
 
@@ -67,7 +106,6 @@ const BeginHere = () => {
       let flooredScrollPercentage = Math.floor(scrollPercentage);
       flooredScrollPercentage =
         flooredScrollPercentage == 99 ? 100 : flooredScrollPercentage;
-      //Noticed that it goes to 99%, not 100%. So, now it skips 99 and goes right to 100. Beautiful programming.
       setCurrentScrollPercentageDesktop(flooredScrollPercentage);
 
       // Update the currentPosition state immediately
@@ -81,7 +119,7 @@ const BeginHere = () => {
     };
   }, []);
 
-  // Adjusting scroll percentage for bottom bar for mobile:
+  // Adjusting scroll percentage for bottom bar for mobile
   useEffect(() => {
     const scrollContainer = scrollContainerRefMobile.current;
 
@@ -93,7 +131,6 @@ const BeginHere = () => {
       let flooredScrollPercentage = Math.floor(scrollPercentage);
       flooredScrollPercentage =
         flooredScrollPercentage == 99 ? 100 : flooredScrollPercentage;
-      //Noticed that it goes to 99%, not 100%. So, now it skips 99 and goes right to 100. Beautiful programming.
       setCurrentScrollPercentageMobile(flooredScrollPercentage);
 
       // Update the currentPosition state immediately
@@ -107,7 +144,7 @@ const BeginHere = () => {
     };
   }, []);
 
-  //Tracking scroll position for desktop
+  // Tracking scroll position for desktop
   useEffect(() => {
     const scrollContainer = scrollContainerRefDesktop.current;
 
@@ -131,7 +168,7 @@ const BeginHere = () => {
     };
   }, []);
 
-  //Tracking scroll position for mobile
+  // Tracking scroll position for mobile
   useEffect(() => {
     const scrollContainer = scrollContainerRefMobile.current;
 
@@ -155,6 +192,7 @@ const BeginHere = () => {
     };
   }, []);
 
+  // Scroll handlers
   const handleNextDesktop = () => {
     const scrollContainer = scrollContainerRefDesktop.current;
     const itemWidth = scrollContainer.scrollWidth / mockdata.length;
@@ -197,11 +235,9 @@ const BeginHere = () => {
     (currentScrollPercentageMobile * (100 - thumbPercentage - 5)) / 100;
 
   return (
-    <div
-      className="h-full w-full font-poppins relative bg-white sm:bg-red-500 md:bg-orange-500 lg:bg-yellow-500 xl:bg-green-500
-"
-    >
+    <div className="h-full w-full font-poppins relative">
       <div className="flex flex-col w-full min-h-screen">
+        {/* Logo and Header */}
         <div className="flex flex-col justify-center items-center">
           <img
             src="https://brainwrite-assets.s3.amazonaws.com/Brainwrite+Logo+PF+1.svg"
@@ -212,14 +248,32 @@ const BeginHere = () => {
         <div className="text-bwdblue font-semibold text-2xl text-center mb-[1vh]">
           Begin here!
         </div>
-        <div className="flex flex-col md:flex-row justify-center items-center mt-[4vh] md:mt-[3vh] gap-[16pt] md:gap-[16pt] mb-[4vh] md:mb-[3vh]">
-          <div className="text-base rounded-xl cursor-pointer hover:bg-bwdblue hover:text-white border-bwdblue text-bwdblue font-semibold border-[1.5px] md:border-[1.54px] py-[12px] md:py-3 w-[175px] md:w-[280px] max-w-[180px]">
+        <div className="text-bwdblue font-semibold text-2xl text-center mb-[1vh]">
+          HEY {user.result.given_name ? user.result.given_name : ""}
+        </div>
+
+        {/* Session Buttons */}
+        <div className="flex flex-col md:flex-row justify-center items-center mt-[4vh] md:mt-[3vh] gap-[16pt] md:gap-[16pt] mb-[4vh] md:mb-[5vh]">
+          <div className="text-base rounded-xl cursor-pointer hover:bg-bwdblue hover:text-white border-bwdblue text-bwdblue font-semibold border-[1.5px] md:border-[1.54px] py-[12px] sm:py-[15px] w-[175px] md:w-[170px]">
             Create Session
           </div>
-          <div className="text-base rounded-xl cursor-pointer hover:bg-bwblue hover:text-white border-bwblue text-bwblue font-semibold border-[1.5px] md:border-[1.54px] py-[12px] md:py-3 w-[175px] md:w-[280px] max-w-[180px]">
+          <div className="text-base rounded-xl cursor-pointer hover:bg-bwblue hover:text-white border-bwblue text-bwblue font-semibold border-[1.5px] md:border-[1.54px] py-[12px] sm:py-[15px] w-[175px] md:w-[170px]">
             Join Session
           </div>
         </div>
+
+        {/* Temporary logout button */}
+        <div className="flex flex-col justify-center align-middle items-center mb-4">
+          {user ? <div>User logged in</div> : <div>user not logged in</div>}
+
+          <div
+            className="text-base rounded-xl cursor-pointer hover:bg-bwblue hover:text-white border-bwblue text-bwblue font-semibold border-[1.5px] md:border-[1.54px] py-[12px] sm:py-[15px] w-[175px] md:w-[170px]"
+            onClick={logout}
+          >
+            Logout
+          </div>
+        </div>
+
         {/* Mobile Scroll box */}
         <div className="flex flex-col mx-0 md:mx-[20vw] md:hidden">
           <div className="font-semibold text-2xl text-left mt-[5vh] md:mt-[7vh] mx-[6vw] md:mx-0">
@@ -244,6 +298,7 @@ const BeginHere = () => {
             </div>
           </div>
         </div>
+
         {/* Desktop Scroll box */}
         <div className="hidden md:block flex flex-col items-start justify-start">
           <div className="md:w-[500px] lg:w-[800px] mx-auto">
@@ -280,7 +335,7 @@ const BeginHere = () => {
               />
             </div>
           </div>
-          <div className="w-[400px] mx-auto">
+          <div className="w-[400px] mx-auto mt-[4vh] mb-[9vh]">
             <div className="scrollbar-container rounded-3xl bg-bwpgray h-1">
               <div
                 className={`scrollbar-thumb w-[80px] h-full bg-bwblue rounded-3xl`}
@@ -288,9 +343,9 @@ const BeginHere = () => {
               ></div>
             </div>
           </div>
-
-          {/* <div>{currentScrollPercentage}</div> */}
         </div>
+
+        {/* Bottom Bar */}
         <div className="mt-auto w-full">
           <BottomBar />
         </div>

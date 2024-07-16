@@ -1,6 +1,6 @@
 /** @format */
 
-import React from "react";
+import React, { useEffect } from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import "./App.css";
 import TopBar from "./components/TopBar";
@@ -9,27 +9,29 @@ import SignUpSuccesful from "./pages/emailList/SignUpSuccesful";
 import useScrollTo from "./hooks/useScrollTo";
 import BeginHere from "./pages/BeginHere";
 import JoinSession from "./pages/JoinSession";
+import Login from "./pages/login-signup/Login.js";
+import Signup from "./pages/login-signup/Signup.js";
+import reducers from "./reducers/index.js";
 
 const App = () => {
   const [readyToTransformRef, scrollToReadyToTransform] = useScrollTo();
 
   return (
-    // <Router>
-    //   <div className="App">
-    //     <TopBar className="topBar" />
-    //     <Routes>
-    //       <Route
-    //         path="/"
-    //         element={<LandingPage readyToTransformRef={readyToTransformRef} />}
-    //       />
-    //       <Route path="/signup-successful" element={<SignUpSuccesful />} />
-    //     </Routes>
-    //   </div>
-    // </Router>
-    <div className="App">
-      <TopBar className="topBar bg-black" />
-      <BeginHere className="h-[10000vw] w-full" />
-    </div>
+    <Router>
+      <div className="App">
+        {/* <TopBar className="topBar bg-black" /> */}
+        <Routes>
+          <Route
+            path="/"
+            element={<LandingPage readyToTransformRef={readyToTransformRef} />}
+          />
+          <Route path="/signup-successful" element={<SignUpSuccesful />} />
+          <Route path="/beginHere" element={<BeginHere />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+        </Routes>
+      </div>
+    </Router>
   );
 };
 

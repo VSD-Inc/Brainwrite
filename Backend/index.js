@@ -2,44 +2,41 @@
 
 import express from "express";
 import cors from "cors";
-import { connect, disconnect } from "./Database/mongoDBServer.js";
+import { connect, disconnect } from "./database/mongoDBServer.js";
 import mongoose from "mongoose";
+import dotenv from "dotenv";
+import cookieParser from "cookie-parser";
+import userRoutes from "./routes/users.js";
+import roomRoutes from "./routes/rooms.js";
+
+dotenv.config();
 
 const app = express();
-app.use(cors());
+
+const corsOptions = {
+  origin: "http://localhost:3000",
+  methods: ["GET", "POST", "PUT", "DELETE"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  credentials: true, // Allow credentials (cookies, authorization headers, etc.)
+};
+
+app.use(cors(corsOptions));
+
 app.use(express.json());
 const port = process.env.PORT || 4000;
 
-// Define the Email schema and model
+//DELETE LATER - LANDING PAGE EMAIL FORM COLLECTION:
+
+////////////////////////////
+
 const emailSchema = new mongoose.Schema({ email: String });
 const Email = mongoose.model("Email", emailSchema);
 
-app.get("/", (request, response) => {
-  response.send({ worked: true });
-});
-
-// Endpoint to get the first email
-app.get("/api/getFirstEmail", async (req, res) => {
-  console.log("Received GET request to /api/getFirstEmail");
-  try {
-    const firstEmail = await Email.findOne().exec();
-    if (firstEmail) {
-      console.log("First email found:", firstEmail.email);
-      res.send(firstEmail.email);
-    } else {
-      console.log("No emails found");
-      res.status(404).send("No emails found");
-    }
-  } catch (error) {
-    console.error("Error fetching the first email:", error);
-    res.status(500).send("Internal Server Error");
-  }
-});
-
-// Endpoint to post an email
 app.post("/api/postEmail", async (req, res) => {
-  console.log("Received POST request to /api/postEmail with body:", req.body);
-  const { email } = req.body;
+  console.log("Received POST request to /api/postEmail with body:", req.query);
+  const email = req.query.email;
+
+  console.log(req.query.email);
 
   // Simple email validation
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -59,7 +56,8 @@ app.post("/api/postEmail", async (req, res) => {
   }
 });
 
-// Handles errors thrown to Express
+////////////////////////////
+
 app.use((error, req, res, next) => {
   const msg =
     error.message !== undefined ? error.message : "Something went wrong.";
@@ -68,9 +66,7 @@ app.use((error, req, res, next) => {
   res.status(status).send(msg);
 });
 
-// Launch server
 let server;
-
 export async function start() {
   console.log("Starting server...");
   if (server) return;
@@ -88,5 +84,9 @@ export async function stop() {
     server = null;
   }
 }
+
+app.use(cookieParser());
+app.use("/user", userRoutes);
+app.use("/room", roomRoutes);
 
 await start();

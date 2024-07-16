@@ -18,4 +18,5 @@
     "deploy:fe": "npm run build:fe && npm run run:fe",
     "deploy:be": "npm run build:be && npm run run:be"
   }
+
 }
