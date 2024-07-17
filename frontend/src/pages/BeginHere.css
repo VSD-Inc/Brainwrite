@@ -19,3 +19,57 @@
     5.4px 34.7px 28.8px -5px rgba(0, 0, 0, 0.719),
     13px 83px 69px -5px rgba(0, 0, 0, 1);
 } */
+
+/* .slide-container {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+} */
+
+/* Add the following styles */
+
+.slide-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.slide-track {
+  display: flex;
+  transition: transform 0.5s ease;
+}
+
+.scrollable-container {
+  display: flex;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Hiding scrollbars in the horizontal since we have our own */
+
+.scrollable-container::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-container {
+  position: relative;
+}
+
+.scrollbar-thumb {
+  position: absolute;
+  /* height: 100%;
+  width: 10%; 
+  background-color: #007bff;  */
+  transition: left 0s ease;
+  scroll-behavior: smooth;
+}

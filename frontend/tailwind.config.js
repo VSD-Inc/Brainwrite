@@ -11,14 +11,15 @@ module.exports = {
       },
 
       fontSize: {
-        lgheader: ['36px', '48px'],
-        xlheader: ['48px', '64px'],
+        lgheader: ["36px", "48px"],
+        xlheader: ["48px", "64px"],
       },
 
       colors: {
         bwdblue: "#0D2A4F",
         bwblue: "#0082AA",
-        bwpblue: "#E9F3F7",
+        bwpblue: "#91C4D7",
+        bwxpblue: "#E9F3F7",
         bworange: "#FFCDAA",
         bwdorange: "#FFB683",
         bwgray: "#8694A7",
@@ -27,17 +28,19 @@ module.exports = {
       },
 
       dropShadow: {
-        custom: '0 4px 2px rgba(20, 20, 20, 0.15)',
+        custom: "0 4px 2px rgba(20, 20, 20, 0.15)",
       },
 
       screens: {
+        "zoomed-in": { "min-resolution": "1.5dppx" },
+
         sm: "414px",
         // => @media (min-width: 640px) { ... }
 
         md: "650px",
         // => @media (min-width: 768px) { ... }
 
-        lg: "850px",
+        lg: "910px",
         // => @media (min-width: 1024px) { ... }
 
         xl: "1080px",
