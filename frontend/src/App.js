@@ -11,6 +11,9 @@ import BeginHere from "./pages/BeginHere";
 import JoinSession from "./pages/JoinSession";
 import Login from "./pages/login-signup/Login.js";
 import Signup from "./pages/login-signup/Signup.js";
+import CreateSession from "./pages/CreateSession.js";
+import SessionSettings from "./pages/SessionSettings.js";
+
 import reducers from "./reducers/index.js";
 
 const App = () => {
@@ -19,7 +22,7 @@ const App = () => {
   return (
     <Router>
       <div className="App">
-        {/* <TopBar className="topBar bg-black" /> */}
+        <TopBar className="topBar bg-black" />
         <Routes>
           <Route
             path="/"
@@ -29,6 +32,9 @@ const App = () => {
           <Route path="/beginHere" element={<BeginHere />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
+          <Route path="/createSession" element={<CreateSession />} />
+          <Route path="/joinSession" element={<JoinSession />} />
+          <Route path="/sessionSettings" element={<SessionSettings />} />
         </Routes>
       </div>
     </Router>

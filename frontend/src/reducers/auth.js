@@ -3,6 +3,7 @@
 import { AUTH, LOGOUT } from "../constants/actionTypes";
 
 const authReducer = (state = { authData: null }, action) => {
+  console.log("Here in auth reducer!");
   switch (action.type) {
     case AUTH:
       //console.log(action?.data);

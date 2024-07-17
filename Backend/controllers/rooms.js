@@ -1,6 +1,7 @@
 /** @format */
+
 import Room from "../models/room.js";
-//import { v4 as uuidv4 } from "uuid";
+import User from "../models/user.js"; // Ensure you import the User model
 
 const generateRoomCode = () => {
   const chars =
@@ -18,21 +19,20 @@ export const startRoom = async (req, res) => {
     return res.json({ message: "User unauthenticated" });
   }
   console.log("User authenticated");
-  const userId = req.userId;
+  const _id = req.userId;
+  const roomId = req.params.id;
+  console.log(_id);
 
-  //Will need to change this, and instead fetch the UUID.
   try {
-    const userInfo = User.findOne({ userId });
+    const userInfo = await User.findOne({ _id });
+    console.log("User info:");
+    console.log(userInfo);
     const email = userInfo.email;
     const fullName = userInfo.fullName;
-  } catch (error) {
-    res.status(500).json({ message: error });
-  }
-  try {
+
     let roomCode;
     let roomExists = true;
 
-    //Try codes till you find one that is unique (Id bet my $10 it will be the first try!)
     while (roomExists) {
       roomCode = generateRoomCode();
       const existingRoom = await Room.findOne({ roomCode });
@@ -59,7 +59,7 @@ export const startRoom = async (req, res) => {
       },
       settings: {},
       createdAt: new Date(),
-      //id: uuidv4(),
+      //id: roomId, // Use the provided ID
     });
 
     await newRoom.save();

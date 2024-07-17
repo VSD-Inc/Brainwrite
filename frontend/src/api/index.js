@@ -1,0 +1,45 @@
+/** @format */
+
+import axios from "axios";
+
+const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
+const CancelToken = axios.CancelToken;
+let cancel;
+
+const API = axios.create({ baseURL: serverUrl });
+
+API.interceptors.request.use((req) => {
+  if (localStorage.getItem("profile")) {
+    req.headers.Authorization = `Bearer ${
+      JSON.parse(localStorage.getItem("profile")).token
+    }`;
+  }
+  // Add cancel token to the request
+  req.cancelToken = new CancelToken(function executor(c) {
+    cancel = c;
+  });
+  return req;
+});
+
+// Function to cancel the current request if needed
+export const cancelRequest = () => {
+  if (cancel) {
+    cancel("Request canceled");
+  }
+};
+
+export const startRoom = (id) => {
+  return API.post(`room/${id}/startRoom`);
+};
+
+export const signIn = (formData) => {
+  console.log(formData);
+  return API.post(`user/signin`, formData);
+};
+
+export const signUp = (formData) => {
+  return API.post(`user/signup`, formData);
+};
+export const googleAuth = (formData) => {
+  return API.post("/user/google-auth", formData);
+};

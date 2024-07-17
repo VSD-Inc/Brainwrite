@@ -33,10 +33,10 @@ const emailSchema = new mongoose.Schema({ email: String });
 const Email = mongoose.model("Email", emailSchema);
 
 app.post("/api/postEmail", async (req, res) => {
-  console.log("Received POST request to /api/postEmail with body:", req.query);
-  const email = req.query.email;
+  console.log("Received POST request to /api/postEmail with body:", req.body);
+  const email = req.body.email;
 
-  console.log(req.query.email);
+  // console.log(req.body.email);
 
   // Simple email validation
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

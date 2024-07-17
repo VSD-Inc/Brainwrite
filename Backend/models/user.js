@@ -1,7 +1,7 @@
 /** @format */
 
 import mongoose from "mongoose";
-import bcrypt from "bcryptjs";
+import bcrypt from "bcrypt";
 
 const userSchema = new mongoose.Schema({
   email: {
@@ -21,14 +21,21 @@ const userSchema = new mongoose.Schema({
     type: Date,
     default: new Date(),
   },
-  id: {
+  google: {
+    type: Boolean,
+    required: true,
+  },
+  googleId: {
     type: String,
+    unique: true,
   },
 });
 
-userSchema.pre("save", async function () {
-  this.password = await bcrypt.hash(this.password, 12);
-});
+// userSchema.pre("save", async function () {
+//   this.password = await bcrypt.hash(this.password, 12);
+// });
+//This was hashing it twice, may be better to do it here than in the controller
+//Leaving as comment either way so that I think to use .pre at some point
 
-const User = mongoose.model("User", userSchema);
+const User = mongoose.models.User || mongoose.model("User", userSchema);
 export default User;

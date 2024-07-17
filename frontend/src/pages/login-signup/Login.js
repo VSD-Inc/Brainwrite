@@ -12,7 +12,7 @@ import {
 import jwtDecode from "jwt-decode"; // Corrected import
 import { useDispatch } from "react-redux";
 import reducers from "../../reducers/index.js";
-import { signin, signup } from "../../actions/auth";
+import { signin, signup, googleAuth } from "../../actions/auth";
 
 const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
 const googleClientID = process.env.REACT_APP_GOOGLE_CLIENT_ID.trim();
@@ -73,7 +73,7 @@ const Login = () => {
   const handleSubmit = async () => {
     console.log(formData);
     //SIGNUP - DELETE LATER, GOING TO USE THIS FOR COPY AND PASTE INTO SIGNUP.JS
-    dispatch(signup(formData, navigate));
+    // dispatch(signup(formData, navigate));
     //LOGIN
     dispatch(signin(formData, navigate));
   };
@@ -84,11 +84,8 @@ const Login = () => {
   };
 
   const googleLogin = useGoogleLogin({
-    // GOOGLE SUCCESS:
     onSuccess: async (tokenResponse) => {
       const token = tokenResponse?.access_token;
-      console.log(tokenResponse);
-      // Trying to grab the user's profile info from Google.
       try {
         const profile = await axios.get(
           "https://www.googleapis.com/oauth2/v1/userinfo?alt=json",
@@ -98,23 +95,15 @@ const Login = () => {
             },
           }
         );
-        setProfileResponse(profile);
-
         const result = profile.data;
-        console.log(token);
-        try {
-          dispatch({ type: "AUTH", data: { result, token } });
-          navigate("/beginHere");
-        } catch (error) {
-          console.log(error);
-        }
+        console.log(result);
+        dispatch(googleAuth(token, result, navigate));
+        // navigate("/beginHere");
       } catch (error) {
-        console.log(error);
+        handleError("Google login failed. Please try again.");
       }
     },
-    // GOOGLE FAILURE:
     onError: (error) => {
-      console.error("Google login error:", error);
       handleError("Google login failed. Please try again.");
     },
   });

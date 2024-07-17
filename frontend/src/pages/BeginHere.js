@@ -64,7 +64,12 @@ const BeginHere = () => {
   //AUTH STUFF:
   // Authentication state
   const [user, setUser] = useState(JSON.parse(localStorage.getItem("profile")));
-  console.log(user);
+  useEffect(() => {
+    if (!user) {
+      navigate("/login");
+    }
+  }, []);
+  // console.log(user);
 
   //Logout
   const logout = () => {
@@ -74,11 +79,18 @@ const BeginHere = () => {
   };
 
   //This would be an effect that changes any time location changes.
+  // useEffect(() => {
+  //   const token = user?.token;
+  //   setUser(JSON.parse(localStorage.getItem("profile")));
+  // }, [location]);
 
-  useEffect(() => {
-    const token = user?.token;
-    setUser(JSON.parse(localStorage.getItem("profile")));
-  }, [location]);
+  //Navigations:
+  const createSessionClicked = () => {
+    navigate("/createSession");
+  };
+  const joinSessionClicked = () => {
+    navigate("/joinSession");
+  };
 
   //SCROLL BOX STUFF:
   // Scroll state
@@ -249,15 +261,21 @@ const BeginHere = () => {
           Begin here!
         </div>
         <div className="text-bwdblue font-semibold text-2xl text-center mb-[1vh]">
-          HEY {user.result.given_name ? user.result.given_name : ""}
+          HEY {user?.result?.given_name}
         </div>
 
         {/* Session Buttons */}
         <div className="flex flex-col md:flex-row justify-center items-center mt-[4vh] md:mt-[3vh] gap-[16pt] md:gap-[16pt] mb-[4vh] md:mb-[5vh]">
-          <div className="text-base rounded-xl cursor-pointer hover:bg-bwdblue hover:text-white border-bwdblue text-bwdblue font-semibold border-[1.5px] md:border-[1.54px] py-[12px] sm:py-[15px] w-[175px] md:w-[170px]">
+          <div
+            className="text-base rounded-xl cursor-pointer hover:bg-bwdblue hover:text-white border-bwdblue text-bwdblue font-semibold border-[1.5px] md:border-[1.54px] py-[12px] sm:py-[15px] w-[175px] md:w-[170px]"
+            onClick={createSessionClicked}
+          >
             Create Session
           </div>
-          <div className="text-base rounded-xl cursor-pointer hover:bg-bwblue hover:text-white border-bwblue text-bwblue font-semibold border-[1.5px] md:border-[1.54px] py-[12px] sm:py-[15px] w-[175px] md:w-[170px]">
+          <div
+            className="text-base rounded-xl cursor-pointer hover:bg-bwblue hover:text-white border-bwblue text-bwblue font-semibold border-[1.5px] md:border-[1.54px] py-[12px] sm:py-[15px] w-[175px] md:w-[170px]"
+            onClick={joinSessionClicked}
+          >
             Join Session
           </div>
         </div>

@@ -5,23 +5,23 @@ import mongoose from "mongoose";
 const settingSchema = new mongoose.Schema({
   anonymous: {
     type: Boolean,
-    required: true,
+    // required: true,
   },
   votingMethod: {
     type: Number,
-    required: true,
+    // required: true,
   },
   numRounds: {
     type: Number,
-    required: true,
+    // required: true,
   },
   numIdeas: {
     type: Number,
-    required: true,
+    // required: true,
   },
   timer: {
     type: Number,
-    required: true,
+    // required: true,
   },
 });
 
