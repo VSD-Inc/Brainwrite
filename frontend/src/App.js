@@ -21,8 +21,8 @@ const App = () => {
 
   return (
     <Router>
-      <div className="App">
-        <TopBar className="topBar bg-black" />
+      <div className="App overflow-x-hidden zoomed-in:overflow-x-auto bg-white">
+        <TopBar className="topBar bg-white" />
         <Routes>
           <Route
             path="/"

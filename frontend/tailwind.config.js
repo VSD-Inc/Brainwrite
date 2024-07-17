@@ -32,6 +32,8 @@ module.exports = {
       },
 
       screens: {
+        "zoomed-in": { "min-resolution": "1.5dppx" },
+
         sm: "414px",
         // => @media (min-width: 640px) { ... }
 
