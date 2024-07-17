@@ -31,6 +31,12 @@ const userSchema = new mongoose.Schema({
   },
 });
 
+/*For later:
+
+I want to make add something to 
+
+*/
+
 // userSchema.pre("save", async function () {
 //   this.password = await bcrypt.hash(this.password, 12);
 // });
