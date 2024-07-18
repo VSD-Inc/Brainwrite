@@ -4,7 +4,7 @@ import React from "react";
 
 const BetterTeamBrainstorming = ({ onGetStartedClick }) => {
   return (
-    <div className="min-h-screen w-[full] text-center relative  flex justify-center lg:items-center items-start">
+    <div className="min-h-screen w-[full] text-center relative  flex justify-center lg:items-center items-start bg-white">
       <div>
         {/* items: */}
         <div className="flex flex-col lg:flex-row items-center justify-center lg:mr-0 mr-[10vw] mt-10 lg:mt-auto space-x-20">
@@ -40,7 +40,8 @@ const BetterTeamBrainstorming = ({ onGetStartedClick }) => {
         </div>
         <div
           className="font-semibold max-w-[165px] text-white mt-20 sm:mt-16 md:mt-10 mx-auto px-2 md:mx-auto sm:mx-auto py-[2vh] bg-bwblue rounded-xl hover:bg-cyan-700 cursor-pointer block lg:hidden"
-          onClick={onGetStartedClick}>
+          onClick={onGetStartedClick}
+        >
           Get started
         </div>
       </div>

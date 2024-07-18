@@ -8,7 +8,11 @@ const ListItem = ({ imgUrl, HeaderText, pText }) => {
   return (
     <div className="flex flex-col max-w-md mx-[2vw] lg:mx-[0vw] text-left text-[20px] xl:text-[1.1vw] lg:text-[1.2vw] md:text-[2vw] sm:text-[2.5vw] text-bwdblue h-full">
       <div className="flex-shrink-0 w-[26vw] xl:w-[5vw] lg:w-[5vw] md:w-[4vw] sm:w-[5vw] mb-[3vw] xl:mb-[1.5vw] lg:mb-[2vw] md:mb-[2.5vw] sm:mb-[3vw]">
-        <img src={`${imgUrl}`} alt="" className="w-full h-auto min-w-[100px]"></img>
+        <img
+          src={`${imgUrl}`}
+          alt=""
+          className="w-full h-auto min-w-[100px]"
+        ></img>
       </div>
       <div className="flex-grow mb-[0vw] xl:mb-[1vw] lg:mb-[1.5vw] md:mb-[2vw] sm:mb-[2.5vw]">
         <h1 className="font-extrabold text-2xl">{`${HeaderText}`}</h1>
@@ -29,9 +33,7 @@ const AdvantageItem = ({ imgUrl, title, description }) => {
         className="w-[32px] xl:w-[50px] lg:w-[40px] m:w-[40px] sm-[32px] h-auto"
       />
       <div className="leading-[1.4rem]">
-        <h1 className="font-semibold md:font-extrabold text-xl">
-          {title}
-        </h1>
+        <h1 className="font-semibold md:font-extrabold text-xl">{title}</h1>
         <p className="font-regular text-base xl:text-xl lg:text-lg md:text-base sm:text-base leading-[1.3rem]">
           {description}
         </p>
@@ -43,7 +45,7 @@ const AdvantageItem = ({ imgUrl, title, description }) => {
 const DrawbacksOfTraditional = () => {
   return (
     <div>
-      <div className="flex flex-col items-center justify-center min-h-screen w-full text-center mt-[15vw] lg:mt-[2vw]">
+      <div className="flex flex-col items-center justify-center min-h-screen w-full text-center mt-[15vw] lg:mt-[2vw] bg-white">
         {/* bg-white sm:bg-red-500 md:bg-orange-500 lg:bg-yellow-500 xl:bg-green-500"> */}
         <div className="mx-[8vw] mb-8 lg:mb-4 mt-2 sm:mt-10">
           <h1 className="text-[#0D2A4F] font-extrabold text-3xl xl:text-xlheader lg:text-lgheader md:text-4xl sm:text-3xl">

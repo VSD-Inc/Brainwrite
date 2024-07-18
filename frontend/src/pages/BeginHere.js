@@ -247,7 +247,7 @@ const BeginHere = () => {
     (currentScrollPercentageMobile * (100 - thumbPercentage - 5)) / 100;
 
   return (
-    <div className="h-full w-full font-poppins relative">
+    <div className="h-full w-full font-poppins relative text-center">
       <div className="flex flex-col w-full min-h-screen">
         {/* Logo and Header */}
         <div className="flex flex-col justify-center items-center">

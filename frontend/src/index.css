@@ -19,3 +19,40 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
     monospace;
 }
+
+/* index.css or App.css */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+body {
+  /* background-color: rgb(225, 119, 179); */
+}
+html {
+  /* background-color: #0d2a4f; */
+  background-color: #ffffff;
+}
+#root {
+  /* background-color: rgb(45, 225, 0); */
+  height: 100%;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+}
+
+.App {
+  display: flex;
+  flex-direction: column;
+  min-height: 95vh;
+}
+
+.flex-grow {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}

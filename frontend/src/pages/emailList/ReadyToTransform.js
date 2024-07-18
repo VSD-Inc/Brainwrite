@@ -89,11 +89,11 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
           alt="Brainwrite Logo"
           className="w-[100px] mt-[20vw] mb-[6vw] sm:w-[10vw] sm:mt-[10vw] sm:mb-[4vw] md:w-[9vw] md:mt-[7vw] md:mb-[3vw] lg:w-[5.5vw] lg:mt-[10vw] lg:mb-[3vw] xl:w-[6vw] xl:mt-[10vw] xl:mb-[3vw] h-auto ready-to-transform-logo"
         ></img>
-        <h1 className="text-4xl sm:text-3xl regular mb-[8vw] mx-[4vw] sm:mb-[2vw] sm:mx-[10vw] md:mx-[6vw] md:mb-[2vw] md:mx-[36vw] lg:mb-[2vw] lg:mx-[24vw]  xl:mb-[2vw] xl:mx-[36vw] ready-to-transform-title">
+        {/* <h1 className="text-4xl sm:text-3xl regular mb-[8vw] mx-[4vw] sm:mb-[2vw] sm:mx-[10vw] md:mx-[6vw] md:mb-[2vw] md:mx-[36vw] lg:mb-[2vw] lg:mx-[24vw]  xl:mb-[2vw] xl:mx-[36vw] ready-to-transform-title">
           Ready to <span className="extra-bold"> Transform </span> <br />
           Your Ideation?
-        </h1>
-        <h1 className="leading-[1.6rem] semi-bold mb-[3.5vw] mx-[20vw] sm:mb-[1.6vw] sm:mx-[20vw] md:mb-[1.6vw] md:mx-[20vw] lg:mb-[1.6vw] lg:mx-[18vw] text-xl xl:mb-[0.8vw] xl:mx-[36vw] ready-to-transform-subtitle">
+        </h1> */}
+        <h1 className="leading-[1.6rem] font-semibold mb-[3.5vw] mx-[20vw] sm:mb-[1.6vw] sm:mx-[20vw] md:mb-[1.6vw] md:mx-[20vw] lg:mb-[1.6vw] lg:mx-[18vw] text-xl xl:mb-[0.8vw] xl:mx-[36vw] ready-to-transform-subtitle">
           Innovate Together Distraction-Free
         </h1>
         <p className="regular mx-[10vw] mb-[10vw] text-sm sm:text-sm sm:mx-[18vw] sm:mb-[3vw] md:text-sm md:mx-[28vw] md:mb-[3vw] lg:text-sm lg:mx-[30vw] lg:mb-[2.5vw] xl:text-sm xl:mx-[34vw] xl:mb-[2.5vw] ready-to-transform-description">
@@ -103,7 +103,7 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
           {isLgScreen && <br />}
           email below for updates and exclusive early access.
         </p>
-        <div className="mb-[3vw] flex items-center justify-center border-[1.33px] border-[#8694A7] rounded-md w-[75vw] px-4 py-[2.8vw] sm:mb-4 sm:w-[40vw] sm:px-4 sm:py-[1.4vw] md:w-[30vw] md:px-4 md:py-[0.8vw] lg:w-[25vw] lg:px-3 lg:py-[0.8vw] xl:w-[20vw] xl:px-2 xl:py-[0.7vw] text-[#0D2A4F] text-xs sm:text-sm">
+        <div className="mb-[3vw] flex items-center justify-center border-[1.33px] border-[#8694A7] rounded-md mx-auto w-[80vw] px-4 py-[2.8vw] sm:mb-4 sm:w-[40vw] sm:px-4 sm:py-[1.4vw] md:w-[30vw] md:px-4 md:py-[0.8vw] lg:w-[25vw] lg:px-3 lg:py-[0.8vw] xl:w-[20vw] xl:px-2 xl:py-[0.7vw] text-[#0D2A4F] text-xs sm:text-sm">
           <img
             src="https://brainwrite-assets.s3.amazonaws.com/email-icon.svg"
             alt="email icon"
@@ -142,7 +142,6 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
           ></img>
         </div>
       </div>
-      <BottomBar className="w-full" />
     </div>
   );
 };

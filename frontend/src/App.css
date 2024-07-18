@@ -1,11 +1,6 @@
 /** @format */
 @import url("https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap");
 
-.App {
-  text-align: center;
-  font-family: "Lato", sans-serif;
-}
-
 .App-logo {
   height: 40vmin;
   pointer-events: none;
@@ -83,5 +78,22 @@
   }
 }
 
-.topBar {
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  background-color: #f8f8f8; /* Adjust this to match your site's background color */
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
