@@ -8,10 +8,19 @@ import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
 import userRoutes from "./routes/users.js";
 import roomRoutes from "./routes/rooms.js";
+import http from "http";
+import { Server } from "socket.io";
 
 dotenv.config();
 
 const app = express();
+const server = http.createServer(app);
+const io = new Server(server, {
+  cors: {
+    origin: "http://localhost:3000",
+    methods: ["GET", "POST"],
+  },
+});
 
 const corsOptions = {
   origin: "http://localhost:3000",
@@ -21,9 +30,37 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
-
 app.use(express.json());
+app.use(cookieParser());
+app.use("/user", userRoutes);
+app.use("/room", roomRoutes);
+
 const port = process.env.PORT || 4000;
+
+io.on("connection", (socket) => {
+  console.log("a user connected");
+
+  socket.on("joinRoom", ({ email, roomCode }) => {
+    console.log("JOIN ROOM SOCKET CALL");
+    socket.join(roomCode);
+    io.to(roomCode).emit("userJoined", { email });
+  });
+
+  socket.on("disconnect", () => {
+    console.log("user disconnected");
+  });
+});
+
+app.use((error, req, res, next) => {
+  const msg =
+    error.message !== undefined ? error.message : "Something went wrong.";
+  const status = error.status !== undefined ? error.status : 700;
+  console.error("Unhandled error:", error);
+  res.status(status).send(msg);
+});
+
+await connect();
+server.listen(port, () => console.log(`App is running on port ${port}`));
 
 //DELETE LATER - LANDING PAGE EMAIL FORM COLLECTION:
 
@@ -58,15 +95,6 @@ app.post("/api/postEmail", async (req, res) => {
 
 ////////////////////////////
 
-app.use((error, req, res, next) => {
-  const msg =
-    error.message !== undefined ? error.message : "Something went wrong.";
-  const status = error.status !== undefined ? error.status : 700;
-  console.error("Unhandled error:", error);
-  res.status(status).send(msg);
-});
-
-let server;
 export async function start() {
   console.log("Starting server...");
   if (server) return;
@@ -84,9 +112,3 @@ export async function stop() {
     server = null;
   }
 }
-
-app.use(cookieParser());
-app.use("/user", userRoutes);
-app.use("/room", roomRoutes);
-
-await start();

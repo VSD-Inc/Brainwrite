@@ -13,6 +13,8 @@ const auth = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
     if (!authHeader) {
+      // console.log("No token", req.headers);
+
       return res.status(401).json({ message: "No token provided" });
     }
 
@@ -36,7 +38,7 @@ const auth = async (req, res, next) => {
           );
           decodedData = response.data;
 
-          console.log("Decoded Google Access Token Data: ", decodedData);
+          // console.log("Decoded Google Access Token Data: ", decodedData);
 
           // Check if the user exists in your database, if not, create one
           let user = await User.findOne({ googleId: decodedData.id });
@@ -55,10 +57,10 @@ const auth = async (req, res, next) => {
 
           req.userId = user._id; // Use MongoDB _id
         } catch (error) {
-          console.error(
-            "Google access token verification failed: ",
-            error.response?.data || error.message
-          );
+          // console.log(
+          //   "Google access token verification failed: ",
+          //   error.response?.data || error.message
+          // );
           return res
             .status(401)
             .json({ message: "Invalid Google access token" });
@@ -72,7 +74,7 @@ const auth = async (req, res, next) => {
           });
           decodedData = ticket.getPayload();
 
-          console.log("Decoded Google ID Token Data: ", decodedData);
+          // console.log("Decoded Google ID Token Data: ", decodedData);
 
           // Check if the user exists in your database, if not, create one
           let user = await User.findOne({ googleId: decodedData.sub });
@@ -91,15 +93,15 @@ const auth = async (req, res, next) => {
 
           req.userId = user._id; // Use MongoDB _id
         } catch (error) {
-          console.error("Google ID token verification failed: ", error.message);
+          // console.log("Google ID token verification failed: ", error.message);
           return res.status(401).json({ message: "Invalid Google ID token" });
         }
       }
     }
-
+    // console.log("Succesfully authenticated");
     next();
   } catch (error) {
-    console.error("Authentication error: ", error);
+    // console.log("Authentication error: ", error);
     res.status(401).json({ message: "Authentication failed" });
   }
 };
