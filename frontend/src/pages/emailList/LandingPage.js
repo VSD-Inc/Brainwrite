@@ -37,7 +37,6 @@ const LandingPage = () => {
             onBackToTopClick={scrollToBetterTeamBrainstorming}
           />
         </div>
-        <BottomBar />
       </div>
     </div>
   );

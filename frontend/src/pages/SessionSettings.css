@@ -1,0 +1,81 @@
+/** @format */
+
+.range-slider {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 8px;
+  background: linear-gradient(to right, #1e3a8a 50%, #3b82f6 50%);
+  outline: none;
+  transition: background 0.2s;
+}
+
+.range-slider::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 8px;
+  cursor: pointer;
+  background: linear-gradient(to right, #1e3a8a 50%, #3b82f6 50%);
+  border-radius: 5px;
+}
+
+.range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  background: #1e3a8a;
+  cursor: pointer;
+  border-radius: 50%;
+  box-shadow: 0 0 2px 0 rgba(0, 0, 0, 0.5);
+  transition: background 0.2s;
+}
+
+.range-slider:focus::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, #1e3a8a 50%, #3b82f6 50%);
+}
+
+.range-slider::-moz-range-track {
+  width: 100%;
+  height: 8px;
+  cursor: pointer;
+  background: linear-gradient(to right, #1e3a8a 50%, #3b82f6 50%);
+  border-radius: 5px;
+}
+
+.range-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: #1e3a8a;
+  cursor: pointer;
+  border-radius: 50%;
+  box-shadow: 0 0 2px 0 rgba(0, 0, 0, 0.5);
+  transition: background 0.2s;
+}
+
+.range-slider::-ms-track {
+  width: 100%;
+  height: 8px;
+  cursor: pointer;
+  background: transparent;
+  border-color: transparent;
+  color: transparent;
+}
+
+.range-slider::-ms-fill-lower {
+  background: #1e3a8a;
+  border-radius: 5px;
+}
+
+.range-slider::-ms-fill-upper {
+  background: #3b82f6;
+  border-radius: 5px;
+}
+
+.range-slider::-ms-thumb {
+  width: 16px;
+  height: 16px;
+  background: #1e3a8a;
+  cursor: pointer;
+  border-radius: 50%;
+  box-shadow: 0 0 2px 0 rgba(0, 0, 0, 0.5);
+  transition: background 0.2s;
+}

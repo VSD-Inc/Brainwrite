@@ -1,9 +1,10 @@
 /** @format */
 
-import { AUTH } from "../constants/actionTypes";
+import { AUTH, LOGOUT } from "../constants/actionTypes";
 import * as api from "../api/index.js";
 
 export const signin = (formData, navigate) => async (dispatch) => {
+  console.log("Signing in");
   console.log(formData);
 
   try {
@@ -18,20 +19,21 @@ export const signin = (formData, navigate) => async (dispatch) => {
 
 export const signup = (formData, navigate) => async (dispatch) => {
   try {
+    console.log("Signing up");
     const response = await api.signUp(formData);
     const data = response?.data;
     dispatch({ type: AUTH, data });
     navigate("/beginHere");
   } catch (error) {
-    console.log("Error in signup:", error);
+    // console.log("Error in signup:", error);
   }
 };
 export const googleAuth =
   (tokenResponse, profile, navigate) => async (dispatch) => {
-    console.log("In googleAuth action. Token response:");
-    console.log(tokenResponse);
-    console.log("PROFILE: ");
-    console.log(profile);
+    // console.log("In googleAuth action. Token response:");
+    // console.log(tokenResponse);
+    // console.log("PROFILE: ");
+    // console.log(profile);
     try {
       const response = await api.googleAuth({
         tokenInput: tokenResponse,
@@ -41,6 +43,22 @@ export const googleAuth =
       dispatch({ type: AUTH, data });
       navigate("/beginHere");
     } catch (error) {
-      console.log("Error in Google Auth:", error);
+      // console.log("Error in Google Auth:", error);
     }
   };
+
+export const checkUserAuth = (userInfo, navigate) => async (dispatch) => {
+  // console.log("Checking user auth");
+  try {
+    const id = userInfo?.result?._id;
+
+    const response = await api.checkAuth();
+    const data = response?.data;
+    // console.log("User authenticated. ");
+    // console.log(data);
+  } catch (error) {
+    console.log("User no longer authenticated:", error);
+    dispatch({ type: LOGOUT });
+    navigate("/login");
+  }
+};

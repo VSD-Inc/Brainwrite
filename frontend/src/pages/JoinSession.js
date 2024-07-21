@@ -1,26 +1,61 @@
 /** @format */
 
-import React from "react";
+import React, { useState } from "react";
 import BottomBar from "../components/BottomBar.jsx";
+import { joinRoom } from "../actions/rooms.js";
+import { useDispatch } from "react-redux";
+import { useNavigate, useLocation } from "react-router-dom";
 
 const JoinSession = () => {
+  const [user, setUser] = useState(JSON.parse(localStorage.getItem("profile")));
+  const [roomCode, setRoomCode] = useState(""); // State to manage room code input
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const joinClicked = () => {
+    if (user) {
+      if (roomCode.length == 4) {
+        dispatch(joinRoom(user, roomCode, navigate));
+      } else {
+        if (roomCode == 0) {
+          console.log("Please enter 4 character session ID.");
+        } else {
+          console.log("Session ID must be 4 characters.");
+        }
+      }
+    }
+  };
 
   return (
     <div>
       <div className="h-[100vh] w-[100vw] flex justify-center items-center">
         <div className="flex flex-col items-center">
-          <img className="w-[16vw] max-w-[80px] h-auto m-10" src="https://brainwrite-assets.s3.amazonaws.com/Brainwrite+Logo+PF+1.svg" alt="Brainwrite B Logo" />
+          <img
+            className="w-[16vw] max-w-[80px] h-auto m-10"
+            src="https://brainwrite-assets.s3.amazonaws.com/Brainwrite+Logo+PF+1.svg"
+            alt="Brainwrite B Logo"
+          />
           <div className="mb-4">
             <div className="flex flex-col items-center">
-              <input className="appearance-none border border-gray-400 rounded-lg w-[90vw] max-w-[335px] h-[50px] py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline font-medium" id="username" type="text" placeholder="Enter Session ID">
-              </input>
-              <button className="items-center m-4 justify-center bg-bwblue hover:bg-bwdblue text-white font-medium px-4 py-2 rounded-full w-[90vw] max-w-[335px] h-[50px]">
+              <input
+                className="appearance-none border border-gray-400 rounded-lg w-[90vw] max-w-[335px] h-[50px] py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline font-medium"
+                id="roomCode"
+                type="text"
+                placeholder="Enter Session ID"
+                value={roomCode}
+                onChange={(e) => setRoomCode(e.target.value)}
+              />
+              <button
+                className="items-center m-4 justify-center bg-bwblue hover:bg-bwdblue text-white font-medium px-4 py-2 rounded-full w-[90vw] max-w-[335px] h-[50px]"
+                onClick={joinClicked}
+              >
                 Join
               </button>
             </div>
           </div>
         </div>
-      </div >
+      </div>
       <BottomBar />
     </div>
   );

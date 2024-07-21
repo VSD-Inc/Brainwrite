@@ -142,6 +142,7 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
           ></img>
         </div>
       </div>
+      <BottomBar />
     </div>
   );
 };

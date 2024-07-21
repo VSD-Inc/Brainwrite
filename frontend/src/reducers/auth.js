@@ -1,9 +1,9 @@
 /** @format */
 
-import { AUTH, LOGOUT } from "../constants/actionTypes";
+import { AUTH, LOGOUT, CHECKAUTH } from "../constants/actionTypes";
 
 const authReducer = (state = { authData: null }, action) => {
-  console.log("Here in auth reducer!");
+  // console.log("Here in auth reducer!");
   switch (action.type) {
     case AUTH:
       //console.log(action?.data);
