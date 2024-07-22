@@ -39,6 +39,10 @@ jobs:
           docker rm frontend-app-container || true
 
       - name: Run Docker Container
+        env:
+          REACT_APP_SERVER_BASE_URL: ${{secrets.REACT_APP_SERVER_BASE_URL}}
+          REACT_APP_GOOGLE_CLIENT_ID: ${{secrets.REACT_APP_GOOGLE_CLIENT_ID}}
+          # REACT_APP_LOCAL_BASE_URL: ${{secrets.REACT_APP_LOCAL_BASE_URL}}
         run: |
           docker run -d -p 80:80 -p 443:443 --name frontend-app-container \
             -v /home/ubuntu/Brainwrite/data/certbot/conf:/etc/letsencrypt \
