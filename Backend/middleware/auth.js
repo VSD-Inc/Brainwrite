@@ -5,7 +5,7 @@
 import jwt from "jsonwebtoken";
 import { OAuth2Client } from "google-auth-library";
 import axios from "axios";
-import User from "../models/User.js"; // Update the import path as necessary
+import User from "../models/user.js"; // Update the import path as necessary
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
