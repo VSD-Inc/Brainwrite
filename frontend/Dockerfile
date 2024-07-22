@@ -24,6 +24,9 @@ COPY --from=build /app/build .
 RUN chmod -R 755 /usr/share/nginx/html
 RUN chmod -R 644 /usr/share/nginx/html/static/css
 RUN chown -R nginx:nginx /usr/share/nginx/html
+RUN chown -R nginx:nginx /usr/share/nginx/html/static
+RUN chmod -R 755 /usr/share/nginx/html/static
+
 
 # RUN chmod -R 755 /usr/share/nginx/html
 # RUN chmod ugo+rwx /usr/share/nginx/html
@@ -36,3 +39,4 @@ COPY nginx.conf /etc/nginx/nginx.conf
 
 EXPOSE 80
 EXPOSE 443
+CMD ["nginx", "-g", "daemon off;"]
