@@ -37,6 +37,8 @@ jobs:
         run: |
           docker stop dev-frontend-app-container || true
           docker rm dev-frontend-app-container || true
+      - name: Remove Inactive Containers
+        run: docker container prune -f
 
       - name: Run Docker Container
         run: |

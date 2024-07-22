@@ -16,6 +16,8 @@ jobs:
 
       - name: Login to Docker Hub
         run: echo "${{secrets.DOCKER_PASSWORD}}" | docker login -u "${{secrets.DOCKER_USERNAME}}" --password-stdin
+      - name: Remove Inactive Containers
+        run: docker system prune
 
       - name: Build Docker Image
         run: |
@@ -37,6 +39,8 @@ jobs:
         run: |
           docker stop frontend-app-container || true
           docker rm frontend-app-container || true
+      - name: Remove Inactive Containers
+        run: docker container prune -f
 
       - name: Run Docker Container
         env:
