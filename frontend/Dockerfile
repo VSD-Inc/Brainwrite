@@ -25,7 +25,6 @@ RUN chmod -R 755 /usr/share/nginx/html
 RUN chmod -R 644 /usr/share/nginx/html/static/css
 RUN chown -R nginx:nginx /usr/share/nginx/html
 
-
 # Copy SSL configuration and scripts
 COPY nginx.conf /etc/nginx/nginx.conf
 
