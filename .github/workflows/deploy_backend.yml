@@ -44,6 +44,4 @@ jobs:
             -e DB_PASSWORD="${{secrets.MONGO_PASSWORD}}" \
             -e DB_CLUSTER="${{secrets.DB_CLUSTER}}" \
             -e DB_NAME="${{secrets.DB_NAME}}" \
-            -e TOKEN_KEY="${{secrets.TOKEN_KEY}}" \
-
-            vesidious/brainwrite-backend:latest
+            -e TOKEN_KEY="${{secrets.TOKEN_KEY}}" \vesidious/brainwrite-backend:latest
