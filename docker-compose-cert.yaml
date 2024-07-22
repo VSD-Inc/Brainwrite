@@ -1,0 +1,10 @@
+# @format
+
+version: "3"
+services:
+  certbot:
+    image: certbot/certbot
+    command: certonly --webroot --webroot-path=/var/www/certbot/ -d brainwrite.io -d www.brainwrite.io --email your-email@example.com --agree-tos --no-eff-email
+    volumes:
+      - ./data/certbot/conf:/etc/letsencrypt
+      - ./data/certbot/www:/var/www/certbot
