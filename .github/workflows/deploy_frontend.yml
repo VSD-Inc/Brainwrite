@@ -54,3 +54,8 @@ jobs:
             -v /home/ubuntu/Brainwrite/data/certbot/conf:/etc/letsencrypt \
             vesidious/brainwrite-frontend:latest
           docker ps
+
+      - name: Verify Deployed Files
+        run: |
+          docker exec frontend-app-container ls -la /usr/share/nginx/html/static/css
+          docker exec frontend-app-container cat /usr/share/nginx/html/static/css/main.b8d94082.css

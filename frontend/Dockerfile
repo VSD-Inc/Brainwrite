@@ -14,7 +14,7 @@ ENV REACT_APP_GOOGLE_CLIENT_ID=${REACT_APP_GOOGLE_CLIENT_ID}
 RUN npm run build
 
 # Production Stage
-FROM nginx:1.27-alpine
+FROM nginx:1.21.6
 
 WORKDIR /usr/share/nginx/html
 RUN rm -rf *
@@ -22,7 +22,10 @@ COPY --from=build /app/build .
 
 # Ensure correct permissions
 RUN chmod -R 755 /usr/share/nginx/html
-RUN chmod -R 644 /usr/share/nginx/html/static/css
+RUN chmod ugo+rwx /usr/share/nginx/html
+RUN find /usr/share/nginx/html/static/css -type f -exec chmod 644 {} \;
+RUN chmod ugo+rwx /usr/share/nginx/html/static/css
+
 RUN chown -R nginx:nginx /usr/share/nginx/html
 
 # Copy SSL configuration and scripts
