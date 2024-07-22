@@ -20,6 +20,10 @@ WORKDIR /usr/share/nginx/html
 RUN rm -rf *
 COPY --from=build /app/build .
 
+# Ensure correct permissions
+RUN chmod -R 755 /usr/share/nginx/html
+RUN chmod -R 644 /usr/share/nginx/html/static/css
+
 # Copy SSL configuration and scripts
 COPY nginx.conf /etc/nginx/nginx.conf
 
