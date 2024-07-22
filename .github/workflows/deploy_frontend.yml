@@ -40,4 +40,6 @@ jobs:
 
       - name: Run Docker Container
         run: |
-          docker run -d -p 80:80 -p 443:443 --name frontend-app-container -v /path/to/letsencrypt:/etc/letsencrypt vesidious/brainwrite-frontend:latest
+          docker run -d -p 80:80 -p 443:443 --name frontend-app-container \
+            -v /home/ubuntu/Brainwrite/data/certbot/conf:/etc/letsencrypt \
+            vesidious/brainwrite-frontend:latest

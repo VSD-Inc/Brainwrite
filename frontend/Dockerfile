@@ -18,7 +18,6 @@ COPY --from=build /app/build .
 
 # Copy SSL configuration and scripts
 COPY nginx.conf /etc/nginx/nginx.conf
-COPY --from=build /path/to/your/letsencrypt /etc/letsencrypt
 
 EXPOSE 80
 EXPOSE 443
