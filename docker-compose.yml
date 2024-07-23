@@ -1,6 +1,5 @@
 # @format
 
-version: "3"
 services:
   nginx:
     image: nginx:1.27-alpine
@@ -12,18 +11,18 @@ services:
       - ./data/certbot/www:/var/www/certbot
       - ./data/certbot/conf:/etc/letsencrypt
     depends_on:
-      - brainwrite-backend-1
+      - backend
     networks:
       - webnet
 
   backend:
     image: vesidious/brainwrite-backend:latest
     environment:
-      DB_USERNAME: ${DB_USERNAME}
-      DB_PASSWORD: ${DB_PASSWORD}
-      DB_CLUSTER: ${DB_CLUSTER}
-      DB_NAME: ${DB_NAME}
-      TOKEN_KEY: ${TOKEN_KEY}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_CLUSTER=${DB_CLUSTER}
+      - DB_NAME=${DB_NAME}
+      - TOKEN_KEY=${TOKEN_KEY}
     expose:
       - "4000"
     networks:
@@ -31,3 +30,4 @@ services:
 
 networks:
   webnet:
+    driver: bridge
