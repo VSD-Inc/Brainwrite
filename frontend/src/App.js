@@ -30,7 +30,8 @@ const App = () => {
                 <LandingPage readyToTransformRef={readyToTransformRef} />
               }
             />
-            {/* <Route path="/signup-successful" element={<SignUpSuccesful />} />
+            <Route path="/signup-successful" element={<SignUpSuccesful />} />
+            {/* 
             <Route path="/beginHere" element={<BeginHere />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
