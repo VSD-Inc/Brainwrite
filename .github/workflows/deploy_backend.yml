@@ -41,10 +41,11 @@ jobs:
       - name: Run Docker Container
         run: |
           docker run -d -p 4000:4000 -p 4443:4443 --name backend-app-container \
-            -e DB_USERNAME="${{secrets.MONGO_USERNAME}}" \
-            -e DB_PASSWORD="${{secrets.MONGO_PASSWORD}}" \
-            -e DB_CLUSTER="${{secrets.DB_CLUSTER}}" \
-            -e DB_NAME="${{secrets.DB_NAME}}" \
-            -e TOKEN_KEY="${{secrets.TOKEN_KEY}}" \
+            -v /etc/letsencrypt/live/www.brainwrite.io:/etc/letsencrypt/live/www.brainwrite.io \
+            -e DB_USERNAME="your-db-username" \
+            -e DB_PASSWORD="your-db-password" \
+            -e DB_CLUSTER="your-db-cluster" \
+            -e DB_NAME="your-db-name" \
+            -e TOKEN_KEY="your-token-key" \
             -e NODE_ENV="production" \
             vesidious/brainwrite-backend:latest
