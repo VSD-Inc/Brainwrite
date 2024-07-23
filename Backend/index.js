@@ -20,8 +20,10 @@ let server;
 if (process.env.NODE_ENV === "production") {
   console.log("production");
   const options = {
-    key: fs.readFileSync("/etc/letsencrypt/live/yourdomain.com/privkey.pem"),
-    cert: fs.readFileSync("/etc/letsencrypt/live/yourdomain.com/fullchain.pem"),
+    key: fs.readFileSync("/etc/letsencrypt/live/www.brainwrite.io/privkey.pem"),
+    cert: fs.readFileSync(
+      "/etc/letsencrypt/live/www.brainwrite.io/fullchain.pem"
+    ),
   };
   server = https.createServer(options, app);
 } else {
