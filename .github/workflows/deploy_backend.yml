@@ -85,18 +85,17 @@ jobs:
       - name: Stop and Remove Existing Container
         run: |
           docker-compose -f docker-compose.yml down
-          docker stop backend-app-container || true
-          docker rm backend-app-container || true
+          docker stop backend || true
+          docker rm backend || true
 
       - name: Remove Inactive Containers
         run: docker container prune -f
 
       - name: Run Docker Container
         run: |
-          docker-compose -f docker-compose.yml up -d backend
-        env:
-          DB_USERNAME: ${{ secrets.DB_USERNAME }}
-          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
-          DB_CLUSTER: ${{ secrets.DB_CLUSTER }}
-          DB_NAME: ${{ secrets.DB_NAME }}
-          TOKEN_KEY: ${{ secrets.TOKEN_KEY }}
+          DB_USERNAME=${{ secrets.DB_USERNAME }} \
+          DB_PASSWORD=${{ secrets.DB_PASSWORD }} \
+          DB_CLUSTER=${{ secrets.DB_CLUSTER }} \
+          DB_NAME=${{ secrets.DB_NAME }} \
+          TOKEN_KEY=${{ secrets.TOKEN_KEY }} \
+          docker-compose -f docker-compose.yml up -d nginx backend
