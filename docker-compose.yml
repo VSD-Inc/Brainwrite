@@ -13,6 +13,8 @@ services:
       - ./data/certbot/conf:/etc/letsencrypt
     depends_on:
       - backend
+    networks:
+      - webnet
 
   backend:
     image: vesidious/brainwrite-backend:latest
@@ -24,3 +26,8 @@ services:
       TOKEN_KEY: ${TOKEN_KEY}
     expose:
       - "4000"
+    networks:
+      - webnet
+
+networks:
+  webnet:
