@@ -93,7 +93,7 @@ jobs:
 
       - name: Run Docker Container
         run: |
-          docker-compose -f docker-compose.yml up -d backend
+          docker-compose -f docker-compose.yml up -d
         env:
           DB_USERNAME: ${{ secrets.DB_USERNAME }}
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
