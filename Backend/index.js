@@ -8,13 +8,34 @@ import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
 import userRoutes from "./routes/users.js";
 import roomRoutes from "./routes/rooms.js";
+import fs from "fs";
+import https from "https";
 import http from "http";
+
 import { Server } from "socket.io";
 
 dotenv.config();
 
 const app = express();
-const server = http.createServer(app);
+const deployment = process.env.TOKEN_KEY;
+try {
+  const deployment = process.env.TOKEN_KEY.trim();
+} catch (error) {
+  const deployment = process.env.TOKEN_KEY;
+}
+
+if (deployment == "TRUE") {
+  const options = {
+    key: fs.readFileSync("/etc/ssl/certs/privkey.pem"),
+    cert: fs.readFileSync("/etc/ssl/certs/fullchain.pem"),
+  };
+}
+
+const server =
+  deployment == "TRUE"
+    ? https.createServer(options, app)
+    : http.createServer(app);
+
 const io = new Server(server, {
   cors: {
     origin: "http://localhost:3000",
@@ -62,7 +83,7 @@ app.use((error, req, res, next) => {
 await connect();
 server.listen(port, () => console.log(`App is running on port ${port}`));
 
-//DELETE LATER - LANDING PAGE EMAIL FORM COLLECTION:
+// DELETE LATER - LANDING PAGE EMAIL FORM COLLECTION:
 
 ////////////////////////////
 
@@ -72,8 +93,6 @@ const Email = mongoose.model("Email", emailSchema);
 app.post("/api/postEmail", async (req, res) => {
   console.log("Received POST request to /api/postEmail with body:", req.body);
   const email = req.body.email;
-
-  // console.log(req.body.email);
 
   // Simple email validation
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
