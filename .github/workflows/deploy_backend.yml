@@ -78,7 +78,11 @@ jobs:
   deploy:
     needs: build
     runs-on: ["self-hosted", "brainwrite-main-runner"]
+
     steps:
+      - name: Adjust Permissions for Certbot Directory
+        run: sudo chmod -R 777 /home/ubuntu/actions-runner/_work/Brainwrite/Brainwrite/data/certbot || true
+
       - name: Checkout Source
         uses: actions/checkout@v4
 
