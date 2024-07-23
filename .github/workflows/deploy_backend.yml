@@ -76,15 +76,19 @@ jobs:
     needs: build
     runs-on: ["self-hosted", "brainwrite-main-runner"]
     steps:
-      - name: Ensure Certbot Directory Exists
-        run: |
-          sudo mkdir -p /home/ubuntu/certbot/www /home/ubuntu/certbot/conf
-          sudo chmod -R 777 /home/ubuntu/certbot
-
       - name: Checkout Source
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Ensure Certbot Directory Exists
+        run: |
+          sudo mkdir -p /home/ubuntu/actions-runner/_work/Brainwrite/Brainwrite/data/certbot/www
+          sudo mkdir -p /home/ubuntu/actions-runner/_work/Brainwrite/Brainwrite/data/certbot/conf
+          sudo chmod -R 777 /home/ubuntu/actions-runner/_work/Brainwrite/Brainwrite/data/certbot
+
+      - name: Run Certbot to Obtain Certificates
+        run: docker-compose -f docker-compose-cert.yaml up certbot
 
       - name: Pull image from Docker Hub
         run: docker pull vesidious/brainwrite-backend:latest
@@ -99,8 +103,7 @@ jobs:
         run: docker container prune -f
 
       - name: Run Docker Containers
-        run: |
-          docker-compose -f docker-compose.yml up -d nginx backend
+        run: docker-compose -f docker-compose.yml up -d nginx backend
       # - name: Run Docker Containers
       #   env:
       #     DB_USERNAME: ${{ secrets.DB_USERNAME }}
