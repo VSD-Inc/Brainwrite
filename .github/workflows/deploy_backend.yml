@@ -87,10 +87,10 @@ jobs:
         run: docker pull vesidious/brainwrite-backend:latest
 
       - name: Stop and Remove Existing Containers
-        run: docker-compose -f /home/ubuntu/Brainwrite/docker-compose.yml down
+        run: docker-compose -f ./docker-compose.yml down
 
       - name: Update Backend Service in Docker Compose
-        run: docker-compose -f /home/ubuntu/Brainwrite/docker-compose.yml up -d --no-deps --build backend
+        run: docker-compose -f ./docker-compose.yml up -d --no-deps --build backend
 
       - name: Remove Unused Docker Objects
         run: docker system prune -f
