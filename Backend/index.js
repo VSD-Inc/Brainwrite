@@ -10,7 +10,7 @@ import userRoutes from "./routes/users.js";
 import roomRoutes from "./routes/rooms.js";
 import fs from "fs";
 import https from "https";
-import http from "http";
+import http from "https";
 
 import { Server } from "socket.io";
 
@@ -24,18 +24,18 @@ try {
   const deployment = process.env.TOKEN_KEY;
 }
 
-if (deployment == "TRUE") {
-  console.log("HTTPS");
-  const options = {
-    key: fs.readFileSync("/etc/ssl/certs/privkey.pem"),
-    cert: fs.readFileSync("/etc/ssl/certs/fullchain.pem"),
-  };
-  const server = https.createServer(options, app);
-} else {
-  console.log("HTTP");
+// if (deployment == "TRUE") {
+console.log("HTTPS");
+const options = {
+  key: fs.readFileSync("/etc/ssl/certs/privkey.pem"),
+  cert: fs.readFileSync("/etc/ssl/certs/fullchain.pem"),
+};
+//}
 
-  const server = http.createServer(app);
-}
+// const server =
+//   deployment == "TRUE"
+//     ? https.createServer(options, app)
+//     : http.createServer(app);
 
 const io = new Server(server, {
   cors: {
