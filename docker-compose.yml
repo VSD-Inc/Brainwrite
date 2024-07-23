@@ -3,6 +3,31 @@
 version: "3.8"
 
 services:
+  backend:
+    image: vesidious/brainwrite-backend:latest
+    environment:
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_CLUSTER=${DB_CLUSTER}
+      - DB_NAME=${DB_NAME}
+      - TOKEN_KEY=${TOKEN_KEY}
+    expose:
+      - "4000"
+    networks:
+      - webnet
+
+  frontend:
+    image: vesidious/brainwrite-frontend:latest
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./data/certbot/conf:/etc/letsencrypt
+    depends_on:
+      - backend
+    networks:
+      - webnet
+
   nginx:
     image: nginx:1.27-alpine
     ports:
@@ -14,19 +39,7 @@ services:
       - ./data/certbot/conf:/etc/letsencrypt
     depends_on:
       - backend
-    networks:
-      - webnet
-
-  backend:
-    image: vesidious/brainwrite-backend:latest
-    environment:
-      - DB_USERNAME=${DB_USERNAME}
-      - DB_PASSWORD=${DB_PASSWORD}
-      - DB_CLUSTER=${DB_CLUSTER}
-      - DB_NAME=${DB_NAME}
-      - TOKEN_KEY=${TOKEN_KEY}
-    expose:
-      - "4000"
+      - frontend
     networks:
       - webnet
 
