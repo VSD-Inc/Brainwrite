@@ -25,16 +25,17 @@ try {
 }
 
 if (deployment == "TRUE") {
+  console.log("HTTPS");
   const options = {
     key: fs.readFileSync("/etc/ssl/certs/privkey.pem"),
     cert: fs.readFileSync("/etc/ssl/certs/fullchain.pem"),
   };
-}
+  const server = https.createServer(options, app);
+} else {
+  console.log("HTTP");
 
-const server =
-  deployment == "TRUE"
-    ? https.createServer(options, app)
-    : http.createServer(app);
+  const server = http.createServer(options);
+}
 
 const io = new Server(server, {
   cors: {
