@@ -37,6 +37,12 @@ jobs:
       - name: Remove Inactive Containers
         run: docker container prune -f
 
+      - name: Copy SSL Certificates
+        run: |
+          mkdir -p /etc/ssl/certs
+          cp /etc/letsencrypt/live/www.brainwrite.io/privkey.pem /etc/ssl/certs/privkey.pem
+          cp /etc/letsencrypt/live/www.brainwrite.io/fullchain.pem /etc/ssl/certs/fullchain.pem
+
       - name: Run Docker Container
         run: |
           docker run -d -p 4000:4000 --name backend-app-container \
@@ -45,6 +51,7 @@ jobs:
             -e DB_CLUSTER="${{secrets.DB_CLUSTER}}" \
             -e DB_NAME="${{secrets.DB_NAME}}" \
             -e TOKEN_KEY="${{secrets.TOKEN_KEY}}" \
+            -v /etc/ssl/certs:/etc/ssl/certs \
             vesidious/brainwrite-backend:latest
 
 # # @format
