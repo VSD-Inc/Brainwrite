@@ -92,10 +92,11 @@ jobs:
         run: docker container prune -f
 
       - name: Run Docker Container
+        env:
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_CLUSTER: ${{ secrets.DB_CLUSTER }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          TOKEN_KEY: ${{ secrets.TOKEN_KEY }}
         run: |
-          DB_USERNAME=${{ secrets.DB_USERNAME }} \
-          DB_PASSWORD=${{ secrets.DB_PASSWORD }} \
-          DB_CLUSTER=${{ secrets.DB_CLUSTER }} \
-          DB_NAME=${{ secrets.DB_NAME }} \
-          TOKEN_KEY=${{ secrets.TOKEN_KEY }} \
           docker-compose -f docker-compose.yml up -d nginx backend
