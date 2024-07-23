@@ -1,7 +1,7 @@
 #!/bin/sh
 
 DOMAIN="www.brainwrite.io"
-EMAIL="vesidious@example.com" # Replace with your email
+EMAIL="vesidious@gmail.com" # Replace with your email
 
 # Request a certificate if it does not exist
 if [ ! -d "/etc/letsencrypt/live/$DOMAIN" ]; then

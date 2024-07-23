@@ -10,13 +10,14 @@ import userRoutes from "./routes/users.js";
 import roomRoutes from "./routes/rooms.js";
 import http from "http";
 import https from "https";
+import fs from "fs";
 
 import { Server } from "socket.io";
 
 dotenv.config();
 
 const app = express();
-const DOMAIN = "brainwrite.io";
+const DOMAIN = "www.brainwrite.io";
 const options = {
   key: fs.readFileSync(`/etc/letsencrypt/live/${DOMAIN}/privkey.pem`),
   cert: fs.readFileSync(`/etc/letsencrypt/live/${DOMAIN}/fullchain.pem`),
