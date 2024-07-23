@@ -8,30 +8,13 @@ import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
 import userRoutes from "./routes/users.js";
 import roomRoutes from "./routes/rooms.js";
-import fs from "fs";
-import https from "https";
 import http from "http";
 import { Server } from "socket.io";
 
 dotenv.config();
 
 const app = express();
-let server;
-if (process.env.NODE_ENV === "production") {
-  console.log("production");
-  const options = {
-    key: fs.readFileSync("/etc/letsencrypt/live/www.brainwrite.io/privkey.pem"),
-    cert: fs.readFileSync(
-      "/etc/letsencrypt/live/www.brainwrite.io/fullchain.pem"
-    ),
-  };
-  server = https.createServer(options, app);
-} else {
-  console.log("Not production.");
-  console.log(process.env.NODE_ENV);
-  server = http.createServer(app);
-}
-
+const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
     origin: "http://localhost:3000",
@@ -89,6 +72,8 @@ const Email = mongoose.model("Email", emailSchema);
 app.post("/api/postEmail", async (req, res) => {
   console.log("Received POST request to /api/postEmail with body:", req.body);
   const email = req.body.email;
+
+  // console.log(req.body.email);
 
   // Simple email validation
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
