@@ -1,6 +1,6 @@
 #!/bin/sh
 
-DOMAIN="www.brainwrite.io"
+DOMAIN="brainwrite.io"
 EMAIL="vesidious@gmail.com" # Replace with your email
 
 if [ ! -d "/etc/letsencrypt/live/$DOMAIN" ]; then
