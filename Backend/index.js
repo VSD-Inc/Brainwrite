@@ -34,7 +34,7 @@ if (deployment == "TRUE") {
 } else {
   console.log("HTTP");
 
-  const server = http.createServer(options);
+  const server = http.createServer(app);
 }
 
 const io = new Server(server, {
