@@ -1,5 +1,7 @@
 # @format
 
+version: "3.8"
+
 services:
   nginx:
     image: nginx:1.27-alpine
@@ -11,8 +13,7 @@ services:
       - ./data/certbot/www:/var/www/certbot
       - ./data/certbot/conf:/etc/letsencrypt
     depends_on:
-      backend:
-        condition: service_healthy
+      - backend
     networks:
       - webnet
 
@@ -28,11 +29,6 @@ services:
       - "4000"
     networks:
       - webnet
-    healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:4000/ || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
 
 networks:
   webnet:
