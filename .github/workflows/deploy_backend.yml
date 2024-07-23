@@ -82,12 +82,9 @@ jobs:
       - name: Pull image from Docker Hub
         run: docker pull vesidious/brainwrite-backend:latest
 
-      - name: Navigate to Backend Directory
-        run: cd Backend
-
       - name: Stop and Remove Existing Container
         run: |
-          docker-compose -f Backend/docker-compose.yml down
+          docker-compose -f docker-compose.yml down
           docker stop backend-app-container || true
           docker rm backend-app-container || true
 
@@ -96,4 +93,4 @@ jobs:
 
       - name: Run Docker Container
         run: |
-          docker-compose -f Backend/docker-compose.yml up -d backend
+          docker-compose -f docker-compose.yml up -d backend
