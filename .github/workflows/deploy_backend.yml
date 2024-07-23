@@ -62,9 +62,6 @@ jobs:
     steps:
       - name: Checkout Source
         uses: actions/checkout@v4
-        with:
-          clean: false # Disable repository cleanup to avoid deletion issues
-          fetch-depth: 0 # Fetch all history for all branches and tags
 
       - name: Login to Docker Hub
         run: echo "${{secrets.DOCKER_PASSWORD}}" | docker login -u "${{secrets.DOCKER_USERNAME}}" --password-stdin
@@ -79,13 +76,15 @@ jobs:
     needs: build
     runs-on: ["self-hosted", "brainwrite-main-runner"]
     steps:
-      - name: Adjust Permissions for Certbot Directory
-        run: sudo chmod -R 777 /home/ubuntu/actions-runner/_work/Brainwrite/Brainwrite/data/certbot || true
+      - name: Ensure Certbot Directory Exists
+        run: |
+          sudo mkdir -p /home/ubuntu/certbot/www /home/ubuntu/certbot/conf
+          sudo chmod -R 777 /home/ubuntu/certbot
 
       - name: Checkout Source
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # Fetch all history for all branches and tags
+          fetch-depth: 0
 
       - name: Pull image from Docker Hub
         run: docker pull vesidious/brainwrite-backend:latest
@@ -98,10 +97,10 @@ jobs:
 
       - name: Remove Inactive Containers
         run: docker container prune -f
-      - name: Run Docker Container
+
+      - name: Run Docker Containers
         run: |
           docker-compose -f docker-compose.yml up -d nginx backend
-
       # - name: Run Docker Containers
       #   env:
       #     DB_USERNAME: ${{ secrets.DB_USERNAME }}
