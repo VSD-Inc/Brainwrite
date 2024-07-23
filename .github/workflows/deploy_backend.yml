@@ -60,12 +60,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Delete Certbot Directory Manually
-        run: sudo rm -rf /home/ubuntu/actions-runner/_work/Brainwrite/Brainwrite/data/certbot
-
       - name: Checkout Source
         uses: actions/checkout@v4
-
+        with:
+          fetch-depth: 0
       - name: Login to Docker Hub
         run: echo "${{secrets.DOCKER_PASSWORD}}" | docker login -u "${{secrets.DOCKER_USERNAME}}" --password-stdin
 
@@ -83,6 +81,9 @@ jobs:
         run: |
           sudo mkdir -p /home/ubuntu/certbot/www /home/ubuntu/certbot/conf
           sudo chmod -R 777 /home/ubuntu/certbot
+
+      - name: Delete Certbot Directory Manually
+        run: sudo rm -rf /home/ubuntu/actions-runner/_work/Brainwrite/Brainwrite/data/certbot
 
       - name: Checkout Source
         uses: actions/checkout@v4
