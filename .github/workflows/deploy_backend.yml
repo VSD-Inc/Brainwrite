@@ -93,4 +93,10 @@ jobs:
 
       - name: Run Docker Container
         run: |
-          docker-compose -f docker-compose.yml up -d backend
+          docker-compose -f docker-compose.yml up -d brainwrite-backend-1
+        env:
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_CLUSTER: ${{ secrets.DB_CLUSTER }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          TOKEN_KEY: ${{ secrets.TOKEN_KEY }}
