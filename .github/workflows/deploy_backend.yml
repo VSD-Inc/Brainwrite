@@ -1,54 +1,5 @@
 # @format
 
-# # @format
-
-# name: Deploy Backend
-
-# on:
-#   push:
-#     branches:
-#       - main
-
-# jobs:
-#   build:
-#     runs-on: ubuntu-latest
-#     steps:
-#       - name: Checkout Source
-#         uses: actions/checkout@v4
-
-#       - name: Login to Docker Hub
-#         run: echo "${{secrets.DOCKER_PASSWORD}}" | docker login -u "${{secrets.DOCKER_USERNAME}}" --password-stdin
-
-#       - name: Build Docker Image
-#         run: docker build --no-cache -t vesidious/brainwrite-backend:latest -f Backend/Dockerfile ./Backend
-
-#       - name: Publish image to Docker Hub
-#         run: docker push vesidious/brainwrite-backend:latest
-
-#   deploy:
-#     needs: build
-#     runs-on: ["self-hosted", "brainwrite-main-runner"]
-#     steps:
-#       - name: Pull image from Docker Hub
-#         run: docker pull vesidious/brainwrite-backend:latest
-
-#       - name: Stop and Remove Existing Container
-#         run: |
-#           docker stop backend-app-container || true
-#           docker rm backend-app-container || true
-#       - name: Remove Inactive Containers
-#         run: docker container prune -f
-
-#       - name: Run Docker Container
-#         run: |
-#           docker run -d -p 4000:4000 --name backend-app-container \
-#             -e DB_USERNAME="${{secrets.MONGO_USERNAME}}" \
-#             -e DB_PASSWORD="${{secrets.MONGO_PASSWORD}}" \
-#             -e DB_CLUSTER="${{secrets.DB_CLUSTER}}" \
-#             -e DB_NAME="${{secrets.DB_NAME}}" \
-#             -e TOKEN_KEY="${{secrets.TOKEN_KEY}}" \
-#             -e NODE_ENV="production" \
-#             vesidious/brainwrite-backend:latest
 name: Deploy Backend
 
 on:
@@ -62,8 +13,7 @@ jobs:
     steps:
       - name: Checkout Source
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+
       - name: Login to Docker Hub
         run: echo "${{secrets.DOCKER_PASSWORD}}" | docker login -u "${{secrets.DOCKER_USERNAME}}" --password-stdin
 
@@ -77,40 +27,23 @@ jobs:
     needs: build
     runs-on: ["self-hosted", "brainwrite-main-runner"]
     steps:
-      - name: Ensure Certbot Directory Exists
-        run: |
-          sudo mkdir -p /home/ubuntu/certbot/www /home/ubuntu/certbot/conf
-          sudo chmod -R 777 /home/ubuntu/certbot
-
-      - name: Delete Certbot Directory Manually
-        run: sudo rm -rf /home/ubuntu/actions-runner/_work/Brainwrite/Brainwrite/data/certbot
-
-      - name: Checkout Source
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
       - name: Pull image from Docker Hub
         run: docker pull vesidious/brainwrite-backend:latest
 
-      - name: Stop and Remove Existing Containers
+      - name: Stop and Remove Existing Container
         run: |
-          docker-compose -f docker-compose.yml down
-          docker stop backend || true
-          docker rm backend || true
-
+          docker stop backend-app-container || true
+          docker rm backend-app-container || true
       - name: Remove Inactive Containers
         run: docker container prune -f
 
-      - name: Run Docker Containers
+      - name: Run Docker Container
         run: |
-          docker-compose -f docker-compose.yml up -d nginx backend
-      # - name: Run Docker Containers
-      #   env:
-      #     DB_USERNAME: ${{ secrets.DB_USERNAME }}
-      #     DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
-      #     DB_CLUSTER: ${{ secrets.DB_CLUSTER }}
-      #     DB_NAME: ${{ secrets.DB_NAME }}
-      #     TOKEN_KEY: ${{ secrets.TOKEN_KEY }}
-      #   run: |
-      #     docker-compose -f docker-compose.yml up -d nginx backend
+          docker run -d -p 4000:4000 --name backend-app-container \
+            -e DB_USERNAME="${{secrets.MONGO_USERNAME}}" \
+            -e DB_PASSWORD="${{secrets.MONGO_PASSWORD}}" \
+            -e DB_CLUSTER="${{secrets.DB_CLUSTER}}" \
+            -e DB_NAME="${{secrets.DB_NAME}}" \
+            -e TOKEN_KEY="${{secrets.TOKEN_KEY}}" \
+            -e NODE_ENV="production" \
+            vesidious/brainwrite-backend:latest

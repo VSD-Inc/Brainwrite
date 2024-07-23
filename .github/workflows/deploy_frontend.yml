@@ -37,20 +37,25 @@ jobs:
       - name: Pull Image from Docker Hub
         run: docker pull vesidious/brainwrite-frontend:latest
 
-      - name: Stop and Remove Existing Containers
+      - name: Stop and Remove Existing Container
         run: |
-          docker-compose -f docker-compose.yml down
           docker stop frontend-app-container || true
           docker rm frontend-app-container || true
 
       - name: Remove Inactive Containers
         run: docker container prune -f
 
-      - name: Run Docker Containers
+      - name: Run Docker Container
         env:
-          DB_USERNAME: ${{ secrets.DB_USERNAME }}
-          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
-          DB_CLUSTER: ${{ secrets.DB_CLUSTER }}
-          DB_NAME: ${{ secrets.DB_NAME }}
-          TOKEN_KEY: ${{ secrets.TOKEN_KEY }}
-        run: docker-compose -f docker-compose.yml up -d backend frontend nginx
+          REACT_APP_SERVER_BASE_URL: ${{secrets.REACT_APP_SERVER_BASE_URL}}
+          REACT_APP_GOOGLE_CLIENT_ID: ${{secrets.REACT_APP_GOOGLE_CLIENT_ID}}
+        run: |
+          docker run -d -p 80:80 -p 443:443 --name frontend-app-container \
+            -v /home/ubuntu/Brainwrite/data/certbot/conf:/etc/letsencrypt \
+            vesidious/brainwrite-frontend:latest
+          docker ps
+
+      # - name: Verify Deployed Files
+      #   run: |
+      #     docker exec frontend-app-container ls -la /usr/share/nginx/html/static/css
+      #     docker exec frontend-app-container cat /usr/share/nginx/html/static/css/main.b8d94082.css
