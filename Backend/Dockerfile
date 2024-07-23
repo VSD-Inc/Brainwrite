@@ -21,9 +21,9 @@ ENV SSL_CERT_PATH=${SSL_CERT_PATH}
 
 
 
-# Copy SSL certificates
-# COPY /etc/letsencrypt/live/www.brainwrite.io/privkey.pem /etc/ssl/certs/privkey.pem
-# COPY /etc/letsencrypt/live/www.brainwrite.io/fullchain.pem /etc/ssl/certs/fullchain.pem
+Copy SSL certificates
+COPY /etc/letsencrypt/live/www.brainwrite.io/privkey.pem /etc/ssl/certs/privkey.pem
+COPY /etc/letsencrypt/live/www.brainwrite.io/fullchain.pem /etc/ssl/certs/fullchain.pem
 
 EXPOSE 4000
 CMD ["npm", "run", "start"]

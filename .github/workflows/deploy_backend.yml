@@ -48,10 +48,10 @@ jobs:
             -e DB_CLUSTER="${{secrets.DB_CLUSTER}}" \
             -e DB_NAME="${{secrets.DB_NAME}}" \
             -e TOKEN_KEY="${{secrets.TOKEN_KEY}}" \
-            -e SSL_KEY_PATH="/etc/letsencrypt/live/www.brainwrite.io/privkey.pem" \
-            -e SSL_CERT_PATH="/etc/letsencrypt/live/www.brainwrite.io/fullchain.pem" \
-            -v /etc/letsencrypt/live/www.brainwrite.io:/etc/letsencrypt/live/www.brainwrite.io \
             vesidious/brainwrite-backend:latest
+      # -e SSL_KEY_PATH="/etc/letsencrypt/live/www.brainwrite.io/privkey.pem" \
+      # -e SSL_CERT_PATH="/etc/letsencrypt/live/www.brainwrite.io/fullchain.pem" \
+      # -v /etc/letsencrypt/live/www.brainwrite.io:/etc/letsencrypt/live/www.brainwrite.io \
 
 # # @format
 

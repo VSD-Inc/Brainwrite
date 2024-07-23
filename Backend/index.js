@@ -27,9 +27,10 @@ try {
 // if (deployment == "TRUE") {
 console.log("HTTPS");
 const options = {
-  key: fs.readFileSync(process.env.SSL_KEY_PATH),
-  cert: fs.readFileSync(process.env.SSL_CERT_PATH),
+  key: fs.readFileSync("/etc/ssl/certs/privkey.pem"),
+  cert: fs.readFileSync("/etc/ssl/certs/fullchain.pem"),
 };
+
 console.log(options);
 
 const server = https.createServer(options, app);
