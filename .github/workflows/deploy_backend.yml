@@ -36,6 +36,8 @@ jobs:
           docker rm backend-app-container || true
       - name: Remove Inactive Containers
         run: docker container prune -f
+      - name: Ensure SSL Certificate Permissions
+        run: sudo chmod 644 /etc/letsencrypt/live/www.brainwrite.io/privkey.pem /etc/letsencrypt/live/www.brainwrite.io/fullchain.pem
 
       - name: Copy SSL Certificates
         run: |
