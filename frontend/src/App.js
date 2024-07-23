@@ -20,7 +20,7 @@ const App = () => {
 
   return (
     <Router>
-      <div className="App">
+      <div className="App w-full overflow-x-hidden zoomed-in:overflow-x-auto">
         <TopBar className="sticky top-0 z-10 bg-white" />
         <div className="flex-grow">
           <Routes>

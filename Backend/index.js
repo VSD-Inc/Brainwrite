@@ -9,6 +9,8 @@ import cookieParser from "cookie-parser";
 import userRoutes from "./routes/users.js";
 import roomRoutes from "./routes/rooms.js";
 import https from "https";
+import http from "http";
+
 import fs from "fs";
 
 import { Server } from "socket.io";
@@ -17,19 +19,25 @@ dotenv.config();
 
 const app = express();
 const DOMAIN = "brainwrite.io";
-const options = {
-  key: fs.readFileSync(`/etc/letsencrypt/live/${DOMAIN}/privkey.pem`),
-  cert: fs.readFileSync(`/etc/letsencrypt/live/${DOMAIN}/fullchain.pem`),
-};
 
 // Define your routes here
 const port = process.env.PORT || 4000;
+let server;
 
-const server = https.createServer(options, app);
+try {
+  const options = {
+    key: fs.readFileSync(`/etc/letsencrypt/live/${DOMAIN}/privkey.pem`),
+    cert: fs.readFileSync(`/etc/letsencrypt/live/${DOMAIN}/fullchain.pem`),
+  };
+
+  server = https.createServer(options, app);
+} catch (error) {
+  server = http.createServer(app);
+}
 
 const io = new Server(server, {
   cors: {
-    origin: "http://localhost:3000",
+    origin: ["http://localhost:3000", "https://www.brainwrite.io"],
     methods: ["GET", "POST"],
   },
 });
