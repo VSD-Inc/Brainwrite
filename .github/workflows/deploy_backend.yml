@@ -37,9 +37,6 @@ jobs:
       - name: Remove Inactive Containers
         run: docker container prune -f
 
-      - name: Ensure SSL Certificate Permissions
-        run: sudo chmod 644 /etc/letsencrypt/live/www.brainwrite.io/privkey.pem /etc/letsencrypt/live/www.brainwrite.io/fullchain.pem
-
       - name: Run Docker Container
         run: |
           docker run -d -p 4000:4000 --name backend-app-container \
@@ -49,9 +46,6 @@ jobs:
             -e DB_NAME="${{secrets.DB_NAME}}" \
             -e TOKEN_KEY="${{secrets.TOKEN_KEY}}" \
             vesidious/brainwrite-backend:latest
-      # -e SSL_KEY_PATH="/etc/letsencrypt/live/www.brainwrite.io/privkey.pem" \
-      # -e SSL_CERT_PATH="/etc/letsencrypt/live/www.brainwrite.io/fullchain.pem" \
-      # -v /etc/letsencrypt/live/www.brainwrite.io:/etc/letsencrypt/live/www.brainwrite.io \
 
 # # @format
 

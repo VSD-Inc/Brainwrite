@@ -10,39 +10,25 @@ import userRoutes from "./routes/users.js";
 import roomRoutes from "./routes/rooms.js";
 import fs from "fs";
 import https from "https";
-import http from "https";
-
+import http from "http";
 import { Server } from "socket.io";
 
 dotenv.config();
 
 const app = express();
-const deployment = process.env.TOKEN_KEY;
-try {
-  const deployment = process.env.TOKEN_KEY.trim();
-} catch (error) {
-  const deployment = process.env.TOKEN_KEY;
+let server;
+if (process.env.NODE_ENV === "production") {
+  console.log("production");
+  const options = {
+    key: fs.readFileSync("/etc/letsencrypt/live/yourdomain.com/privkey.pem"),
+    cert: fs.readFileSync("/etc/letsencrypt/live/yourdomain.com/fullchain.pem"),
+  };
+  server = https.createServer(options, app);
+} else {
+  console.log("Not production.");
+  console.log(process.env.NODE_ENV);
+  server = http.createServer(app);
 }
-
-// if (deployment == "TRUE") {
-console.log("HTTPS");
-const options = {
-  key: fs.readFileSync("/etc/ssl/certs/privkey.pem"),
-  cert: fs.readFileSync("/etc/ssl/certs/fullchain.pem"),
-};
-
-console.log(options);
-
-const server = https.createServer(options, app);
-// const server = http.createServer(app);
-
-console.log(options);
-//}
-
-// const server =
-//   deployment == "TRUE"
-//     ? https.createServer(options, app)
-//     : http.createServer(app);
 
 const io = new Server(server, {
   cors: {
@@ -91,7 +77,7 @@ app.use((error, req, res, next) => {
 await connect();
 server.listen(port, () => console.log(`App is running on port ${port}`));
 
-// DELETE LATER - LANDING PAGE EMAIL FORM COLLECTION:
+//DELETE LATER - LANDING PAGE EMAIL FORM COLLECTION:
 
 ////////////////////////////
 

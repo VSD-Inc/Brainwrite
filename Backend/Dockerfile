@@ -14,16 +14,7 @@ ENV DB_USERNAME=${DB_USERNAME}
 ENV DB_PASSWORD=${DB_PASSWORD}
 ENV DB_CLUSTER=${DB_CLUSTER}
 ENV DB_NAME=${DB_NAME}
-ENV TOKEN_KEY=${TOKEN_KEY}
-ENV DEPLOYMENT="TRUE"
-ENV SSL_KEY_PATH=${SSL_KEY_PATH}
-ENV SSL_CERT_PATH=${SSL_CERT_PATH}
-
-
-
-Copy SSL certificates
-COPY /etc/letsencrypt/live/www.brainwrite.io/privkey.pem /etc/ssl/certs/privkey.pem
-COPY /etc/letsencrypt/live/www.brainwrite.io/fullchain.pem /etc/ssl/certs/fullchain.pem
+ENV NODE_ENV = "production"
 
 EXPOSE 4000
 CMD ["npm", "run", "start"]
