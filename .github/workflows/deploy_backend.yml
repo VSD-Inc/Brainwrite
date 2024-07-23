@@ -60,6 +60,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Adjust Permissions for Certbot Directory
+        run: sudo chmod -R 777 /home/ubuntu/actions-runner/_work/Brainwrite/Brainwrite/data/certbot || true
+
       - name: Checkout Source
         uses: actions/checkout@v4
 
@@ -78,9 +81,6 @@ jobs:
     steps:
       - name: Checkout Source
         uses: actions/checkout@v4
-
-      - name: Adjust Permissions for Certbot Directory
-        run: sudo chmod -R 777 /home/ubuntu/actions-runner/_work/Brainwrite/Brainwrite/data/certbot
 
       - name: Pull image from Docker Hub
         run: docker pull vesidious/brainwrite-backend:latest
