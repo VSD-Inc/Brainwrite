@@ -112,14 +112,14 @@ const Login = () => {
     <div className="flex flex-col min-h-screen">
       <div className="flex flex-col items-center justify-center flex-1 bg-white">
         <div className="max-w-md w-full">
-          <h1 className="text-2xl font-bold text-center text-gray-700">
+          <h1 className="text-2xl font-bold text-center text-gray-700 mb-10">
             Sign In
           </h1>
           <div className="flex flex-col align-middle justify-center items-center ">
             <GoogleOAuthProvider clientId={googleClientID}>
               <button
                 onClick={googleLogin}
-                className="w-[335px] xl:w-[400px] mx-auto py-2 text-gray-500 bg-white border border-black rounded hover:bg-black text-lg flex items-center justify-center"
+                className="w-[335px] xl:w-[400px] mx-auto py-2 text-bwgray font-semibold bg-white border border-bwgray rounded-md hover:bg-black text-lg flex items-center justify-center"
               >
                 <img
                   src="https://brainwrite-assets.s3.amazonaws.com/google-icon.svg"
@@ -132,33 +132,33 @@ const Login = () => {
           </div>
           <div className="w-[335px] xl:w-[400px] mx-auto relative mt-6">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-300"></div>
+              <div className="w-full border-t border-bwgray"></div>
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white text-gray-500">or</span>
+              <span className="px-2 bg-white text-bwdblue font-bold">OR</span>
             </div>
           </div>
           <form
-            className="w-[335px] xl:w-[400px] mx-auto mt-8 space-y-6"
+            className="w-[335px] xl:w-[400px] mx-auto mt-6 space-y-6"
             onSubmit={handleSubmitClick}
           >
             <div className="relative">
               <label htmlFor="email" className="sr-only">
-                Email address
+                Email
               </label>
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <img
                   src="https://brainwrite-assets.s3.amazonaws.com/email-icon.svg"
                   alt="Email icon"
-                  className="w-5 h-5 text-gray-400"
+                  className="w-5 h-5 text-bwgray"
                 />
               </div>
               <input
                 id="email"
                 name="email"
                 type="email"
-                placeholder="Email address"
-                className="w-full px-10 py-2 mt-1 border border-gray-300 rounded focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                placeholder="Email"
+                className="w-full px-10 py-2 mt-1 border border-bwgray rounded focus:outline-none focus:ring-bwblue focus:border-bwblue font-medium placeholder-bwgray"
                 onChange={handleChange}
               />
             </div>
@@ -170,7 +170,7 @@ const Login = () => {
                 <img
                   src="https://brainwrite-assets.s3.amazonaws.com/Vector.svg"
                   alt="Password icon"
-                  className="w-5 h-5 text-gray-400"
+                  className="w-5 h-5 text-bwgray"
                 />
               </div>
               <input
@@ -178,14 +178,14 @@ const Login = () => {
                 name="password"
                 type="password"
                 placeholder="Password"
-                className="w-full px-10 py-2 mt-1 border border-gray-300 rounded focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                className="w-full px-10 py-2 mt-1 border border-bwgray rounded focus:outline-none focus:ring-bwblue focus:border-bwblue font-medium placeholder-bwgray"
                 onChange={handleChange}
                 value={formData.password}
               />
               <div className="absolute inset-y-6 right-0 pr-3 flex items-center">
                 <button
                   type="button"
-                  className="text-sm font-medium text-blue-500 hover:text-blue-400 focus:outline-none"
+                  className="text-sm font-medium text-bwblue hover:text-bwdblue focus:outline-none"
                   onClick={() => alert("Forgot password clicked")}
                 >
                   Forgot?
@@ -202,11 +202,11 @@ const Login = () => {
                   id="remember_me"
                   name="remember_me"
                   type="checkbox"
-                  className="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
+                  className="w-4 h-4 text-bwdblue border-black focus:ring-bwblue"
                 />
                 <label
                   htmlFor="remember_me"
-                  className="block ml-2 text-sm text-gray-900"
+                  className="block ml-2 text-xs text-bwdblue"
                 >
                   Remember me
                 </label>
@@ -215,17 +215,17 @@ const Login = () => {
             <div>
               <button
                 type="submit"
-                className="w-full px-4 py-2 text-white bg-bwblue rounded-3xl hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                className="w-full px-4 py-3 text-white bg-bwblue rounded-3xl hover:bg-bwblue focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-bwblue font-semibold"
               >
                 Continue
               </button>
             </div>
           </form>
-          <div className="mt-4 text-center">
-            <span className="text-gray-500">Don't have an account? </span>
+          <div className="mt-4 text-center mb-10">
+            <span className="text-bwgray text-xs">Don't have an account? </span>
             <button
               type="button"
-              className="font-medium text-indigo-600 hover:text-indigo-500 focus:outline-none"
+              className="font-medium text-bwblue underline hover:text-bwdblue focus:outline-none text-xs"
               onClick={handleSignUpClick}
             >
               Sign up
