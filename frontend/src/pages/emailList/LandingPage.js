@@ -16,7 +16,7 @@ const LandingPage = () => {
     useScrollTo();
 
   return (
-    <div className="scroll-container w-full h-full overflow-auto scroll-smooth text-poppins bg-white ">
+    <div className="scroll-container w-full h-full overflow-auto scroll-smooth text-poppins overflow-x-hidden">
       <div className="flex flex-col justify-center items-center w-full">
         <div ref={BetterTeamBrainstormingRef} className="w-full">
           <BetterTeamBrainstorming
@@ -32,7 +32,7 @@ const LandingPage = () => {
         <div className="w-full">
           <ToolsForSuccesfulBrainstorming />
         </div>
-        <div ref={readyToTransformRef} className="w-full">
+        <div ref={readyToTransformRef} className="w-full ">
           <ReadyToTransform
             onBackToTopClick={scrollToBetterTeamBrainstorming}
           />

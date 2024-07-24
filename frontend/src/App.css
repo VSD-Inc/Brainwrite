@@ -77,23 +77,13 @@
     transform: rotate(360deg);
   }
 }
-
-html,
-body,
-#root {
-  height: 100%;
-  margin: 0;
-  padding: 0;
-}
-
-body {
+.App {
   display: flex;
   flex-direction: column;
-  background-color: #f8f8f8; /* Adjust this to match your site's background color */
+  flex-grow: 1;
+  overflow-x: hidden;
 }
 
-#root {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
+.App .flex-grow {
+  flex-grow: 1;
 }
