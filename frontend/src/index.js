@@ -21,7 +21,6 @@ root.render(
     <GoogleOAuthProvider clientId={googleClientID}>
       <App />
     </GoogleOAuthProvider>
-    ,
   </Provider>,
 
   document.getElementById("root")
