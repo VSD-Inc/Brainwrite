@@ -3,23 +3,23 @@
 import mongoose from "mongoose";
 
 const settingSchema = new mongoose.Schema({
-  anonymous: {
+  anonymity: {
     type: Boolean,
     // required: true,
   },
-  votingMethod: {
+  selectedVotingMethod: {
+    type: String,
+    // required: true,
+  },
+  numberOfRounds: {
     type: Number,
     // required: true,
   },
-  numRounds: {
+  ideasPerRound: {
     type: Number,
     // required: true,
   },
-  numIdeas: {
-    type: Number,
-    // required: true,
-  },
-  timer: {
+  timePerRound: {
     type: Number,
     // required: true,
   },
@@ -69,6 +69,9 @@ const roomSchema = new mongoose.Schema({
   },
   id: {
     type: String,
+  },
+  rotation: {
+    type: [String],
   },
 });
 

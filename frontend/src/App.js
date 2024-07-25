@@ -38,7 +38,8 @@ const App = () => {
           <Route path="/sessionSettings" element={<SessionSettings />} />
           <Route path="/mainFlow" element={<MainFlow />} />
         </Routes>
-      </div>``
+      </div>
+      ``
     </Router>
   );
 };

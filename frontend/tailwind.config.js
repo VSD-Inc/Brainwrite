@@ -2,9 +2,7 @@
 
 // tailwind.config.js
 module.exports = {
-  content: ["./src/**/*.{js,jsx,ts,tsx}",
-    "./node_modules/flowbite/**/*.js",
-  ],
+  content: ["./src/**/*.{js,jsx,ts,tsx}", "./node_modules/flowbite/**/*.js"],
   theme: {
     extend: {
       fontFamily: {
@@ -33,12 +31,12 @@ module.exports = {
         bwpink: "#F2C3D7",
         bwdpink: "#C891A8",
         newblue: "#C4E0F1",
-        newdblue: "#83ACC5"
+        newdblue: "#83ACC5",
       },
 
       dropShadow: {
         custom: "0 4px 2px rgba(20, 20, 20, 0.15)",
-        customup: "0 -4px 1px rgba(20, 20, 20, 0.15)"
+        customup: "0 -4px 1px rgba(20, 20, 20, 0.15)",
       },
 
       screens: {
@@ -58,7 +56,5 @@ module.exports = {
       },
     },
   },
-  plugins: [
-    require('flowbite/plugin')
-  ],
+  plugins: [require("flowbite/plugin")],
 };

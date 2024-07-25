@@ -7,34 +7,34 @@ import User from "../models/user.js";
 dotenv.config();
 
 export const signin = async (req, res) => {
-  console.log(req.body);
+  //console.log(req.body);
   const { email, password } = req.body;
   try {
-    console.log("here 1");
+    //console.log("here 1");
     const foundUser = await User.findOne({ email });
     if (!foundUser) {
       return res.status(404).json({ message: "User doesn't exist." });
     }
-    console.log("here 2");
-    console.log(password);
+    //console.log("here 2");
+    //console.log(password);
     const hashedPassword = await bcrypt.hash(password, 12);
-    console.log(hashedPassword);
+    //console.log(hashedPassword);
 
-    console.log(foundUser.password);
+    //console.log(foundUser.password);
 
-    console.log();
+    //console.log();
     const isPasswordCorrect = await bcrypt.compare(
       password,
       foundUser.password
     );
-    console.log("here 3");
+    //console.log("here 3");
 
     if (!isPasswordCorrect) {
-      console.log("Password wrong!!!!");
+      //console.log("Password wrong!!!!");
 
       return res.status(500).json({ message: "Invalid credentials." });
     }
-    console.log("here 4");
+    //console.log("here 4");
 
     const token = jwt.sign(
       { email: foundUser.email, id: foundUser._id },
@@ -50,7 +50,7 @@ export const signin = async (req, res) => {
 };
 
 export const signup = async (req, res) => {
-  console.log("Here!");
+  console.log("Signup called!");
   const { email, password, fullName } = req.body;
   console.log(req.body);
   try {
@@ -65,6 +65,7 @@ export const signup = async (req, res) => {
       password: hashedPassword,
       fullName: fullName,
       google: false,
+      currentRoom: "",
     });
     const token = jwt.sign(
       { email: result.email, id: result._id },
@@ -75,15 +76,16 @@ export const signup = async (req, res) => {
     );
     res.status(200).json({ result, token });
   } catch (error) {
+    console.log(error);
     res.status(500).json({ message: error });
   }
 };
 
 export const googleAuth = async (req, res) => {
   const { tokenInput, profile } = req.body;
-  console.log("TOKEN KEY: ", process.env.TOKEN_KEY);
-  console.log("TOKEN INPUT: ", tokenInput);
-  console.log("PROFILE: ", profile);
+  //console.log("TOKEN KEY: ", process.env.TOKEN_KEY);
+  //console.log("TOKEN INPUT: ", tokenInput);
+  //console.log("PROFILE: ", profile);
 
   if (!tokenInput || !profile) {
     return res
@@ -118,12 +120,13 @@ export const googleAuth = async (req, res) => {
       fullName: profile.name,
       googleId: profile.id, // Add Google ID to the user profile
       google: true,
+      currentRoom: "",
     });
 
     // Return the Google token directly
     return res.status(200).json({ result, token: tokenInput });
   } catch (error) {
-    console.log(`ERROR: ${error.message}`);
+    //console.log(`ERROR: ${error.message}`);
     return res.status(500).json({ message: "Internal server error" });
   }
 };

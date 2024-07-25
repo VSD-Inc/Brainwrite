@@ -37,7 +37,12 @@ jobs:
         run: |
           docker stop dev-frontend-app-container || true
           docker rm dev-frontend-app-container || true
+      - name: Remove Inactive Containers
+        run: docker container prune -f
 
       - name: Run Docker Container
+        env:
+          REACT_APP_SERVER_BASE_URL: ${{secrets.REACT_APP_SERVER_BASE_URL}}
+          REACT_APP_GOOGLE_CLIENT_ID: ${{secrets.REACT_APP_GOOGLE_CLIENT_ID}}
         run: |
           docker run -d -p 80:80 --name dev-frontend-app-container vesidious/brainwrite-frontend:dev

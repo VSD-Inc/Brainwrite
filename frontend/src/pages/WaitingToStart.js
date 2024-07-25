@@ -1,67 +1,145 @@
-import React, { useEffect } from "react";
+/** @format */
+
+import React, { useEffect, useState } from "react";
 import BottomBar from "../components/BottomBar.jsx";
-import 'flowbite';
+import "flowbite";
+import io from "socket.io-client";
+import axios from "axios";
+import { useDispatch } from "react-redux";
+import { checkAuth } from "../api/index.js";
+import { getParticipants } from "../actions/rooms.js";
 
-const WaitingToStart = ({ className }) => {
+// Replace localhost:4000 with your server URL if needed
+const socket = io("http://localhost:4000");
 
-    useEffect(() => {
-        // Ensure Flowbite initializes popovers after the component is mounted
-        import('flowbite').then((flowbite) => {
-            flowbite.initPopovers();
-        });
-    }, []);
+const WaitingToStart = () => {
+  const dispatch = useDispatch();
 
-    return (
-        <div className="w-full">
-            <div className="relative flex-grow min-h-screen flex flex-col items-center justify-center">
-                <img
-                    src="https://brainwrite-assets.s3.amazonaws.com/loadinggraphicstatic.svg"
-                    alt="loading graphic"
-                    className="w-40 -mt-36"
-                />
+  const [users, setUsers] = useState([]);
+  const [roomCode, setRoomCode] = useState(
+    JSON.parse(localStorage.getItem("room"))?.roomCode
+  );
+  const [user, setUser] = useState(JSON.parse(localStorage.getItem("profile")));
 
-                <p className="text-3xl font-bold mt-8">Waiting to start...</p>
-                <p className="text-base text-bwgray mt-3">Your ideas will be anonymous</p>
+  useEffect(() => {
+    import("flowbite").then((flowbite) => {
+      flowbite.initPopovers();
+    });
 
-                {/* tooltip button */}
-                <button data-popover-target="popover-default" type="button" className="px-3 py-2 h-6">
-                    <img src="https://brainwrite-assets.s3.amazonaws.com/info.svg"
-                        alt="info icon"
-                        className="mt-0 mb-20 hover:cursor-pointer"
-                    />
-                </button>
+    // Join the socket room
+    socket.emit("joinRoom", { roomCode });
 
-                {/* tooltip */}
-                <div data-popover id="popover-default" role="tooltip" className="absolute z-10 invisible inline-block w-64 text-sm text-gray-500 transition-opacity duration-300 bg-bwpblue border border-gray-200 rounded-lg drop-shadow-custom opacity-0">
-                    <div className="px-2 py-2 bg-bwblue border-b border-gray-200 rounded-t-lg">
-                        <h3 className="font-semibold text-white">What is Brainwriting?</h3>
-                    </div>
-                    <div className="px-3 py-2 bg-bwpblue">
-                        <p className="text-xs text-black">Brainwriting is a method for <b>ideation</b> that is typically done anonymously. <br /> <br />
-                            A <b>question</b> or <b>problem</b> will be posed to your team, and each participant will respond with their <b>initial idea<span class="inline-block">(s)</span></b>.<br /> <br />
-                            Next, a series of one or more <b>passing rounds</b> allows participants to respond to others' ideas by building on them, adding to them, or being inspired by them. <br /> <br />
-                            Lastly, everyone can <b>vote</b> on the ideas, then come together to discuss, <b>categorize</b>, and implement them.</p>
-                    </div>
-                    <div data-popper-arrow className="bg-bwpblue pr-2"></div>
-                </div>
+    // Listen for userJoined event
+    socket.on("userJoined", (email) => {
+      console.log("USER JOINED");
+      updateUsers();
+    });
 
+    // Cleanup on component unmount
+    return () => {
+      socket.off("userJoined");
+      socket.emit("leaveRoom", { roomCode });
+    };
+  }, [roomCode]);
 
-                <div className="absolute bottom-20">
-                    <div className="min-w-[335px] max-w-[700px] bg-gradient-to-r from-[#FEFAF6] to-[#E9F3F7] rounded drop-shadow-custom p-3 mx-10">
-                        <div className="flex mx-5">
-                            <img
-                                src="https://brainwrite-assets.s3.amazonaws.com/tiplightbulb.svg"
-                                alt="tip icon"
-                                className="w-10 h-10 justify-center items-center"
-                            />
-                            <p className="text-left ml-3 text-sm">Consider avoiding value judgments on others' ideas to foster a more comfortable ideation environment where everyone feels free to share.</p>
-                        </div>
-                    </div>
-                </div>
+  const updateUsers = async () => {
+    if (user && roomCode) {
+      const participants = await dispatch(getParticipants(user, roomCode));
+      console.log("Participants: ", participants);
+      setUsers(participants);
+    }
+  };
+  // Fetch initial users in the room from backend
+  useEffect(() => {
+    updateUsers();
+  }, []);
+
+  return (
+    <div className="w-full">
+      <div className="relative flex-grow min-h-screen flex flex-col items-center justify-center">
+        <img
+          src="https://brainwrite-assets.s3.amazonaws.com/loadinggraphicstatic.svg"
+          alt="loading graphic"
+          className="w-40 -mt-36"
+        />
+        <p className="text-3xl font-bold mt-8">Waiting to start...</p>
+        <p className="text-base text-bwgray mt-3">
+          Your ideas will be anonymous
+        </p>
+        <button
+          data-popover-target="popover-default"
+          type="button"
+          className="px-3 py-2 h-6"
+        >
+          <img
+            src="https://brainwrite-assets.s3.amazonaws.com/info.svg"
+            alt="info icon"
+            className="mt-0 mb-20 hover:cursor-pointer"
+          />
+        </button>
+        <div
+          data-popover
+          id="popover-default"
+          role="tooltip"
+          className="absolute z-10 invisible inline-block w-64 text-sm text-gray-500 transition-opacity duration-300 bg-bwpblue border border-gray-200 rounded-lg drop-shadow-custom opacity-0"
+        >
+          <div className="px-2 py-2 bg-bwblue border-b border-gray-200 rounded-t-lg">
+            <h3 className="font-semibold text-white">What is Brainwriting?</h3>
+          </div>
+          <div className="px-3 py-2 bg-bwpblue">
+            <p className="text-xs text-black">
+              Brainwriting is a method for <b>ideation</b> that is typically
+              done anonymously.
+              <br />
+              <br />A <b>question</b> or <b>problem</b> will be posed to your
+              team, and each participant will respond with their{" "}
+              <b>
+                initial idea<span class="inline-block">(s)</span>
+              </b>
+              .
+              <br />
+              <br />
+              Next, a series of one or more <b>passing rounds</b> allows
+              participants to respond to others' ideas by building on them,
+              adding to them, or being inspired by them.
+              <br />
+              <br />
+              Lastly, everyone can <b>vote</b> on the ideas, then come together
+              to discuss, <b>categorize</b>, and implement them.
+            </p>
+          </div>
+          <div data-popper-arrow className="bg-bwpblue pr-2"></div>
+        </div>
+        <div className="absolute bottom-20">
+          <div className="min-w-[335px] max-w-[700px] bg-gradient-to-r from-[#FEFAF6] to-[#E9F3F7] rounded drop-shadow-custom p-3 mx-10">
+            <div className="flex mx-5">
+              <img
+                src="https://brainwrite-assets.s3.amazonaws.com/tiplightbulb.svg"
+                alt="tip icon"
+                className="w-10 h-10 justify-center items-center"
+              />
+              <p className="text-left ml-3 text-sm">
+                Consider avoiding value judgments on others' ideas to foster a
+                more comfortable ideation environment where everyone feels free
+                to share.
+              </p>
             </div>
-            <BottomBar className="w-full" />
-        </div >
-    );
+          </div>
+        </div>
+        <div className="mt-10">
+          <h3 className="text-lg font-bold">Participants:</h3>
+          <ul>
+            {users.map((user, index) => (
+              <li key={index} className="text-base text-bwgray mt-3">
+                {user}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <BottomBar className="w-full" />
+    </div>
+  );
 };
 
 export default WaitingToStart;

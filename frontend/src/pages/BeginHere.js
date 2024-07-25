@@ -10,6 +10,7 @@ import BottomBar from "../components/BottomBar.jsx";
 import "./BeginHere.css";
 import { LOGOUT } from "../constants/actionTypes.js";
 import { useDispatch } from "react-redux";
+import { checkUserAuth } from "../actions/auth.js";
 
 // Mock data
 const titles = [
@@ -66,7 +67,13 @@ const BeginHere = () => {
   const [user, setUser] = useState(JSON.parse(localStorage.getItem("profile")));
   useEffect(() => {
     if (!user) {
-      navigate("/login");
+      console.log(!user);
+      // navigate("/login");
+    } else {
+      if (user) {
+        console.log("Checking user auth");
+        dispatch(checkUserAuth(user, navigate));
+      }
     }
   }, []);
   // console.log(user);
@@ -247,7 +254,7 @@ const BeginHere = () => {
     (currentScrollPercentageMobile * (100 - thumbPercentage - 5)) / 100;
 
   return (
-    <div className="h-full w-full font-poppins relative">
+    <div className="h-full w-full font-poppins relative text-center">
       <div className="flex flex-col w-full min-h-screen">
         {/* Logo and Header */}
         <div className="flex flex-col justify-center items-center">
@@ -260,9 +267,9 @@ const BeginHere = () => {
         <div className="text-bwdblue font-semibold text-2xl text-center mb-[1vh]">
           Begin here!
         </div>
-        <div className="text-bwdblue font-semibold text-2xl text-center mb-[1vh]">
+        {/* <div className="text-bwdblue font-semibold text-2xl text-center mb-[1vh]">
           HEY {user?.result?.given_name}
-        </div>
+        </div> */}
 
         {/* Session Buttons */}
         <div className="flex flex-col md:flex-row justify-center items-center mt-[4vh] md:mt-[3vh] gap-[16pt] md:gap-[16pt] mb-[4vh] md:mb-[5vh]">
@@ -293,7 +300,7 @@ const BeginHere = () => {
         </div>
 
         {/* Mobile Scroll box */}
-        <div className="flex flex-col mx-0 md:mx-[20vw] md:hidden">
+        <div className="flex flex-col mx-0 mb-5 md:mx-[20vw] md:hidden">
           <div className="font-semibold text-2xl text-left mt-[5vh] md:mt-[7vh] mx-[6vw] md:mx-0">
             Saved session boards
           </div>

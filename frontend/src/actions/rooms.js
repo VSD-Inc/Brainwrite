@@ -1,6 +1,6 @@
 /** @format */
 
-import { MAKEROOM } from "../constants/actionTypes";
+import { MAKEROOM, SAVESETTINGS } from "../constants/actionTypes";
 import * as api from "../api/index.js";
 
 export const makeRoom = (userInfo, navigate) => async (dispatch) => {
@@ -8,17 +8,81 @@ export const makeRoom = (userInfo, navigate) => async (dispatch) => {
 
   try {
     const id = userInfo?.result?._id;
-    console.log("id:");
-    console.log(id);
-    console.log("FETCHING RESPONSE");
+    // console.log("id:");
+    // console.log(id);
+    // console.log("FETCHING RESPONSE");
     const response = await api.startRoom(id);
-    console.log("RESPONSE:");
-    console.log(response);
+    // console.log("RESPONSE:");
+    // console.log(response);
 
     const data = response?.data;
     dispatch({ type: MAKEROOM, data });
     // navigate("/beginHere");
   } catch (error) {
+    navigate("/beginHere");
     console.log("Error in makeRoom:", error);
+  }
+};
+
+export const openRoom =
+  (userInfo, settings, roomCode, navigate) => async (dispatch) => {
+    console.log("opening room!");
+    console.log(userInfo);
+    console.log(settings);
+    console.log(roomCode);
+
+    try {
+      const id = userInfo?.result?._id;
+      console.log("id:");
+      console.log(id);
+      const formData = { roomCode, settings };
+
+      console.log("FETCHING RESPONSE");
+      const response = await api.openRoom(id, formData);
+      console.log("RESPONSE:");
+      console.log(response);
+      const data = response?.data;
+      navigate("/waitingToStart");
+    } catch (error) {
+      console.log("Error in makeRoom:", error);
+    }
+  };
+
+export const joinRoom = (userInfo, roomCode, navigate) => async (dispatch) => {
+  console.log("joining room!");
+  console.log(userInfo);
+  console.log(roomCode);
+  try {
+    const id = userInfo?.result?._id;
+    console.log("id:");
+    console.log(id);
+    console.log("FETCHING RESPONSE");
+    const response = await api.joinRoom(id, { roomCode });
+    console.log("JOIN ROOM RESPONSE:");
+    console.log(response.data?.data);
+    const data = response?.data?.data;
+    dispatch({ type: MAKEROOM, data });
+
+    navigate("/waitingToStart");
+  } catch (error) {
+    console.log("Error in joinRoom:", error);
+  }
+};
+
+// export const saveSettings = (settings) => async (dispatch) => {
+//   dispatch({ type: SAVESETTINGS, settings });
+// };
+export const getParticipants = (userInfo, roomCode) => async (dispatch) => {
+  console.log("joining room!");
+  console.log(userInfo);
+  console.log("getParticipants action: ", roomCode);
+  try {
+    const id = userInfo?.result?._id;
+    const response = await api.getParticipants(id, roomCode);
+
+    console.log("Response: ", response.data);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching participants:", error);
   }
 };

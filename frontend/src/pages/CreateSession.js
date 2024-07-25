@@ -3,61 +3,175 @@
 import React, { useState, useEffect } from "react";
 import BottomBar from "../components/BottomBar.jsx";
 import { useNavigate, useLocation } from "react-router-dom";
-import { makeRoom } from "../actions/rooms.js";
+import { checkUserAuth } from "../actions/auth.js";
+import { makeRoom, openRoom } from "../actions/rooms.js";
 import { useDispatch } from "react-redux";
+import { checkAuth } from "../api/index.js";
+import io from "socket.io-client";
+import { getParticipants } from "../actions/rooms.js";
+
+import _ from "lodash";
+const socket = io("http://localhost:4000");
 
 const CreateSession = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const location = useLocation();
 
-  const [roomCode, setRoomCode] = useState("");
+  const defaultSettings = {
+    selectedVotingMethod: "Dot voting",
+    numberOfRounds: 7,
+    ideasPerRound: 3,
+    timePerRound: 5,
+    anonymity: false,
+  };
+  const quickBPresetSettings = {
+    selectedVotingMethod: "Dot voting",
+    numberOfRounds: 3,
+    ideasPerRound: 3,
+    timePerRound: 2,
+    anonymity: true,
+  };
+  const deepBPresetSettings = {
+    selectedVotingMethod: "Random Sampling",
+    numberOfRounds: 5,
+    ideasPerRound: 6,
+    timePerRound: 5,
+    anonymity: true,
+  };
+
+  const [roomCode, setRoomCode] = useState(
+    JSON.parse(localStorage.getItem("room"))?.roomCode
+  );
+  const [user, setUser] = useState(JSON.parse(localStorage.getItem("profile")));
   const [loading, setLoading] = useState(true); // Add loading state
-
   const [quickBIsOpen, setQuickBIsOpen] = useState(false);
   const [deepBIsOpen, setDeepBIsOpen] = useState(false);
+  const [presetSelection, setPresetSelection] = useState(0);
+  const [teamQuestion, setTeamQuestion] = useState(""); // Add state for team question
+
+  const OnLoadData = location.state?.OnLoadData;
+  const [roomSettings, setRoomSettings] = useState(
+    OnLoadData ? OnLoadData : defaultSettings
+  );
+  const [users, setUsers] = useState([]);
+
+  useEffect(() => {
+    socket.emit("joinRoom", { roomCode });
+
+    socket.on("userJoined", (email) => {
+      console.log("USER JOINED");
+      updateUsers();
+    });
+
+    return () => {
+      socket.off("userJoined");
+      socket.emit("leaveRoom", { roomCode });
+    };
+  }, [roomCode]);
+
+  const updateUsers = async () => {
+    if (user && roomCode) {
+      const participants = await dispatch(getParticipants(user, roomCode));
+      console.log("Participants: ", participants);
+      setUsers(participants);
+    }
+  };
+
+  useEffect(() => {
+    updateUsers();
+  }, []);
+
+  useEffect(() => {
+    if (_.isEqual(roomSettings, quickBPresetSettings)) {
+      setPresetSelection(1);
+    }
+    if (_.isEqual(roomSettings, deepBPresetSettings)) {
+      setPresetSelection(2);
+    }
+  }, [roomSettings]);
+
   const changeQuickBState = () => {
     setQuickBIsOpen(!quickBIsOpen);
   };
   const changeDeepBState = () => {
     setDeepBIsOpen(!deepBIsOpen);
   };
+  const startPressed = () => {
+    console.log("Start pressed");
+    dispatch(openRoom(user, roomSettings, roomCode, navigate));
+  };
 
-  const [user, setUser] = useState(JSON.parse(localStorage.getItem("profile")));
-  useEffect(() => {
-    if (!user) {
-      navigate("/login");
-    }
-  }, [user, navigate]);
+  const backArrowPressed = () => {
+    navigate("/beginHere");
+  };
+  const customizePressed = () => {
+    navigate("/sessionSettings", { state: { OnLoadData: roomSettings } });
+  };
+
+  //IF YOU EVER GET AUTOMATICALLY REDIRECTED TO LOGIN (On this page or any page)
+  //and you are builiding / testing,
+  //Find the lines marked *** and comment them out
+  //(These lines will be in multiple files)
 
   useEffect(() => {
     if (user) {
-      dispatch(makeRoom(user, navigate)).then(() => {
-        try {
-          const room = JSON.parse(localStorage.getItem("room"));
-          if (room) {
-            setRoomCode(room.roomCode);
-          }
-        } catch (error) {
-          console.error(error);
-          setRoomCode("");
-        } finally {
-          setLoading(false); // Set loading to false after processing
-        }
-      });
+      //dispatch(checkUserAuth(user, navigate)); //***
+      setLoading(false); //If you comment out the above line, uncomment this
     }
-  }, [dispatch, navigate, user]);
+  }, []);
+
+  useEffect(
+    () => {
+      if (!user) {
+        //navigate("/login"); //***
+        setLoading(false); //If you comment out the above line, uncomment this
+        // } else if (!roomCode) {
+      } else {
+        dispatch(makeRoom(user, navigate)).then(() => {
+          try {
+            const room = JSON.parse(localStorage.getItem("room"));
+            if (room) {
+              setRoomCode(room.roomCode);
+            }
+          } catch (error) {
+            console.error(error);
+            setRoomCode("");
+          } finally {
+            setLoading(false);
+          }
+        });
+      }
+    },
+    //   else {
+    //     setLoading(false);
+    //   }
+    // }
+    []
+  );
+
+  const handlePresetSelection = (preset) => {
+    setPresetSelection(preset);
+    if (preset === 1) {
+      setRoomSettings(quickBPresetSettings);
+    }
+    if (preset === 2) {
+      setRoomSettings(deepBPresetSettings);
+    }
+  };
 
   if (loading) {
     return <div>Loading...</div>; // Render a loading state
   }
 
   return (
-    <div className="h-full text-xlheader">
+    <div className="h-full text-xlheader text-center bg-white">
       <div className="flex justify-between">
         <div className="mt-28 ml-5 md:ml-10 w-[20px] hover:cursor-pointer">
           <img
             src="https://brainwrite-assets.s3.amazonaws.com/backarrow.svg"
             alt="back"
+            onClick={backArrowPressed}
           />
         </div>
         <div className="mr-5 md:mr-10 mt-28 w-[20px] hover:cursor-pointer">
@@ -80,10 +194,11 @@ const CreateSession = () => {
       </div>
 
       {/* closed quick bw */}
-
       <div className="flex-col justify-center mt-14 md:hidden">
         <div
-          className={`hover:cursor-pointer flex justify-between mx-auto rounded-lg bg-white py-3 my-3 max-w-[335px] drop-shadow-custom ${
+          className={`hover:cursor-pointer flex justify-between mx-auto rounded-lg bg-${
+            presetSelection === 1 ? "bwpblue" : "white"
+          } py-3.5 my-3 max-w-[335px] drop-shadow-custom ${
             quickBIsOpen ? "hidden" : "block"
           }`}
           onClick={changeQuickBState}
@@ -102,9 +217,10 @@ const CreateSession = () => {
         </div>
 
         {/* open quick brainwrite */}
-
         <div
-          className={`hover:cursor-pointer mx-auto rounded-lg bg-white py-3 my-3 max-w-[335px] drop-shadow-custom ${
+          className={`hover:cursor-pointer mx-auto rounded-lg bg-${
+            presetSelection === 1 ? "bwpblue" : "white"
+          } py-3 my-3 max-w-[335px] drop-shadow-custom ${
             !quickBIsOpen ? "hidden" : "block"
           }`}
           onClick={changeQuickBState}
@@ -125,21 +241,31 @@ const CreateSession = () => {
           <div className="flex-col justify-center items-center">
             <ul className="text-xs list-disc list-inside mt-4 mb-2 space-y-0 text-left ml-20">
               <li>Up to 6 participants</li>
-              <li>5 rounds</li>
-              <li>5 minutes per round</li>
-              <li>6 ideas per round</li>
+              <li>3 rounds</li>
+              <li>2 minutes per round</li>
+              <li>3 ideas per round</li>
               <li>Anonymous ideas</li>
-              <li>Random sampling voting</li>
+              <li>Dot voting</li>
             </ul>
+            <div
+              className={`border-2 border-bwblue bg-${
+                presetSelection === 1 ? "white" : "bwpblue"
+              }/50  rounded-full h-4 w-4 mx-40`}
+              id="quickBSelector"
+              name="quickBSelector"
+              onClick={(e) => {
+                e.stopPropagation();
+                handlePresetSelection(1);
+              }}
+            ></div>
           </div>
         </div>
 
         {/* closed deep brainwrite */}
-
         <div
-          className={`hover:cursor-pointer flex justify-between mx-auto rounded-lg py-3 my-3 max-w-[335px] bg-white drop-shadow-custom ${
-            deepBIsOpen ? "hidden" : "block"
-          }`}
+          className={`hover:cursor-pointer flex justify-between mx-auto rounded-lg py-3 my-3 max-w-[335px] bg-${
+            presetSelection === 2 ? "bwpblue" : "white"
+          }  drop-shadow-custom ${deepBIsOpen ? "hidden" : "block"}`}
           onClick={changeDeepBState}
         >
           <img
@@ -157,7 +283,9 @@ const CreateSession = () => {
 
         {/* open deep brainwrite */}
         <div
-          className={`hover:cursor-pointer mx-auto rounded-lg bg-white py-3 my-3 max-w-[335px] drop-shadow-custom ${
+          className={`hover:cursor-pointer mx-auto rounded-lg bg-${
+            presetSelection === 2 ? "bwpblue" : "white"
+          }  py-3 my-3 max-w-[335px] drop-shadow-custom ${
             !deepBIsOpen ? "hidden" : "block"
           }`}
           onClick={changeDeepBState}
@@ -178,20 +306,35 @@ const CreateSession = () => {
           <div className="flex-col justify-center items-center">
             <ul className="text-xs list-disc list-inside mt-4 mb-2 space-y-0 text-left ml-20">
               <li>Up to 6 participants</li>
-              <li>3 rounds</li>
-              <li>2 minutes per round</li>
-              <li>3 ideas per round</li>
+              <li>5 rounds</li>
+              <li>5 minutes per round</li>
+              <li>6 ideas per round</li>
               <li>Anonymous ideas</li>
-              <li>Dot voting</li>
+              <li>Random sampling voting</li>
             </ul>
+            <div
+              className={`border-2 border-bwblue bg-${
+                presetSelection === 2 ? "white" : "bwpblue"
+              }/50 rounded-full h-4 w-4 mx-40`}
+              id="deepBSelector"
+              name="deepBSelector"
+              onClick={(e) => {
+                e.stopPropagation();
+                handlePresetSelection(2);
+              }}
+            ></div>
           </div>
         </div>
       </div>
 
       {/* medium screen deep/quick descriptions */}
-
       <div className="mt-8 hidden md:flex justify-center">
-        <div className="rounded-lg bg-white hover:bg-bwpblue py-3 my-3 w-64 drop-shadow-custom justify-center mx-3 hover:cursor-pointer">
+        <div
+          className={`rounded-lg bg-${
+            presetSelection === 1 ? "bwpblue" : "white"
+          } hover:bg-bwpblue py-3 my-3 w-64 drop-shadow-custom justify-center mx-3 hover:cursor-pointer`}
+          onClick={() => handlePresetSelection(1)}
+        >
           <div className="flex justify-between">
             <img
               src="https://brainwrite-assets.s3.amazonaws.com/quickbrainwrite.svg"
@@ -203,19 +346,21 @@ const CreateSession = () => {
           <div className="flex-col justify-center items-center">
             <ul className="text-xs list-disc list-inside mt-4 mb-2 space-y-0 text-left ml-10">
               <li>Up to 6 participants</li>
-              <li>5 rounds</li>
-              <li>5 minutes per round</li>
-              <li>6 ideas per round</li>
+              <li>3 rounds</li>
+              <li>2 minutes per round</li>
+              <li>3 ideas per round</li>
               <li>Anonymous ideas</li>
-              <li>Random sampling voting</li>
+              <li>Dot voting</li>
             </ul>
-            {/* <button className="bg-bwblue rounded-2xl text-sm text-justify-center text-items-center text-white font-medium px-8 py-2">
-                            Select
-                        </button> */}
           </div>
         </div>
 
-        <div className="rounded-lg bg-white hover:bg-bwpblue py-3 my-3 w-64 drop-shadow-custom justify-center mx-3 hover:cursor-pointer">
+        <div
+          className={`rounded-lg bg-${
+            presetSelection === 2 ? "bwpblue" : "white"
+          } hover:bg-bwpblue py-3 my-3 w-64 drop-shadow-custom justify-center mx-3 hover:cursor-pointer`}
+          onClick={() => handlePresetSelection(2)}
+        >
           <div className="flex justify-between">
             <img
               src="https://brainwrite-assets.s3.amazonaws.com/deeplightbulb.svg"
@@ -227,20 +372,22 @@ const CreateSession = () => {
           <div className="flex-col justify-center items-center">
             <ul className="text-xs list-disc list-inside mt-4 mb-2 space-y-0 text-left ml-10">
               <li>Up to 6 participants</li>
-              <li>3 rounds</li>
-              <li>2 minutes per round</li>
-              <li>3 ideas per round</li>
+              <li>5 rounds</li>
+              <li>5 minutes per round</li>
+              <li>6 ideas per round</li>
               <li>Anonymous ideas</li>
-              <li>Dot voting</li>
+              <li>Random sampling voting</li>
             </ul>
           </div>
         </div>
       </div>
 
       {/* customize */}
-
       <div className="flex justify-center mt-8">
-        <button className="flex bg-bworange hover:bg-bwdorange text-base py-3 w-[250px] rounded-3xl font-medium justify-center items-center space-x-2">
+        <button
+          className="flex bg-bworange hover:bg-bwdorange text-base py-3 w-[250px] rounded-3xl font-medium justify-center items-center space-x-2"
+          onClick={customizePressed}
+        >
           <img
             src="https://brainwrite-assets.s3.amazonaws.com/settings.svg"
             alt="settings"
@@ -251,48 +398,63 @@ const CreateSession = () => {
       </div>
 
       {/* team question small/mobile */}
-
       <div className="flex md:hidden">
         <input
-          className="bg-bwpblue text-base w-[335px] h-[50px] pl-6 mt-10 rounded-3xl text-left mx-auto focus:outline-bwblue"
+          className="bg-bwxpblue text-base w-[335px] h-[50px] pl-6 mt-10 rounded-3xl text-left mx-auto focus:outline-bwblue"
           id="team-question"
           type="text"
           placeholder="Enter your question for the team..."
+          value={teamQuestion} // Controlled input
+          onChange={(e) => setTeamQuestion(e.target.value)} // Update state on change
         ></input>
       </div>
 
       {/* start button small/mobile */}
-
       <div className="flex justify-center md:hidden">
-        <button className="bg-bwblue hover:bg-bwdblue mt-10 rounded-2xl text-base text-justify-center text-items-center text-white font-medium px-12 py-3 mb-20 hover:cursor-pointer">
+        <button
+          className="bg-bwblue hover:bg-bwdblue mt-10 rounded-2xl text-base text-justify-center text-items-center text-white font-medium px-12 py-3 mb-20 hover:cursor-pointer"
+          onClick={startPressed}
+        >
           Start
         </button>
       </div>
 
       {/* team question medium */}
-
       <div>
         <div className="hidden md:flex justify-center mt-8">
           <div>
             <input
-              className="bg-bwpblue text-base py-3 w-[60vw] pl-6 mr-32 lg:mr-16 xl:mr-0 rounded-3xl text-left focus:outline-bwblue"
+              className="bg-bwxpblue border-2 border-bwdblue/5 text-base py-3 w-[60vw] pl-6 mr-32 lg:mr-16 xl:mr-0 rounded-3xl text-left focus:outline-bwblue"
               id="team-question"
               type="text"
               placeholder="Enter your question for the team..."
+              value={teamQuestion} // Controlled input
+              onChange={(e) => setTeamQuestion(e.target.value)} // Update state on change
             ></input>
           </div>
 
           {/* start button medium */}
-
-          <div className="absolute right-10 ml-10">
-            <button className="bg-bwblue hover:bg-bwdblue rounded-2xl text-base text-justify-center text-items-center text-white font-medium px-12 py-3 hover:cursor-pointer">
+          <div className="absolute right-16">
+            <button
+              className="bg-bwblue hover:bg-bwdblue rounded-2xl text-base text-justify-center text-items-center text-white font-medium px-12 py-3 hover:cursor-pointer"
+              onClick={startPressed}
+            >
               Start
             </button>
           </div>
         </div>
       </div>
-
-      {/* <BottomBar /> */}
+      <div className="mt-10 mb-10">
+        <h3 className="text-lg font-bold">Participants:</h3>
+        <ul>
+          {users.map((user, index) => (
+            <li key={index} className="text-base text-bwgray mt-3">
+              {user}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <BottomBar />
     </div>
   );
 };

@@ -28,9 +28,7 @@ export const cancelRequest = () => {
   }
 };
 
-export const startRoom = (id) => {
-  return API.post(`room/${id}/startRoom`);
-};
+//AUTH
 
 export const signIn = (formData) => {
   console.log(formData);
@@ -42,4 +40,20 @@ export const signUp = (formData) => {
 };
 export const googleAuth = (formData) => {
   return API.post("/user/google-auth", formData);
+};
+export const checkAuth = (id) => API.get(`/user/${id}/`);
+
+//ROOM CREATION
+
+export const startRoom = (id) => {
+  return API.post(`room/${id}/startRoom`);
+};
+export const openRoom = (id, formData) => {
+  return API.post(`room/${id}/openRoom`, formData);
+};
+export const joinRoom = (id, formData) => {
+  return API.post(`room/${id}/joinRoom`, formData);
+};
+export const getParticipants = (id, roomCode) => {
+  return API.get(`room/${id}/${roomCode}/getParticipants`);
 };
