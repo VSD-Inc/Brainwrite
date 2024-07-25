@@ -13,7 +13,7 @@ import Login from "./pages/login-signup/Login.js";
 import Signup from "./pages/login-signup/Signup.js";
 import CreateSession from "./pages/CreateSession.js";
 import SessionSettings from "./pages/SessionSettings.js";
-// import MainFlow from "./pages/productFlow/MainFlow.js";
+import MainFlow from "./pages/productFlow/MainFlow.js";
 
 import reducers from "./reducers/index.js";
 
@@ -36,7 +36,7 @@ const App = () => {
           <Route path="/createSession" element={<CreateSession />} />
           <Route path="/joinSession" element={<JoinSession />} />
           <Route path="/sessionSettings" element={<SessionSettings />} />
-          {/* <Route path="/mainFlow" element={<MainFlow />} /> */}
+          <Route path="/mainFlow" element={<MainFlow />} />
         </Routes>
       </div>
       ``

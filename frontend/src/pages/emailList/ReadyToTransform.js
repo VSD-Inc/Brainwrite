@@ -89,24 +89,20 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
           alt="Brainwrite Logo"
           className="w-full max-w-[100px] mt-10 mb-16 md:mb-10 ready-to-transform-logo"
         ></img>
-                {/* header */}
-                
+        {/* header */}
         <h1 className="leading-[1.6rem] semi-bold mx-[20vw] text-2xl mb-5 ready-to-transform-subtitle">
-                    Innovate Together Distraction-Free         
+          Innovate Together Distraction-Free
         </h1>
-                {/* body text */}
-                
+        {/* body text */}
         <p className="text-base regular mb-20 md:mb-10 mx-10 ready-to-transform-description max-w-[421px]">
-                    Sign up now to be among the first to experience {""}
-                    {isLgScreen && <br />}
-                    our groundbreaking brainwriting tool. Enter your {""}
-                    {isLgScreen && <br />}
-                    email below for updates and exclusive early access.         
+          Sign up now to be among the first to experience {""}
+          {isLgScreen && <br />}
+          our groundbreaking brainwriting tool. Enter your {""}
+          {isLgScreen && <br />}
+          email below for updates and exclusive early access.
         </p>
-                {/* input label */}
-                
-        <div className="flex items-center justify-center border  border-bwgray rounded-md px-4 py-3 w-[335px] md:w-[400px] text-bwdblue text-base mb-2">
-                    
+        {/* input label */}
+        <div className="flex items-center justify-center border  border-bwgray rounded-md px-4 py-3 w-[335px] md:w-[400px] text-bwdblue text-base mb-2">
           <img
             src="https://brainwrite-assets.s3.amazonaws.com/email-icon.svg"
             alt="email icon"
@@ -132,16 +128,14 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
                       
           </div>
         )}
-                {/* signup button */}
-                
+        {/* signup button */}
         <div
           className="mt-1 mb-16 flex justify-center rounded-3xl px-4 py-3 w-[335px] md:w-[400px] text-base font-semibold text-white bg-bwblue hover:bg-cyan-700 cursor-pointer ready-to-transform-sign-up"
           onClick={handleSignUpClick}
         >
                     Sign Up         
         </div>
-                {/* back to top caret */}
-                
+        {/* back to top caret */}
         <div
           className="flex justify-center rounded-lg mb-1 px-2 py-2 regular border-[#0D2A4F]/50 text-[#0D2A4F]/50 text-[1.8vw] hover:text-black hover:stroke-white cursor-pointer ready-to-transform-back-to-top"
           onClick={onBackToTopClick}
