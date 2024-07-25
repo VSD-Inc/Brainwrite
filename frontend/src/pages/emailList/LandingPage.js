@@ -32,7 +32,7 @@ const LandingPage = () => {
         <div className="w-full">
           <ToolsForSuccesfulBrainstorming />
         </div>
-        <div ref={readyToTransformRef} className="w-full ">
+        <div ref={readyToTransformRef} className="w-full">
           <ReadyToTransform
             onBackToTopClick={scrollToBetterTeamBrainstorming}
           />
