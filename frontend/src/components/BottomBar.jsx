@@ -10,21 +10,21 @@ function BottomBar() {
         <div className="os-semi-bold text-white text-[0.8rem]">
           Brainwrite.io © 2024
         </div>
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-10">
           <img
             src="https://brainwrite-assets.s3.amazonaws.com/ig-icon.svg"
             alt="Instagram"
-            className="cursor-pointer"
+            className="cursor-pointer w-[20px]"
           />
           <img
             src="https://brainwrite-assets.s3.amazonaws.com/x-icon.svg"
             alt="X"
-            className="cursor-pointer"
+            className="cursor-pointer w-[20px]"
           />
           <img
             src="https://brainwrite-assets.s3.amazonaws.com/linkedin-icon.svg"
             alt="LinkedIn"
-            className="cursor-pointer"
+            className="cursor-pointer w-[20px]"
           />
         </div>
       </div>

@@ -27,10 +27,18 @@ module.exports = {
         bwgray: "#8694A7",
         bwpgray: "#C2CAD3",
         bwxpgray: "#E1E4E9",
+
+        bwgreen: "#CBE7D5",
+        bwdgreen: "#80AF90",
+        bwpink: "#F2C3D7",
+        bwdpink: "#C891A8",
+        newblue: "#C4E0F1",
+        newdblue: "#83ACC5"
       },
 
       dropShadow: {
         custom: "0 4px 2px rgba(20, 20, 20, 0.15)",
+        customup: "0 -4px 1px rgba(20, 20, 20, 0.15)"
       },
 
       screens: {
