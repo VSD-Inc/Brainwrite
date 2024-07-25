@@ -81,9 +81,9 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
   return (
     // brainwrite logo
     <div className="w-full min-h-screen flex flex-col justify-between bg-white">
-            
+
       <div className="flex-grow flex flex-col items-center justify-center w-full text-[#0D2A4F] text-center">
-                
+
         <img
           src="https://brainwrite-assets.s3.amazonaws.com/testlogo.svg"
           alt="Brainwrite Logo"
@@ -108,7 +108,7 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
             alt="email icon"
             className="w-[20px] ready-to-transform-email-icon"
           ></img>
-                    
+
           <input
             placeholder="Email"
             value={emailInput}
@@ -119,13 +119,13 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
             onKeyPress={handleKeyPress}
             className="ml-2 w-full border-none focus:outline-none placeholder-[#8694A7] text-[#0D2A4F] ready-to-transform-email-input"
           />
-                  
+
         </div>
-                
+
         {error && (
           <div className="regular text-red-500 mb-[3vw] sm:mb-[3vw] md:mb-[2.5vw] lg:mb-[2vw] xl:mb-[1.5vw] text-xs sm:text-xs ready-to-transform-error">
-                        {error}
-                      
+            {error}
+
           </div>
         )}
         {/* signup button */}
@@ -133,26 +133,26 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
           className="mt-1 mb-16 flex justify-center rounded-3xl px-4 py-3 w-[335px] md:w-[400px] text-base font-semibold text-white bg-bwblue hover:bg-cyan-700 cursor-pointer ready-to-transform-sign-up"
           onClick={handleSignUpClick}
         >
-                    Sign Up         
+          Sign Up
         </div>
         {/* back to top caret */}
         <div
           className="flex justify-center rounded-lg mb-1 px-2 py-2 regular border-[#0D2A4F]/50 text-[#0D2A4F]/50 text-[1.8vw] hover:text-black hover:stroke-white cursor-pointer ready-to-transform-back-to-top"
           onClick={onBackToTopClick}
         >
-                    
+
           <img
             src="https://brainwrite-assets.s3.amazonaws.com/CaretB.svg"
             alt="^"
             className="mr-[0.8vw] mb-0 h-auto w-8"
           ></img>
-                  
+
         </div>
-              
+
       </div>
-            
+
       <BottomBar className="w-full" />
-          
+
     </div>
   );
 };

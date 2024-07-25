@@ -39,7 +39,6 @@ const App = () => {
           <Route path="/mainFlow" element={<MainFlow />} />
         </Routes>
       </div>
-      ``
     </Router>
   );
 };
