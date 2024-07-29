@@ -4,14 +4,16 @@ import React, { useState, useEffect } from "react";
 import BottomBar from "../components/BottomBar.jsx";
 import { useNavigate, useLocation } from "react-router-dom";
 import { checkUserAuth } from "../actions/auth.js";
-import { makeRoom, openRoom } from "../actions/rooms.js";
+import { makeRoom, startRoom } from "../actions/rooms.js";
 import { useDispatch } from "react-redux";
 import { checkAuth } from "../api/index.js";
 import io from "socket.io-client";
 import { getParticipants } from "../actions/rooms.js";
 
 import _ from "lodash";
-const socket = io("http://localhost:4000");
+const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
+
+const socket = io(serverUrl);
 
 const CreateSession = () => {
   const navigate = useNavigate();
@@ -99,7 +101,7 @@ const CreateSession = () => {
   };
   const startPressed = () => {
     console.log("Start pressed");
-    dispatch(openRoom(user, roomSettings, roomCode, navigate));
+    dispatch(startRoom(user, roomSettings, roomCode, navigate));
   };
 
   const backArrowPressed = () => {

@@ -25,7 +25,7 @@ module.exports = {
         bwgray: "#8694A7",
         bwpgray: "#C2CAD3",
         bwxpgray: "#E1E4E9",
-
+        bwdgray: "#808080",
         bwgreen: "#CBE7D5",
         bwdgreen: "#80AF90",
         bwpink: "#F2C3D7",

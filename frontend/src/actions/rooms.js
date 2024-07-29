@@ -11,7 +11,7 @@ export const makeRoom = (userInfo, navigate) => async (dispatch) => {
     // console.log("id:");
     // console.log(id);
     // console.log("FETCHING RESPONSE");
-    const response = await api.startRoom(id);
+    const response = await api.openRoom(id);
     // console.log("RESPONSE:");
     // console.log(response);
 
@@ -24,7 +24,7 @@ export const makeRoom = (userInfo, navigate) => async (dispatch) => {
   }
 };
 
-export const openRoom =
+export const startRoom =
   (userInfo, settings, roomCode, navigate) => async (dispatch) => {
     console.log("opening room!");
     console.log(userInfo);
@@ -38,11 +38,11 @@ export const openRoom =
       const formData = { roomCode, settings };
 
       console.log("FETCHING RESPONSE");
-      const response = await api.openRoom(id, formData);
+      const response = await api.startRoom(id, formData);
       console.log("RESPONSE:");
       console.log(response);
       const data = response?.data;
-      navigate("/waitingToStart");
+      navigate("/session");
     } catch (error) {
       console.log("Error in makeRoom:", error);
     }
