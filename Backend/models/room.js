@@ -2,7 +2,7 @@
 
 import mongoose from "mongoose";
 
-const settingSchema = new mongoose.Schema({
+export const settingSchema = new mongoose.Schema({
   anonymity: {
     type: Boolean,
     // required: true,
