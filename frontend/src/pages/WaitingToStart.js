@@ -1,19 +1,22 @@
 /** @format */
 
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom"; // Import the useNavigate hook
 import BottomBar from "../components/BottomBar.jsx";
 import "flowbite";
 import io from "socket.io-client";
-import axios from "axios";
 import { useDispatch } from "react-redux";
 import { checkAuth } from "../api/index.js";
 import { getParticipants } from "../actions/rooms.js";
 
+const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
+
 // Replace localhost:4000 with your server URL if needed
-const socket = io("http://localhost:4000");
+const socket = io(serverUrl);
 
 const WaitingToStart = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate(); // Initialize useNavigate
 
   const [users, setUsers] = useState([]);
   const [roomCode, setRoomCode] = useState(
@@ -35,9 +38,15 @@ const WaitingToStart = () => {
       updateUsers();
     });
 
+    // Listen for roomStarted event and navigate to /session
+    socket.on("roomStarted", () => {
+      navigate("/session");
+    });
+
     // Cleanup on component unmount
     return () => {
       socket.off("userJoined");
+      socket.off("roomStarted");
       socket.emit("leaveRoom", { roomCode });
     };
   }, [roomCode]);
@@ -49,6 +58,7 @@ const WaitingToStart = () => {
       setUsers(participants);
     }
   };
+
   // Fetch initial users in the room from backend
   useEffect(() => {
     updateUsers();

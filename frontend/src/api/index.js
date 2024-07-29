@@ -45,11 +45,11 @@ export const checkAuth = (id) => API.get(`/user/${id}/`);
 
 //ROOM CREATION
 
-export const startRoom = (id) => {
-  return API.post(`room/${id}/startRoom`);
+export const openRoom = (id) => {
+  return API.post(`room/${id}/openRoom`);
 };
-export const openRoom = (id, formData) => {
-  return API.post(`room/${id}/openRoom`, formData);
+export const startRoom = (id, formData) => {
+  return API.post(`room/${id}/startRoom`, formData);
 };
 export const joinRoom = (id, formData) => {
   return API.post(`room/${id}/joinRoom`, formData);
