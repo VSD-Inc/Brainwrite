@@ -7,21 +7,24 @@ const getColorClasses = (colorScheme) => {
                 bg: 'bg-purple100',
                 button: 'bg-purple700',
                 hover: 'hover:bg-purple700',
-                focus: 'focus:ring-purple300'
+                focus: 'focus:ring-purple300',
+                text: 'text-purple700'
             };
         case 'blue':
             return {
                 bg: 'bg-blue100',
                 button: 'bg-blue700',
                 hover: 'hover:bg-blue700',
-                focus: 'focus:ring-blue300'
+                focus: 'focus:ring-blue300',
+                text: 'text-blue700'
             };
         default: // green
             return {
                 bg: 'bg-green100',
                 button: 'bg-green700',
                 hover: 'hover:bg-green700',
-                focus: 'focus:ring-green300'
+                focus: 'focus:ring-green300',
+                text: 'text-green700'
             };
     }
 };
@@ -73,16 +76,16 @@ const VotingRandomSampling = () => {
         "Develop an AI-driven color palette generator based on user preferences.",
         "Implement AI-powered image recognition for design asset categorization.",
         "Create an AI assistant for real-time design feedback and suggestions.",
-        "Create an AI assistant for real-time design feedback and suggestions.",
-        "Create an AI assistant for real-time design feedback and suggestions.",
-        "Create an AI assistant for real-time design feedback and suggestions.",
+        "Eco-Friendly Packaging: Create biodegradable packaging from seaweed or mushroom materials.",
+        "Cultural Exchange Platform: An online platform for virtual cultural exchanges and language practice.",
+        "AI-Powered Language Learning: An app using AI to personalize language learning, adapting to each user's pace and preferences, with features like interactive exercises, real-time feedback, and cultural immersion through multimedia content.",
         "Cheese",
         "Crest Create an AI assistant for real-time design feedback and suggestions. Crest. Create an AI assistant for real-time design feedback and suggestions... Crest. Create an AI assistant for real-time design feedback and suggestions. Crest.",
         "Mesh",
         "Meat salad",
         "Bob",
         "Dee",
-        "Yessir",
+        "Blockchain for Supply Chain Transparency: Develop a blockchain-based platform that tracks and verifies the entire supply chain journey of products. This platform would provide consumers with detailed information on the origin, production processes, and ethical standards of products, fostering transparency and trust in various industries, such as fashion, food, and electronics.",
         "Bruv",
     ];
 
@@ -138,7 +141,7 @@ const VotingRandomSampling = () => {
             </div>
 
             {/* Round and timer medium screens */}
-            <div className="mx-5 text-base text-orange900">
+            <div className="mx-10 text-base text-orange900">
                 <div className="hidden md:flex justify-between mx-auto mt-20 mb-4 text-base text-orange900 font-semibold max-w-[800px]">
                     <p className="text-base md:text-xl font-normal">Voting</p>
                     <p className="text-base md:text-xl font-normal">Random Sampling</p>
@@ -146,7 +149,7 @@ const VotingRandomSampling = () => {
             </div>
 
             {/* Session question medium screens */}
-            <div className="mx-5">
+            <div className="mx-10">
                 <div className="hidden md:flex mt-4 mx-auto flex-col justify-center items-center max-w-[800px]">
                     <div className="flex-col items-center mx-auto w-full py-6 mb-10 bg-orange100 rounded-md drop-shadow-custom">
                         <h1 className="font-semibold w-full text-base text-center">Session Question:</h1>

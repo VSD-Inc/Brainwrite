@@ -387,7 +387,7 @@ const MainFlow = () => {
             </div>
 
             {/* Round and timer medium screens */}
-            <div className="mx-5">
+            <div className="mx-10">
                 <div className="hidden md:flex justify-between mx-auto mt-20 mb-4 text-base text-bwdgray font-semibold max-w-[800px]">
                     <p className="">Round X of Y</p>
 
@@ -396,7 +396,7 @@ const MainFlow = () => {
             </div>
 
             {/* Session question medium screens */}
-            <div className="mx-5">
+            <div className="mx-10">
                 <div className="hidden md:flex mt-4 mx-auto flex-col justify-center items-center max-w-[800px]">
                     <div className="flex-col items-center mx-auto w-full py-6 mb-10 bg-bwxpgray rounded-md drop-shadow-custom">
                         <h1 className="font-semibold w-full text-base text-center">Session Question:</h1>
