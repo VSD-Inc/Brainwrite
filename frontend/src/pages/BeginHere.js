@@ -43,10 +43,11 @@ for (let i = 0; i < titles.length; i++) {
 // Grid item component
 const GridItem = ({ title, date }) => {
   return (
-    <div className="flex-shrink-0 flex-col h-[140px] bg-bwblue/10 hover:bg-bwblue/20 rounded-lg w-[56vw] md:w-[250px] md:h-[170px] text-left shadow-md slide-item cursor-pointer">
-      <div className="flex flex-col h-full justify-between mx-[2vw] md:mx-[24px]">
-        <div className="text-bwdblue font-semibold">{title}</div>
-        <div className="text-bwdblue mb-[24px]">{date}</div>
+    <div className="flex-shrink-0 flex-col h-[140px] bg-orange100 hover:bg-orange200 rounded-lg w-[56vw] md:w-[250px] md:h-[170px] text-left shadow-md slide-item cursor-pointer">
+      <div className="flex flex-col h-full mx-[2vw] md:mx-[24px]">
+        <div className="text-orange900 font-semibold mt-4 mb-1">{title}</div>
+        <img src="https://brainwrite-assets.s3.amazonaws.com/beginherelines.svg" alt="divider" className="mb-1 mt-1" />
+        <div className="text-orange900 font-light text-base mb-[24px] mt-1">{date}</div>
       </div>
     </div>
   );
@@ -259,12 +260,12 @@ const BeginHere = () => {
         {/* Logo and Header */}
         <div className="flex flex-col justify-center items-center">
           <img
-            src="https://brainwrite-assets.s3.amazonaws.com/Brainwrite+Logo+PF+1.svg"
+            src="https://brainwrite-assets.s3.amazonaws.com/logo-orange.svg"
             alt="Brainwrite Logo"
             className="w-[80px] sm:w-[70px] mt-[14vh] md:mt-[12vh] mb-[32px] md:mb-[4vh]"
           />
         </div>
-        <div className="text-bwdblue font-semibold text-2xl text-center mb-[1vh]">
+        <div className="text-orange900 font-semibold text-2xl text-center mb-[1vh]">
           Begin here!
         </div>
         {/* <div className="text-bwdblue font-semibold text-2xl text-center mb-[1vh]">
@@ -274,13 +275,13 @@ const BeginHere = () => {
         {/* Session Buttons */}
         <div className="flex flex-col md:flex-row justify-center items-center mt-[4vh] md:mt-[3vh] gap-[16pt] md:gap-[16pt] mb-[4vh] md:mb-[5vh]">
           <div
-            className="text-base rounded-xl cursor-pointer hover:bg-bwdblue hover:text-white border-bwdblue text-bwdblue font-semibold border-[1.5px] md:border-[1.54px] py-[12px] sm:py-[15px] w-[175px] md:w-[170px]"
+            className="text-base rounded-xl cursor-pointer hover:bg-graybrown500 hover:text-white border-orange900 hover:border-graybrown500 text-orange900 font-semibold border-[1.5px] md:border-[1.54px] py-[12px] sm:py-[15px] w-[175px] md:w-[170px]"
             onClick={createSessionClicked}
           >
             Create Session
           </div>
           <div
-            className="text-base rounded-xl cursor-pointer hover:bg-bwblue hover:text-white border-bwblue text-bwblue font-semibold border-[1.5px] md:border-[1.54px] py-[12px] sm:py-[15px] w-[175px] md:w-[170px]"
+            className="text-base rounded-xl cursor-pointer hover:bg-orange300 hover:text-white border-orange500 hover:border-orange300 text-orange500 font-semibold border-[1.5px] md:border-[1.54px] py-[12px] sm:py-[15px] w-[175px] md:w-[170px]"
             onClick={joinSessionClicked}
           >
             Join Session
@@ -288,11 +289,11 @@ const BeginHere = () => {
         </div>
 
         {/* Temporary logout button */}
-        <div className="flex flex-col justify-center align-middle items-center mb-4">
+        <div className="flex flex-col justify-center align-middle items-center mb-4 text-orange900">
           {user ? <div>User logged in</div> : <div>user not logged in</div>}
 
           <div
-            className="text-base rounded-xl cursor-pointer hover:bg-bwblue hover:text-white border-bwblue text-bwblue font-semibold border-[1.5px] md:border-[1.54px] py-[12px] sm:py-[15px] w-[175px] md:w-[170px]"
+            className="text-base rounded-xl cursor-pointer hover:bg-orange300 hover:text-white border-orange500 hover:border-orange300 text-orange500 font-semibold border-[1.5px] md:border-[1.54px] py-[12px] sm:py-[15px] w-[175px] md:w-[170px]"
             onClick={logout}
           >
             Logout
@@ -301,7 +302,7 @@ const BeginHere = () => {
 
         {/* Mobile Scroll box */}
         <div className="flex flex-col mx-0 mb-5 md:mx-[20vw] md:hidden">
-          <div className="font-semibold text-2xl text-left mt-[5vh] md:mt-[7vh] mx-[6vw] md:mx-0">
+          <div className="font-semibold text-2xl text-left mt-[5vh] md:mt-[7vh] mx-[6vw] md:mx-0 text-orange900">
             Saved session boards
           </div>
           <div
@@ -315,9 +316,9 @@ const BeginHere = () => {
             </div>
           </div>
           <div className="w-[320px] mx-auto">
-            <div className="scrollbar-container rounded-3xl bg-bwpgray h-1">
+            <div className="scrollbar-container rounded-3xl bg-orange200 h-1">
               <div
-                className={`scrollbar-thumb w-[80px] h-full bg-bwblue rounded-3xl`}
+                className={`scrollbar-thumb w-[80px] h-full bg-orange500 rounded-3xl`}
                 style={{ left: `${thumbPositionMobile}%` }}
               ></div>
             </div>
@@ -325,9 +326,9 @@ const BeginHere = () => {
         </div>
 
         {/* Desktop Scroll box */}
-        <div className="hidden md:block flex flex-col items-start justify-start">
+        <div className="hidden md:block flex-col items-start justify-start">
           <div className="md:w-[500px] lg:w-[800px] mx-auto">
-            <hr className="border-[#CDCDCD] border-[1.2px] w-full" />
+            <hr className="border-graybrown400 border-[1.2px] w-full" />
             <div className="font-semibold text-2xl text-left mt-[5vh]">
               Saved session boards
             </div>
@@ -335,9 +336,9 @@ const BeginHere = () => {
           <div className="flex flex-row md:w-[600px] lg:w-[900px] mx-auto align-middle items-center justify-center slide-container">
             <div>
               <img
-                src="https://brainwrite-assets.s3.amazonaws.com/arrow-blue-fill.svg"
+                src="https://brainwrite-assets.s3.amazonaws.com/leftarrowbeginhere.svg"
                 alt="Previous"
-                className="md:w-40 lg:w-20 cursor-pointer rotate-180"
+                className="md:w-40 lg:w-20 cursor-pointer hover:opacity-70"
                 onClick={handlePrevDesktop}
               />
             </div>
@@ -353,17 +354,17 @@ const BeginHere = () => {
             </div>
             <div>
               <img
-                src="https://brainwrite-assets.s3.amazonaws.com/arrow-blue-fill.svg"
+                src="https://brainwrite-assets.s3.amazonaws.com/leftarrowbeginhere.svg"
                 alt="Next"
-                className="md:w-40 lg:w-20 cursor-pointer"
+                className="md:w-40 lg:w-20 cursor-pointer rotate-180 hover:opacity-70"
                 onClick={handleNextDesktop}
               />
             </div>
           </div>
           <div className="w-[400px] mx-auto mt-[4vh] mb-[9vh]">
-            <div className="scrollbar-container rounded-3xl bg-bwpgray h-1">
+            <div className="scrollbar-container rounded-3xl bg-orange200 h-1">
               <div
-                className={`scrollbar-thumb w-[80px] h-full bg-bwblue rounded-3xl`}
+                className={`scrollbar-thumb w-[80px] h-full bg-orange500 rounded-3xl`}
                 style={{ left: `${thumbPositionDesktop}%` }}
               ></div>
             </div>

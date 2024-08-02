@@ -26,12 +26,12 @@ const SessionSettings = () => {
     OnLoadData
       ? OnLoadData
       : {
-          selectedVotingMethod: "Dot voting",
-          numberOfRounds: 7,
-          ideasPerRound: 3,
-          timePerRound: 5,
-          anonymity: false,
-        }
+        selectedVotingMethod: "Dot voting",
+        numberOfRounds: 7,
+        ideasPerRound: 3,
+        timePerRound: 5,
+        anonymity: false,
+      }
   );
 
   // useEffect(() => {
@@ -87,7 +87,7 @@ const SessionSettings = () => {
         <div className="h-full text-xlheader">
           <div className="flex justify-between items-start">
             <div className="mt-28 ml-5">
-              <h1 className="text-2xl font-semibold w-[220px] text-left">
+              <h1 className="text-2xl font-semibold w-[220px] text-left text-orange900">
                 Brainwriting Session Settings
               </h1>
             </div>
@@ -95,7 +95,7 @@ const SessionSettings = () => {
               src={
                 isBookmarkSaved
                   ? "https://brainwrite-assets.s3.amazonaws.com/orangebookmark.svg"
-                  : "https://brainwrite-assets.s3.amazonaws.com/bookmarklgray.svg"
+                  : "https://brainwrite-assets.s3.amazonaws.com/bookmark-unfilled.svg"
               }
               alt="bookmark"
               className="mt-28 mr-5 hover:cursor-pointer"
@@ -105,8 +105,8 @@ const SessionSettings = () => {
         </div>
 
         <div className="flex-col justify-center mt-10 mx-5">
-          <div className="flex justify-between items-center border-2 rounded-2xl py-3 mx-auto max-w-[400px] mb-6">
-            <p className="ml-5 font-medium text-base">Anonymity</p>
+          <div className="flex justify-between items-center border-2 border-graybrown400 rounded-2xl py-3 mx-auto max-w-[400px] mb-6">
+            <p className="ml-5 font-medium text-base text-orange900">Anonymity</p>
             <label className="flex justify-between items-center mr-5">
               <input
                 type="checkbox"
@@ -114,17 +114,16 @@ const SessionSettings = () => {
                 checked={settings.anonymity}
                 onChange={toggleAnonymity}
               ></input>
-              <span className="hover:cursor-pointer w-12 h-7 flex items-center flex-shrink-0  bg-bwgray rounded-full p-1 after:w-5 after:h-5 after:bg-white after:rounded-full after:shadow-md peer-checked:bg-bworange duration-300 ease-in-out after:duration-300 peer-checked:after:translate-x-5"></span>
+              <span className="hover:cursor-pointer w-12 h-7 flex items-center flex-shrink-0  bg-graybrown400 rounded-full p-1 after:w-5 after:h-5 after:bg-white after:rounded-full after:shadow-md peer-checked:bg-orange500 duration-300 ease-in-out after:duration-300 peer-checked:after:translate-x-5"></span>
             </label>
           </div>
 
           <div
-            className={`hover:cursor-pointer flex justify-between items-center border-2 rounded-2xl py-3 mx-auto max-w-[400px] mb-6 ${
-              !votingMethodIsOpen ? "block" : "hidden"
-            }`}
+            className={`hover:cursor-pointer flex justify-between items-center border-2 rounded-2xl py-3 mx-auto max-w-[400px] mb-6 ${!votingMethodIsOpen ? "block" : "hidden"
+              }`}
             onClick={changeVotingMethodState}
           >
-            <p className="ml-5 font-medium text-base">
+            <p className="ml-5 font-medium text-base text-orange900">
               Voting method: {settings.selectedVotingMethod}
             </p>
             <img
@@ -135,13 +134,12 @@ const SessionSettings = () => {
           </div>
 
           <div
-            className={`hover:cursor-pointer flex-col border-2 rounded-2xl py-3 mx-auto max-w-[400px] mb-6 ${
-              !votingMethodIsOpen ? "hidden" : "block"
-            }`}
+            className={`hover:cursor-pointer flex-col border-2 rounded-2xl py-3 mx-auto max-w-[400px] mb-6 ${!votingMethodIsOpen ? "hidden" : "block"
+              }`}
             onClick={changeVotingMethodState}
           >
             <div className="flex justify-between items-center">
-              <p className="ml-5 font-medium text-base">
+              <p className="ml-5 font-medium text-base text-orange900">
                 Voting method: {settings.selectedVotingMethod}
               </p>
               <img
@@ -151,19 +149,19 @@ const SessionSettings = () => {
               />
             </div>
             <hr className="mt-2" />
-            <div className="hover:bg-bwpblue p-1">
+            <div className="hover:bg-orange200 p-1">
               <p
-                className="text-left ml-5 text-sm"
+                className="text-left ml-5 text-sm text-orange900"
                 onClick={() => selectVotingMethod("Dot voting")}
               >
                 Dot voting
               </p>
             </div>
             <div
-              className="hover:bg-bwpblue p-1"
+              className="hover:bg-orange200 p-1"
               onClick={() => selectVotingMethod("Random sampling")}
             >
-              <p className="text-left ml-5 text-sm">Random sampling</p>
+              <p className="text-left ml-5 text-sm text-orange900">Random sampling</p>
             </div>
           </div>
 
@@ -171,7 +169,7 @@ const SessionSettings = () => {
             <div className="mb-8">
               <label
                 htmlFor="numberOfRounds"
-                className="flex font-medium ml-1 text-base"
+                className="flex font-medium ml-1 text-base text-orange900"
               >
                 Number of Rounds
               </label>
@@ -183,7 +181,7 @@ const SessionSettings = () => {
                 onChange={(value) => handleChange("numberOfRounds", value)}
                 {...sliderStyle}
               />
-              <span className="flex font-medium text-bwblue ml-1 text-base">
+              <span className="flex font-medium text-graybrown400 ml-1 text-base">
                 {settings.numberOfRounds} Rounds
               </span>
             </div>
@@ -205,7 +203,7 @@ const SessionSettings = () => {
                 onChange={(value) => handleChange("ideasPerRound", value)}
                 {...sliderStyle}
               />
-              <span className="flex font-medium text-bwblue ml-1 text-base">
+              <span className="flex font-medium text-graybrown400 ml-1 text-base">
                 {settings.ideasPerRound} Ideas
               </span>
             </div>
@@ -225,7 +223,7 @@ const SessionSettings = () => {
                 onChange={(value) => handleChange("timePerRound", value)}
                 {...sliderStyle}
               />
-              <span className="flex font-medium text-bwblue ml-1 text-base">
+              <span className="flex font-medium text-graybrown400 ml-1 text-base">
                 {settings.timePerRound} Minutes
               </span>
             </div>
@@ -233,13 +231,13 @@ const SessionSettings = () => {
 
           <div className="flex-col">
             <button
-              className="flex justify-center bg-bwpblue drop-shadow-custom mx-auto rounded-lg py-2 w-[335px] mb-6 text-base font-semibold hover:bg-bwblue hover:text-white"
+              className="flex justify-center bg-orange100 drop-shadow-custom mx-auto rounded-lg py-2 w-[335px] mb-6 text-base font-semibold hover:bg-orange500 hover:text-white"
               onClick={applyPressed}
             >
               Apply
             </button>
 
-            <button className="flex justify-center border-2 bg-white border-bwpgray mx-auto rounded-lg py-2 w-[160px] mb-6 text-base font-semibold hover:bg-bwxpgray">
+            <button className="flex justify-center border-2 bg-white border-graybrown400 mx-auto rounded-lg py-2 w-[160px] mb-6 text-base font-semibold hover:bg-graybrown150 hover:text-graybrown600">
               View Presets
             </button>
           </div>
@@ -248,10 +246,10 @@ const SessionSettings = () => {
 
       <div className="hidden md:block overflow-hidden">
         <div className="flex justify-center mx-5">
-          <div className="flex-col border border-bwgray mt-28 mb-8 p-5 w-full rounded-lg max-w-[800px]">
+          <div className="flex-col border border-graybrown400 mt-28 mb-8 p-5 w-full rounded-lg max-w-[800px]">
             <div className="flex justify-between items-start">
               <div className="ml-5">
-                <h1 className="text-2xl font-semibold w-[220px] text-left">
+                <h1 className="text-2xl font-semibold w-[220px] text-left text-orange900">
                   Brainwriting Session Settings
                 </h1>
               </div>
@@ -259,7 +257,7 @@ const SessionSettings = () => {
                 src={
                   isBookmarkSaved
                     ? "https://brainwrite-assets.s3.amazonaws.com/orangebookmark.svg"
-                    : "https://brainwrite-assets.s3.amazonaws.com/bookmarklgray.svg"
+                    : "https://brainwrite-assets.s3.amazonaws.com/bookmark-unfilled.svg"
                 }
                 alt="bookmark"
                 className="mr-5 hover:cursor-pointer"
@@ -269,7 +267,7 @@ const SessionSettings = () => {
 
             <div className="flex-col justify-center mt-10 mx-5">
               <div className="flex justify-between items-center border-2 rounded-2xl py-3 mx-auto w-full mb-6">
-                <p className="ml-5 font-medium text-base">Anonymity</p>
+                <p className="ml-5 font-medium text-base text-orange900">Anonymity</p>
                 <label className="flex justify-between items-center mr-5">
                   <input
                     type="checkbox"
@@ -277,17 +275,16 @@ const SessionSettings = () => {
                     checked={settings.anonymity}
                     onChange={toggleAnonymity}
                   ></input>
-                  <span className="hover:cursor-pointer w-12 h-7 flex items-center flex-shrink-0  bg-bwgray rounded-full p-1 after:w-5 after:h-5 after:bg-white after:rounded-full after:shadow-md peer-checked:bg-bworange duration-300 ease-in-out after:duration-300 peer-checked:after:translate-x-5"></span>
+                  <span className="hover:cursor-pointer w-12 h-7 flex items-center flex-shrink-0  bg-graybrown400 rounded-full p-1 after:w-5 after:h-5 after:bg-white after:rounded-full after:shadow-md peer-checked:bg-orange500 duration-300 ease-in-out after:duration-300 peer-checked:after:translate-x-5"></span>
                 </label>
               </div>
 
               <div
-                className={`hover:cursor-pointer flex justify-between items-center border-2 rounded-2xl py-3 mx-auto w-full mb-6 ${
-                  !votingMethodIsOpen ? "block" : "hidden"
-                }`}
+                className={`hover:cursor-pointer flex justify-between items-center border-2 rounded-2xl py-3 mx-auto w-full mb-6 ${!votingMethodIsOpen ? "block" : "hidden"
+                  }`}
                 onClick={changeVotingMethodState}
               >
-                <p className="ml-5 font-medium text-base">
+                <p className="ml-5 font-medium text-base text-orange900">
                   Voting method: {settings.selectedVotingMethod}
                 </p>
                 <img
@@ -298,13 +295,12 @@ const SessionSettings = () => {
               </div>
 
               <div
-                className={`hover:cursor-pointer flex-col border-2 rounded-2xl py-3 mx-auto w-full mb-6 ${
-                  !votingMethodIsOpen ? "hidden" : "block"
-                }`}
+                className={`hover:cursor-pointer flex-col border-2 rounded-2xl py-3 mx-auto w-full mb-6 ${!votingMethodIsOpen ? "hidden" : "block"
+                  }`}
                 onClick={changeVotingMethodState}
               >
                 <div className="flex justify-between items-center">
-                  <p className="ml-5 font-medium text-base">
+                  <p className="ml-5 font-medium text-base text-orange900">
                     Voting method: {settings.selectedVotingMethod}
                   </p>
                   <img
@@ -314,19 +310,19 @@ const SessionSettings = () => {
                   />
                 </div>
                 <hr className="mt-2" />
-                <div className="hover:bg-bwpblue p-1">
+                <div className="hover:bg-orange200 p-1">
                   <p
-                    className="text-left ml-5 text-sm"
+                    className="text-left ml-5 text-sm text-orange900"
                     onClick={() => selectVotingMethod("Dot voting")}
                   >
                     Dot voting
                   </p>
                 </div>
                 <div
-                  className="hover:bg-bwpblue p-1"
+                  className="hover:bg-orange200 p-1"
                   onClick={() => selectVotingMethod("Random sampling")}
                 >
-                  <p className="text-left ml-5 text-sm">Random sampling</p>
+                  <p className="text-left ml-5 text-sm text-orange900">Random sampling</p>
                 </div>
               </div>
 
@@ -334,7 +330,7 @@ const SessionSettings = () => {
                 <div className="mb-8">
                   <label
                     htmlFor="numberOfRounds"
-                    className="flex font-medium ml-1 text-base"
+                    className="flex font-medium ml-1 text-base text-orange900"
                   >
                     Number of Rounds
                   </label>
@@ -346,7 +342,7 @@ const SessionSettings = () => {
                     onChange={(value) => handleChange("numberOfRounds", value)}
                     {...sliderStyle}
                   />
-                  <span className="flex font-medium text-bwblue ml-1 text-base">
+                  <span className="flex font-medium text-graybrown400 ml-1 text-base">
                     {settings.numberOfRounds} Rounds
                   </span>
                 </div>
@@ -368,7 +364,7 @@ const SessionSettings = () => {
                     onChange={(value) => handleChange("ideasPerRound", value)}
                     {...sliderStyle}
                   />
-                  <span className="flex font-medium text-bwblue ml-1 text-base">
+                  <span className="flex font-medium text-graybrown400 ml-1 text-base">
                     {settings.ideasPerRound} Ideas
                   </span>
                 </div>
@@ -388,7 +384,7 @@ const SessionSettings = () => {
                     onChange={(value) => handleChange("timePerRound", value)}
                     {...sliderStyle}
                   />
-                  <span className="flex font-medium text-bwblue ml-1 text-base">
+                  <span className="flex font-medium text-graybrown400 ml-1 text-base">
                     {settings.timePerRound} Minutes
                   </span>
                 </div>
@@ -396,13 +392,13 @@ const SessionSettings = () => {
 
               <div className="flex w-full">
                 <button
-                  className="flex justify-center bg-bwpblue drop-shadow-custom mr-5 rounded-lg py-2 mb-6 w-full text-base font-semibold hover:bg-bwblue hover:text-white"
+                  className="flex justify-center bg-orange100 drop-shadow-custom mr-5 rounded-lg py-2 mb-6 w-full text-base font-semibold hover:bg-orange500 hover:text-white"
                   onClick={applyPressed}
                 >
                   Apply
                 </button>
 
-                <button className="flex justify-center border-2 bg-white border-bwpgray mx-auto rounded-lg py-2 mb-6 w-[160px] text-base font-semibold hover:bg-bwxpgray">
+                <button className="flex justify-center border-2 bg-white border-graybrown400 mx-auto rounded-lg py-2 mb-6 w-[160px] text-base font-semibold hover:bg-graybrown150 hover:text-graybrown600">
                   View Presets
                 </button>
               </div>

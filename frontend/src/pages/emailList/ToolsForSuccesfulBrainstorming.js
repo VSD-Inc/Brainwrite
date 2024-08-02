@@ -5,7 +5,7 @@ import "./PageStyles.css";
 
 const ListItem = ({ imgUrl, HeaderText, pText }) => {
   return (
-    <div className="flex flex-col xl:w-[23vw] lg:w-[30vw] md:w-[40vw] sm:w-[45vw] w-[90vw] mx-auto text-left xl:text-[1.2vw] lg:text-[1.5vw] md:text-[2vw] sm:text-[2.5vw] text-[4vw] text-[#0D2A4F] h-full flex-1 xl:p-4 lg:p-3 md:p-2 sm:p-1 p-0">
+    <div className="flex flex-col xl:w-[23vw] lg:w-[30vw] md:w-[40vw] sm:w-[45vw] w-[90vw] mx-auto text-left xl:text-[1.2vw] lg:text-[1.5vw] md:text-[2vw] sm:text-[2.5vw] text-[4vw] text-orange900 h-full flex-1 xl:p-4 lg:p-3 md:p-2 sm:p-1 p-0">
       <div className="flex-shrink-0 xl:w-20 lg:w-16 md:w-14 sm:w-12 w-10 mb-[1.5vw]">
         <img
           src={`${imgUrl}`}
@@ -26,8 +26,8 @@ const ListItem = ({ imgUrl, HeaderText, pText }) => {
 const ToolsForSuccesfulBrainstorming = () => {
   return (
     <div className="mt-[5vw] bg-gradient-to-b from-[#FFFFFF] to-[#FFCDAA] w-full flex flex-col items-center py-8 min-h-screen">
-      <div className="text-[#0D2A4F] flex flex-col items-center align-start xl:mb-[2vw] lg:mb-[1.5vw] md:mb-[1vw] sm:mb-[0.5vw] mb-[1vw] w-full text-center">
-        <h1 className="text-[#0D2A4F] leading-[2.5rem] text-3xl xl:text-xlheader lg:text-lgheader md:text-4xl sm:text-3xl font-poppins mx-[15vw] xl:mb-[4vw] lg:mb-[1.5vw] md:mb-[1vw] sm:mb-[0.5vw] mb-[8vw]">
+      <div className="text-orange900 flex flex-col items-center align-start xl:mb-[2vw] lg:mb-[1.5vw] md:mb-[1vw] sm:mb-[0.5vw] mb-[1vw] w-full text-center">
+        <h1 className="text-orange900 leading-[2.5rem] text-3xl xl:text-xlheader lg:text-lgheader md:text-4xl sm:text-3xl font-poppins mx-[15vw] xl:mb-[4vw] lg:mb-[1.5vw] md:mb-[1vw] sm:mb-[0.5vw] mb-[8vw]">
           Our Tools for {""}
           <span className="font-extrabold">Successful </span>
           Ideation
@@ -37,7 +37,7 @@ const ToolsForSuccesfulBrainstorming = () => {
         </p>
       </div>
       <div className="flex flex-wrap gap-[8vw] md:gap-0 lg:gap-0 xl:gap-0 xl:mx-[15vw] lg:mx-[12vw] md:mx-[10vw] sm:mx-[8vw] mx-[5vw] justify-center items-center">
-        <div className="w-full sm:w-full md:w-1/2 lg:w-1/2 xl:w-1/2 p-0">
+        <div className="w-full sm:w-full md:w-1/2 lg:w-1/2 xl:w-1/2 p-0 ">
           <ListItem
             imgUrl="https://brainwrite-assets.s3.amazonaws.com/person-icon.svg"
             HeaderText="Anonymity"
