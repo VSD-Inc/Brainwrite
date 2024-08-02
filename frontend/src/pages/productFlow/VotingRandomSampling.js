@@ -65,7 +65,7 @@ const PlaceholderCard = ({ ideaNumber, colorScheme = 'green' }) => {
     const colors = getColorClasses(colorScheme);
 
     return (
-        <div className={`${colors.bg} rounded-lg p-4 w-full h-full flex flex-grow items-center justify-center`}>
+        <div className={`${colors.bg} rounded-lg p-4 w-full h-full min-h-[120px] flex flex-grow items-center justify-center`}>
             <p className={`${colors.text} text-2xl font-normal`}>IDEA {ideaNumber}</p>
         </div>
     );

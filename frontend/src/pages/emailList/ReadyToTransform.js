@@ -82,7 +82,7 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
     // brainwrite logo
     <div className="w-full min-h-screen flex flex-col justify-between bg-white">
 
-      <div className="flex-grow flex flex-col items-center justify-center w-full text-[#0D2A4F] text-center">
+      <div className="flex-grow flex flex-col items-center justify-center w-full text-orange900 text-center">
 
         <img
           src="https://brainwrite-assets.s3.amazonaws.com/testlogo.svg"
@@ -94,7 +94,7 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
           Innovate Together Distraction-Free
         </h1>
         {/* body text */}
-        <p className="text-base regular mb-20 md:mb-10 mx-10 ready-to-transform-description max-w-[421px]">
+        <p className="text-base regular mb-20 md:mb-10 mx-10 ready-to-transform-description max-w-[421px] text-orange900">
           Sign up now to be among the first to experience {""}
           {isLgScreen && <br />}
           our groundbreaking brainwriting tool. Enter your {""}
@@ -102,7 +102,7 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
           email below for updates and exclusive early access.
         </p>
         {/* input label */}
-        <div className="flex items-center justify-center border  border-bwgray rounded-md px-4 py-3 w-[335px] md:w-[400px] text-bwdblue text-base mb-2">
+        <div className="flex items-center justify-center border  border-bwgray rounded-md px-4 py-3 w-[335px] md:w-[400px] text-orange900 text-base mb-2">
           <img
             src="https://brainwrite-assets.s3.amazonaws.com/email-icon.svg"
             alt="email icon"
@@ -117,7 +117,7 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
               setError("");
             }}
             onKeyPress={handleKeyPress}
-            className="ml-2 w-full border-none focus:outline-none placeholder-[#8694A7] text-[#0D2A4F] ready-to-transform-email-input"
+            className="ml-2 w-full border-none focus:outline-none placeholder-[#8694A7] text-orange900 ready-to-transform-email-input"
           />
 
         </div>
@@ -137,7 +137,7 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
         </div>
         {/* back to top caret */}
         <div
-          className="flex justify-center rounded-lg mb-1 px-2 py-2 regular border-[#0D2A4F]/50 text-[#0D2A4F]/50 text-[1.8vw] hover:text-black hover:stroke-white cursor-pointer ready-to-transform-back-to-top"
+          className="flex justify-center rounded-lg mb-1 px-2 py-2 regular border-text-orange900/50 text-orange900/50 text-[1.8vw] hover:text-black hover:stroke-white cursor-pointer ready-to-transform-back-to-top"
           onClick={onBackToTopClick}
         >
 

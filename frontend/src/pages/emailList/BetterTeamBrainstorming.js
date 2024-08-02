@@ -12,7 +12,7 @@ const BetterTeamBrainstorming = ({ onGetStartedClick }) => {
           {/* box 1: */}
           <div className="w-full lg:w-[50vw] px-5 lg:px-10 flex flex-col justify-start items-start lg:mx-0 text-left">
             <div>
-              <h1 className="font-poppins text-3xl xl:text-xlheader lg:text-lgheader md:text-4xl sm:text-3xl mr-[15vw] text-bwdblue lg:mr-0 max-w-[580px] mb-0 lg:mb-4">
+              <h1 className="font-poppins text-3xl xl:text-xlheader lg:text-lgheader md:text-4xl sm:text-3xl mr-[15vw] text-orange900 lg:mr-0 max-w-[580px] mb-0 lg:mb-4">
                 {/* <h1 className="font-poppins text-3xl xl:text-xlheader lg:text-lgheader md:text-4xl sm:text-3xl mr-[15vw] text-white lg:mr-0 max-w-[580px] mb-0 lg:mb-4"> */}
                 Better Team
                 <br></br>
@@ -20,7 +20,7 @@ const BetterTeamBrainstorming = ({ onGetStartedClick }) => {
               </h1>
             </div>
             <div>
-              <p className="font-normal mr-0 sm:mr-10 max-w-[360px] text-base xl:text-xl lg:text-xl md:text-base mt-2 mb-[0vh] lg:mb-6 text-bwdblue">
+              <p className="font-normal mr-0 sm:mr-10 max-w-[360px] text-base xl:text-xl lg:text-xl md:text-base mt-2 mb-[0vh] lg:mb-6 text-orange900">
                 {/* <p className="font-normal mr-0 sm:mr-10 max-w-[360px] text-base xl:text-xl lg:text-xl md:text-base mt-2 mb-[0vh] lg:mb-6 text-white"> */}
                 Unlock creativity and eliminate bias with our innovative
                 brainwriting tool
