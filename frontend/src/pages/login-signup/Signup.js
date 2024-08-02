@@ -11,8 +11,9 @@ import {
 } from "@react-oauth/google";
 import jwtDecode from "jwt-decode"; // Corrected import
 import { useDispatch } from "react-redux";
-import reducers from "../../reducers/index.js";
 import { signin, signup } from "../../actions/auth";
+import zxcvbn from "zxcvbn"; // Import zxcvbn
+import VerifyEmail from "./VerifyEmail.js";
 
 const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
 const googleClientID = process.env.REACT_APP_GOOGLE_CLIENT_ID.trim();
@@ -23,32 +24,39 @@ const Signup = () => {
 
   const [error, setError] = useState("");
   const [profileResponse, setProfileResponse] = useState();
-
   const [formData, setFormData] = useState({
     email: "",
     password: "",
+    confirmPassword: "",
     fullName: "",
   });
-  // formData => {email, password}
+  const [passwordStrength, setPasswordStrength] = useState(0);
+  const [passwordRequirements, setPasswordRequirements] = useState({
+    hasUpperCase: false,
+    hasLowerCase: false,
+    hasNumber: false,
+    hasSymbol: false,
+    minLength: false,
+  });
 
-  // Heres something powerful I can do with that:
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
-    console.log(formData);
+
+    if (e.target.name === "password") {
+      const value = e.target.value;
+      const strength = zxcvbn(value).score;
+      setPasswordStrength(strength);
+
+      setPasswordRequirements({
+        hasUpperCase: /[A-Z]/.test(value),
+        hasLowerCase: /[a-z]/.test(value),
+        hasNumber: /\d/.test(value),
+        hasSymbol: /[!@#$%^&*(),.?":{}|<>]/.test(value),
+        minLength: value.length >= 8,
+      });
+    }
+    setError("");
   };
-
-  // so if I have:
-  //               <input
-  //               name="email"
-  //               onChange={setFormData}
-  //               />
-  // this will automatically set formData{email: value of input}
-  // supah. clean.
-
-  // One other little lesson:
-  // ...FormData breaks formData into its parts. Pretty neccesary using set,
-  // because we arent setting everything in the object, we are sorta replacing it with a new object
-  // so we use that ... to add in all other values (Original email value comes in but then we overwrite it)
 
   const handleSignInClick = () => {
     navigate("/login");
@@ -58,34 +66,60 @@ const Signup = () => {
     e.preventDefault();
     if (formData.fullName) {
       if (validateEmail(formData.email)) {
-        if (formData.password) {
-          setError("");
-          handleSubmit();
+        if (formData.password === formData.confirmPassword) {
+          if (validatePassword()) {
+            setError("");
+            handleSubmit();
+          } else {
+            handleError("Password does not meet the requirements.");
+          }
         } else {
-          handleError("Please enter a valid password.");
+          handleError("Passwords do not match.");
         }
       } else {
-        handleError("Please enter a valid email");
+        handleError("Please enter a valid email.");
       }
     } else {
-      handleError("Please enter a valid name");
+      handleError("Please enter a valid name.");
     }
   };
 
   const handleError = (err) => {
     console.log(err);
     setError(err);
-    setFormData({ ...formData, password: "" });
+    setFormData({ ...formData, password: "", confirmPassword: "" });
+    setPasswordStrength(0);
+    setPasswordRequirements({
+      hasUpperCase: false,
+      hasLowerCase: false,
+      hasNumber: false,
+      hasSymbol: false,
+      minLength: false,
+    });
   };
 
   const handleSubmit = async () => {
-    console.log(formData);
-    dispatch(signup(formData, navigate));
+    try {
+      console.log(formData);
+      await dispatch(signup(formData, navigate));
+    } catch (error) {
+      handleError(error.message || "An error occurred during signup.");
+    }
   };
 
   const validateEmail = (email) => {
     const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return re.test(String(email).toLowerCase());
+  };
+
+  const validatePassword = () => {
+    return (
+      passwordRequirements.hasUpperCase &&
+      passwordRequirements.hasLowerCase &&
+      passwordRequirements.hasNumber &&
+      passwordRequirements.hasSymbol &&
+      passwordRequirements.minLength
+    );
   };
 
   const googleLogin = useGoogleLogin({
@@ -116,6 +150,39 @@ const Signup = () => {
     },
   });
 
+  const getPasswordStrengthLabel = (score) => {
+    console.log(score);
+    switch (score) {
+      case 0:
+        return "Very Weak";
+      case 1:
+        return "Weak";
+      case 2:
+        return "Fair";
+      case 3:
+        return "Good";
+      case 4:
+        return "Strong";
+      default:
+        return "";
+    }
+  };
+  const getPasswordStrengthColor = (score) => {
+    switch (score) {
+      case 0:
+        return "bg-red-500";
+      case 1:
+        return "bg-yellow-500";
+      case 2:
+        return "bg-yellow-500";
+      case 3:
+        return "bg-blue-500";
+      case 4:
+        return "bg-green-500";
+      default:
+        return "bg-gray-300";
+    }
+  };
   return (
     <div className="flex flex-col min-h-screen">
       <div className="flex flex-col items-center justify-center flex-1 bg-white">
@@ -203,15 +270,55 @@ const Signup = () => {
                 onChange={handleChange}
                 value={formData.password}
               />
-              {/* <div className="absolute inset-y-6 right-0 pr-3 flex items-center">
-                <button
-                  type="button"
-                  className="text-sm font-medium text-blue-500 hover:text-blue-400 focus:outline-none"
-                  onClick={() => alert("Forgot password clicked")}
-                >
-                  Forgot?
-                </button>
-              </div> */}
+            </div>
+            <div className="mt-2">
+              <div
+                className={`h-2 rounded ${getPasswordStrengthColor(
+                  passwordStrength
+                )}`}
+                style={{ width: `${(passwordStrength + 1) * 20}%` }}
+              ></div>
+              <p className="text-xs text-gray-600 mt-1">
+                {getPasswordStrengthLabel(passwordStrength)}
+              </p>
+              <ul className="text-xs text-gray-600 mt-1">
+                {!passwordRequirements.hasUpperCase && (
+                  <li>At least one uppercase letter</li>
+                )}
+                {!passwordRequirements.hasLowerCase && (
+                  <li>At least one lowercase letter</li>
+                )}
+                {!passwordRequirements.hasNumber && (
+                  <li>At least one number</li>
+                )}
+                {!passwordRequirements.hasSymbol && (
+                  <li>At least one symbol</li>
+                )}
+                {!passwordRequirements.minLength && (
+                  <li>At least 8 characters</li>
+                )}
+              </ul>
+            </div>
+            <div className="relative">
+              <label htmlFor="confirmPassword" className="sr-only">
+                Confirm Password
+              </label>
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <img
+                  src="https://brainwrite-assets.s3.amazonaws.com/Vector.svg"
+                  alt="Confirm Password icon"
+                  className="w-5 h-5 text-gray-400"
+                />
+              </div>
+              <input
+                id="confirmPassword"
+                name="confirmPassword"
+                type="password"
+                placeholder="Confirm Password"
+                className="w-full px-10 py-2 mt-1 border border-bwgray rounded focus:outline-none focus:ring-bwblue focus:border-bwblue font-medium placeholder-bwgray"
+                onChange={handleChange}
+                value={formData.confirmPassword}
+              />
             </div>
             <div className="regular text-red-500 mb-[3vw] sm:mb-[3vw] md:mb-[2.5vw] lg:mb-[2vw] xl:mb-[1.5vw] text-xs sm:text-xs ready-to-transform-error">
               {error}
@@ -243,7 +350,9 @@ const Signup = () => {
             </div>
           </form>
           <div className="mt-4 text-center mb-10">
-            <span className="text-bwgray text-xs">Already have an account? </span>
+            <span className="text-bwgray text-xs">
+              Already have an account?{" "}
+            </span>
             <button
               type="button"
               className="font-medium text-bwblue underline hover:text-bwdblue focus:outline-none text-xs"

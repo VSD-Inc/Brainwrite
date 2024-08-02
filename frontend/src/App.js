@@ -15,6 +15,7 @@ import CreateSession from "./pages/CreateSession.js";
 import SessionSettings from "./pages/SessionSettings.js";
 import MainFlow from "./pages/productFlow/MainFlow.js";
 import WaitingToStart from "./pages/WaitingToStart.js";
+import VerifyEmail from "./pages/login-signup/VerifyEmail.js";
 
 import reducers from "./reducers/index.js";
 
@@ -39,6 +40,7 @@ const App = () => {
           <Route path="/sessionSettings" element={<SessionSettings />} />
           <Route path="/waitingToStart" element={<WaitingToStart />} />
           <Route path="/session" element={<MainFlow />} />
+          <Route path="/verify-email" element={<VerifyEmail />} />
         </Routes>
       </div>
     </Router>

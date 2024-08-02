@@ -8,6 +8,8 @@ import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
 import userRoutes from "./routes/users.js";
 import roomRoutes from "./routes/rooms.js";
+import sessionRoutes from "./routes/sessions.js";
+
 import https from "https";
 import http from "http";
 import fs from "fs";
@@ -45,6 +47,7 @@ app.use(express.json());
 app.use(cookieParser());
 app.use("/user", userRoutes);
 app.use("/room", roomRoutes);
+app.use("/session", sessionRoutes);
 
 setupSessionSocket(server);
 

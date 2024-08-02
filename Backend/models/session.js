@@ -2,21 +2,23 @@
 
 import mongoose from "mongoose";
 import { settingSchema } from "./room.js";
-//A contribution would be one idea (Or, one add-on to an idea).
-//A contribution tracks the contribution that was written, and the user who wrote it.
+
+// A contribution would be one idea (Or, one add-on to an idea).
+// A contribution tracks the contribution that was written, and the user who wrote it.
 const contributionSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   ideaText: { type: String, required: true },
   contributedAt: { type: Date, default: Date.now },
 });
 
-//A chain has a list of contributions
+// A chain has a list of contributions
 const ideaChainSchema = new mongoose.Schema({
   contributions: [contributionSchema],
   createdAt: { type: Date, default: Date.now },
 });
-//Each user has three idea-chains. These chains are built upon by other uses,
-//the userId here represents the user who started the chain.
+
+// Each user has three idea-chains. These chains are built upon by other users,
+// the userId here represents the user who started the chain.
 const userIdeasSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   ideaChains: {
@@ -28,9 +30,20 @@ const userIdeasSchema = new mongoose.Schema({
     ],
   },
 });
+
+// Schema for tracking the sent idea chains
+const sentIdeaChainsSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+  ideaChains: {
+    type: [ideaChainSchema],
+    default: [],
+  },
+});
+
 const activeSessionSchema = new mongoose.Schema({
   roomCode: { type: String, required: true },
   userIdeas: [userIdeasSchema],
+  sentIdeaChains: [sentIdeaChainsSchema], // New field to track sent data
   currentRound: { type: Number, default: 0 },
   rotation: [String],
   settings: {
@@ -39,6 +52,7 @@ const activeSessionSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now },
   submittedUsers: { type: [String], default: [] },
 });
+
 const ActiveSession = mongoose.model("ActiveSession", activeSessionSchema);
 
 export default ActiveSession;

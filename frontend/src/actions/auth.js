@@ -14,18 +14,21 @@ export const signin = (formData, navigate) => async (dispatch) => {
     navigate("/beginHere");
   } catch (error) {
     console.log("Error in signin:", error);
+    const errorMessage = error.response?.data?.message || error.message;
+    throw new Error(errorMessage);
   }
 };
 
 export const signup = (formData, navigate) => async (dispatch) => {
   try {
-    console.log("Signing up");
     const response = await api.signUp(formData);
     const data = response?.data;
     dispatch({ type: AUTH, data });
     navigate("/beginHere");
   } catch (error) {
-    // console.log("Error in signup:", error);
+    console.log("Error in signup:", error);
+    const errorMessage = error.response?.data?.message || error.message;
+    throw new Error(errorMessage);
   }
 };
 export const googleAuth =
