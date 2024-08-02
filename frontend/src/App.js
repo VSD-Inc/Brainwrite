@@ -16,6 +16,8 @@ import SessionSettings from "./pages/SessionSettings.js";
 import MainFlow from "./pages/productFlow/MainFlow.js";
 import WaitingToStart from "./pages/WaitingToStart.js";
 import VerifyEmail from "./pages/login-signup/VerifyEmail.js";
+import VotingIntro from "./pages/productFlow/VotingIntro.js";
+import VotingRandomSampling from "./pages/productFlow/VotingRandomSampling.js";
 
 import reducers from "./reducers/index.js";
 
@@ -40,6 +42,11 @@ const App = () => {
           <Route path="/sessionSettings" element={<SessionSettings />} />
           <Route path="/waitingToStart" element={<WaitingToStart />} />
           <Route path="/session" element={<MainFlow />} />
+          <Route path="/votingIntro" element={<VotingIntro />} />
+          <Route
+            path="/votingRandomSampling"
+            element={<VotingRandomSampling />}
+          />
           <Route path="/verify-email" element={<VerifyEmail />} />
         </Routes>
       </div>

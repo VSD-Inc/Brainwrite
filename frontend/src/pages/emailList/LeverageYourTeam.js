@@ -53,7 +53,7 @@ const TimelineElement = ({
 const WhatIsBrainwriting = () => {
   return (
     <div className="flex flex-col items-center justify-start min-h-screen w-full text-center bg-gradient-to-b to-[#0D2A4F] from-[#FFFFFF] p-2 pt-1">
-      <h1 className="text-3xl xl:text-xlheader lg:text-lgheader md:text-4xl sm:text-3xl text-[#0D2A4F] font-normal mt-2 mb-20 sm:mb-12">
+      <h1 className="text-3xl xl:text-xlheader lg:text-lgheader md:text-4xl sm:text-3xl text-orange900 font-normal mt-2 mb-20 sm:mb-12">
         Leverage your team’s abilities <br className="hidden lg:block" />
         with
         <span className="font-extrabold"> Brainwriting</span>
@@ -62,7 +62,7 @@ const WhatIsBrainwriting = () => {
         <div className="grid grid-cols-1 gap-[0.3vw] px-[2vw]">
           <div className="mx-0 lg:mx-[23vw] mb-[5vw]">
             <div className="flex justify-end w-full mt-[4vw]">
-              <div className="bg-white/50 text-center rounded-3xl py-2 px-6 mb-6 mr-[2vw] text-base xl:text-xl lg:text-lg md:text-base sm:text-base text-[#0D2A4F]">
+              <div className="bg-white/50 text-center rounded-3xl py-2 px-6 mb-6 mr-[2vw] text-base xl:text-xl lg:text-lg md:text-base sm:text-base text-orange900">
                 How does brainwrite.io
                 <span className="font-extrabold"> work? </span>
               </div>
