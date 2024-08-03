@@ -1,13 +1,13 @@
 /** @format */
 
 import mongoose from "mongoose";
-import { settingSchema } from "./room.js";
+import { settingSchema, participantSchema } from "./room.js";
 
 // A contribution would be one idea (Or, one add-on to an idea).
 // A contribution tracks the contribution that was written, and the user who wrote it.
 const contributionSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
-  ideaText: { type: String, required: true },
+  ideaText: { type: String, default: "" },
   contributedAt: { type: Date, default: Date.now },
 });
 
@@ -51,6 +51,11 @@ const activeSessionSchema = new mongoose.Schema({
   },
   createdAt: { type: Date, default: Date.now },
   submittedUsers: { type: [String], default: [] },
+  participants: {
+    type: Map,
+    of: participantSchema,
+    default: {},
+  },
 });
 
 const ActiveSession = mongoose.model("ActiveSession", activeSessionSchema);

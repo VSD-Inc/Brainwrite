@@ -105,6 +105,7 @@ export const startRoom = async (req, res) => {
         rotation: shuffledParticipantIDs,
         settings: room.settings,
         createdAt: new Date(),
+        participants: room.participants,
       });
 
       await newSession.save();
