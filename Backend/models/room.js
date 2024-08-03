@@ -25,7 +25,7 @@ export const settingSchema = new mongoose.Schema({
   },
 });
 
-const participantSchema = new mongoose.Schema({
+export const participantSchema = new mongoose.Schema({
   id: {
     type: String,
     required: true,
