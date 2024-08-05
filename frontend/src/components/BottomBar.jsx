@@ -6,11 +6,14 @@ import React from "react";
 function BottomBar() {
   return (
     <div className="bottom-bar">
-      <div className="flex justify-between items-center px-8 py-[2.6vh] w-full text-sm font-bold bg-[#0D2A4F] drop-shadow-md">
+      <div className="flex justify-between items-center px-8 py-4 w-full text-sm font-bold bg-orange900 drop-shadow-md">
         <div className="os-semi-bold text-white text-[0.8rem]">
           Brainwrite.io © 2024
         </div>
         <div className="flex items-center space-x-10">
+          <div>
+            <a href="https://www.producthunt.com/posts/brainwrite-io?embed=true&utm_source=badge-featured&utm_medium=badge&utm_souce=badge-brainwrite&#0045;io" target="_blank"><img src="https://brainwrite-assets.s3.amazonaws.com/Product-Hunt.svg" alt="Brainwrite&#0046;io - Better&#0032;team&#0032;ideation | Product Hunt" className="w-[25px]" /></a>
+          </div>
           <img
             src="https://brainwrite-assets.s3.amazonaws.com/ig-icon.svg"
             alt="Instagram"

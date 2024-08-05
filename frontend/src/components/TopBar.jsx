@@ -6,21 +6,23 @@ import "./TopBar.css";
 
 function TopBar() {
   return (
-    <div className="top-bar open-sans-button-eb flex flex-wrap justify-between self-stretch px-8 py-[2.4vh] w-full text-sm font-bold text-center bg-white drop-shadow-md">
-      <img
-        loading="lazy"
-        src="https://cdn.builder.io/api/v1/image/assets/TEMP/96dbec0a08bd1396de4b86ed30a4b96c6f2bed0236bdbccbffcacdf63e3dd1d9?apiKey=b18afcfe443a4ed49e9c27108e0fa8fd"
-        className="shrink-0 my-auto max-w-full aspect-[4.76] w-[120px]"
-        alt="Logo"
-      />
-      <div className="button-img">
-        <div className="flex gap-3">
-          {/* <div className="login-button w-32 px-6 py-2 whitespace-nowrap rounded-lg border-2 border-sky-950 text-sky-950 hover:bg-gray-100 cursor-pointer">
-            Login
+    <div className="top-bar open-sans-button-eb py-4 w-full text-sm font-bold text-center bg-white drop-shadow-md">
+      <div className="mx-5 md:mx-10 lg:mx-20 flex justify-between">
+        <img
+          loading="lazy"
+          src="https://brainwrite-assets.s3.amazonaws.com/logo-orange-nocirc.svg"
+          className="my-auto h-[48px]"
+          alt="Logo"
+        />
+        <div className="button-img">
+          <div className="flex justify-center items-center gap-4">
+            <div className="login-button w-32 px-6 py-2 rounded-lg border border-orange900 text-orange900 text-base font-normal hover:bg-orange900 hover:border-orange900 hover:text-white cursor-pointer">
+              Sign in
+            </div>
+            <div className="get-started-button w-32 px-6 py-2 text-orange500 bg-orange100 rounded-lg hover:bg-orange500 hover:text-white cursor-pointer whitespace-nowrap text-base font-normal border border-orange100 hover:border-orange500">
+              Sign up
+            </div>
           </div>
-          <div className="get-started-button w-32 px-4 py-2 text-white bg-[#2389AF] rounded-lg hover:bg-cyan-700 cursor-pointer">
-            Get started
-          </div> */}
         </div>
       </div>
     </div>
