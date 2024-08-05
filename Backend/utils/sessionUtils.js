@@ -226,19 +226,30 @@ export const rotateIdeasUtil = async (roomCode) => {
     const currentTime = Date.now();
     const endTime = currentTime + session.settings.timePerRound * 60 * 1000;
 
-    // Emit new idea chains to each user
-    session.userIdeas.forEach((userIdeas) => {
+    // Prepare the data to be sent and stored
+    const sentData = session.userIdeas.map((userIdeas) => ({
+      userId: userIdeas.userId,
+      ideaChains: userIdeas.ideaChains.map((chain) => ({
+        _id: chain._id,
+        contributions: chain.contributions.map((contribution) => ({
+          userId: contribution.userId,
+          ideaText: contribution.ideaText,
+        })),
+      })),
+    }));
+
+    // Emit new idea chains to each user and store the same data in the DB
+    session.sentIdeaChains = sentData;
+
+    await session.save();
+
+    // Emit the data
+    sentData.forEach((userIdeas) => {
       const userSocketId = userSocketMap[userIdeas.userId];
       if (userSocketId) {
         io.to(userSocketId).emit("ideasRotated", {
           round: session.currentRound,
-          ideaChains: userIdeas.ideaChains.map((chain) => ({
-            _id: chain._id,
-            contributions: chain.contributions.map((contribution) => ({
-              userId: contribution.userId,
-              ideaText: contribution.ideaText,
-            })),
-          })),
+          ideaChains: userIdeas.ideaChains,
           endTime,
         });
       }

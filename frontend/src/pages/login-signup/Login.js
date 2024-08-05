@@ -11,40 +11,24 @@ import {
 } from "@react-oauth/google";
 import jwtDecode from "jwt-decode"; // Corrected import
 import { useDispatch } from "react-redux";
-import reducers from "../../reducers/index.js";
 import { signin, signup, googleAuth } from "../../actions/auth";
 
 const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
 const googleClientID = `${process.env.REACT_APP_GOOGLE_CLIENT_ID}`.trim();
 console.log("Client ID:");
 console.log(googleClientID);
+
 const Login = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
   const [error, setError] = useState("");
   const [profileResponse, setProfileResponse] = useState();
-
   const [formData, setFormData] = useState({ email: "", password: "" });
-  // formData => {email, password}
 
-  // Heres something powerful I can do with that:
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
-
-  // so if I have:
-  //               <input
-  //               name="email"
-  //               onChange={setFormData}
-  //               />
-  // this will automatically set formData{email: value of input}
-  // supah. clean.
-
-  // One other little lesson:
-  // ...FormData breaks formData into its parts. Pretty neccesary using set,
-  // because we arent setting everything in the object, we are sorta replacing it with a new object
-  // so we use that ... to add in all other values (Original email value comes in but then we overwrite it)
 
   const handleSignUpClick = () => {
     navigate("/signup");
@@ -72,11 +56,12 @@ const Login = () => {
   };
 
   const handleSubmit = async () => {
-    console.log(formData);
-    //SIGNUP - DELETE LATER, GOING TO USE THIS FOR COPY AND PASTE INTO SIGNUP.JS
-    // dispatch(signup(formData, navigate));
-    //LOGIN
-    dispatch(signin(formData, navigate));
+    try {
+      console.log(formData);
+      await dispatch(signin(formData, navigate));
+    } catch (error) {
+      handleError(error.message || "An error occurred during login.");
+    }
   };
 
   const validateEmail = (email) => {
@@ -99,7 +84,6 @@ const Login = () => {
         const result = profile.data;
         console.log(result);
         dispatch(googleAuth(token, result, navigate));
-        // navigate("/beginHere");
       } catch (error) {
         handleError("Google login failed. Please try again.");
       }
@@ -108,7 +92,6 @@ const Login = () => {
       handleError("Google login failed. Please try again.");
     },
   });
-
   return (
     <div className="flex flex-col min-h-screen">
       <div className="flex flex-col items-center justify-center flex-1 bg-white">
