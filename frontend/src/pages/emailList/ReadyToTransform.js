@@ -142,8 +142,8 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
         >
 
           <img
-            src="https://brainwrite-assets.s3.amazonaws.com/CaretB.svg"
-            alt="^"
+            src="https://brainwrite-assets.s3.amazonaws.com/up-oran.svg"
+            alt="Back to Top"
             className="mr-[0.8vw] mb-0 h-auto w-8"
           ></img>
 
