@@ -186,15 +186,15 @@ const Signup = () => {
   return (
     <div className="flex flex-col min-h-screen">
       <div className="flex flex-col items-center justify-center flex-1 bg-white">
-        <div className="max-w-md w-full">
-          <h1 className="text-2xl font-bold text-center text-gray-700 mb-10 mt-10 md:mt-20">
+        <div className="max-w-md w-full md:mt-10 sm:mt-5">
+          <h1 className="text-2xl font-bold text-center text-orange900 mb-10 mt-10 md:mt-20">
             Sign Up
           </h1>
           <div className="flex flex-col align-middle justify-center items-center ">
             <GoogleOAuthProvider clientId={googleClientID}>
               <button
                 onClick={googleLogin}
-                className="w-[335px] xl:w-[400px] mx-auto py-2 text-bwgray font-semibold bg-white border border-bwgray rounded-md hover:bg-black text-lg flex items-center justify-center"
+                className="w-[335px] xl:w-[400px] mx-auto py-2 text-orange900 font-regular bg-white border border-graybrown400 rounded-md hover:bg-orange100 text-lg flex items-center justify-center"
               >
                 <img
                   src="https://brainwrite-assets.s3.amazonaws.com/google-icon.svg"
@@ -207,10 +207,10 @@ const Signup = () => {
           </div>
           <div className="w-[335px] xl:w-[400px] mx-auto relative mt-6">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-bwgray"></div>
+              <div className="w-full border-t border-graybrown400"></div>
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white text-bwdblue font-bold">OR</span>
+              <span className="px-2 bg-white text-orange900 font-bold">OR</span>
             </div>
           </div>
           <form
@@ -225,7 +225,7 @@ const Signup = () => {
                 id="fullName"
                 name="fullName"
                 placeholder="Full Name"
-                className="w-full px-3 py-2 mt-1 border border-bwgray rounded focus:outline-none focus:ring-bwblue focus:border-bwblue font-medium placeholder-bwgray"
+                className="w-full px-3 py-2 mt-1 border border-graybrown400 rounded focus:outline-none focus:ring-orange500 focus:border-orange500 font-medium placeholder-graybrown400 text-orange900"
                 onChange={handleChange}
               />
             </div>
@@ -238,7 +238,7 @@ const Signup = () => {
                 <img
                   src="https://brainwrite-assets.s3.amazonaws.com/email-icon.svg"
                   alt="Email icon"
-                  className="w-5 h-5 text-bwgray"
+                  className="w-5 h-5"
                 />
               </div>
               <input
@@ -246,7 +246,7 @@ const Signup = () => {
                 name="email"
                 type="email"
                 placeholder="Email address"
-                className="w-full px-10 py-2 mt-1 border border-bwgray rounded focus:outline-none focus:ring-bwblue focus:border-bwblue font-medium placeholder-bwgray"
+                className="w-full px-10 py-2 mt-1 border border-graybrown400 rounded focus:outline-none focus:ring-orange500 focus:border-orange500 font-medium placeholder-graybrown400 text-orange900"
                 onChange={handleChange}
               />
             </div>
@@ -258,7 +258,7 @@ const Signup = () => {
                 <img
                   src="https://brainwrite-assets.s3.amazonaws.com/Vector.svg"
                   alt="Password icon"
-                  className="w-5 h-5 text-gray-400"
+                  className="w-5 h-5"
                 />
               </div>
               <input
@@ -266,7 +266,7 @@ const Signup = () => {
                 name="password"
                 type="password"
                 placeholder="Password"
-                className="w-full px-10 py-2 mt-1 border border-bwgray rounded focus:outline-none focus:ring-bwblue focus:border-bwblue font-medium placeholder-bwgray"
+                className="w-full px-10 py-2 mt-1 border border-graybrown400 rounded focus:outline-none focus:ring-orange500 focus:border-orange500 font-medium placeholder-graybrown400 text-orange900"
                 onChange={handleChange}
                 value={formData.password}
               />
@@ -278,10 +278,10 @@ const Signup = () => {
                 )}`}
                 style={{ width: `${(passwordStrength + 1) * 20}%` }}
               ></div>
-              <p className="text-xs text-gray-600 mt-1">
+              <p className="text-xs text-orange900 mt-1">
                 {getPasswordStrengthLabel(passwordStrength)}
               </p>
-              <ul className="text-xs text-gray-600 mt-1">
+              <ul className="text-xs text-orange900 mt-1">
                 {!passwordRequirements.hasUpperCase && (
                   <li>At least one uppercase letter</li>
                 )}
@@ -307,7 +307,7 @@ const Signup = () => {
                 <img
                   src="https://brainwrite-assets.s3.amazonaws.com/Vector.svg"
                   alt="Confirm Password icon"
-                  className="w-5 h-5 text-gray-400"
+                  className="w-5 h-5"
                 />
               </div>
               <input
@@ -315,7 +315,7 @@ const Signup = () => {
                 name="confirmPassword"
                 type="password"
                 placeholder="Confirm Password"
-                className="w-full px-10 py-2 mt-1 border border-bwgray rounded focus:outline-none focus:ring-bwblue focus:border-bwblue font-medium placeholder-bwgray"
+                className="w-full px-10 py-2 mt-1 border border-graybrown400 rounded focus:outline-none focus:ring-orange500 focus:border-orange500 font-medium placeholder-graybrown400 text-orange900"
                 onChange={handleChange}
                 value={formData.confirmPassword}
               />
@@ -330,11 +330,11 @@ const Signup = () => {
                   id="remember_me"
                   name="remember_me"
                   type="checkbox"
-                  className="w-4 h-4 text-bwdblue border-black focus:ring-bwblue"
+                  className="w-4 h-4 checked:bg-orange500 border-orange900 focus:ring-orange500"
                 />
                 <label
                   htmlFor="remember_me"
-                  className="block ml-2 text-sm text-bwdblue"
+                  className="block ml-2 text-xs text-orange900"
                 >
                   Remember me
                 </label>
@@ -343,19 +343,19 @@ const Signup = () => {
             <div>
               <button
                 type="submit"
-                className="w-full px-4 py-3 text-white bg-bwblue rounded-3xl hover:bg-bwblue focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-bwblue font-semibold"
+                className="w-full px-4 py-3 text-white bg-orange500 rounded-3xl hover:bg-orange300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-bwblue font-semibold"
               >
                 Continue
               </button>
             </div>
           </form>
           <div className="mt-4 text-center mb-10">
-            <span className="text-bwgray text-xs">
+            <span className="text-orange900 text-xs">
               Already have an account?{" "}
             </span>
             <button
               type="button"
-              className="font-medium text-bwblue underline hover:text-bwdblue focus:outline-none text-xs"
+              className="font-medium text-orange500 underline hover:text-orange300 focus:outline-none text-xs"
               onClick={handleSignInClick}
             >
               Sign In
