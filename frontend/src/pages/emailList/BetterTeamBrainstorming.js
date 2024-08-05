@@ -25,7 +25,7 @@ const BetterTeamBrainstorming = ({ onGetStartedClick }) => {
               </p>
             </div>
             <div
-              className="font-semibold text-white mt-6 px-20 py-4 bg-orange500 rounded-full hover:bg-cyan-700 cursor-pointer hidden lg:block"
+              className="font-semibold text-white mt-6 px-20 py-4 bg-orange500 rounded-full hover:bg-orange300 cursor-pointer hidden lg:block"
               // className="font-semibold text-bwblue mt-12 px-[7vw] py-[2vh] bg-white rounded-xl hover:bg-cyan-700 cursor-pointer hidden lg:block"
               onClick={onGetStartedClick}
             >
@@ -34,7 +34,7 @@ const BetterTeamBrainstorming = ({ onGetStartedClick }) => {
           </div>
           <div className="mt-10 lg:mt-0 p-[5%] rounded-3xl w-full  hidden lg:block">
             <video
-              className="w-full h-auto object-cover w-[30rem] rounded-full "
+              className="w-full h-auto object-cover rounded-full "
               src="https://brainwrite-assets.s3.amazonaws.com/landing-page-animation.mov"
               loop
               autoPlay
