@@ -52,7 +52,7 @@ const TimelineElement = ({
 
 const WhatIsBrainwriting = () => {
   return (
-    <div className="flex flex-col items-center justify-start min-h-screen w-full text-center bg-gradient-to-b to-[#0D2A4F] from-[#FFFFFF] p-2 pt-1">
+    <div className="flex flex-col items-center justify-start min-h-screen w-full text-center bg-gradient-to-b to-orange500 from-[#FFFFFF] p-2 pt-1">
       <h1 className="text-3xl xl:text-xlheader lg:text-lgheader md:text-4xl sm:text-3xl text-orange900 font-normal mt-2 mb-20 sm:mb-12">
         Leverage your team’s abilities <br className="hidden lg:block" />
         with
@@ -76,7 +76,7 @@ const WhatIsBrainwriting = () => {
             </div>
           </div>
           {/* horizontal timeline: */}
-          <div className="flex hidden lg:block xl:block mb-20">
+          <div className="hidden lg:block xl:block mb-20">
             <div className="flex flex-col items-center w-full">
               <div className="flex items-center w-full justify-center mt-[2vw]">
                 <div className="relative flex items-center justify-between w-full max-w-[80vw]">
@@ -119,7 +119,7 @@ const WhatIsBrainwriting = () => {
             </div>
           </div>
           {/* vertical timeline: */}
-          <div className="block sm:block md:block lg:hidden flex flex-col items-center w-full mb-[6vh]">
+          <div className="block sm:block md:block lg:hidden flex-col items-center w-full mb-[6vh]">
             <div className="flex items-center w-full justify-center mt-[2vw]">
               <div className="relative flex items-center justify-center w-full max-w-[80vw]">
                 <img
