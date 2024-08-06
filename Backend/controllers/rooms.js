@@ -99,6 +99,10 @@ export const startRoom = async (req, res) => {
       const userInfo = await User.findOne({ _id });
       userInfo.currentRoom = roomCode;
       await userInfo.save();
+      const currentTime = Date.now();
+
+      const endTime = currentTime + req.body.settings.timePerRound * 60 * 1000;
+
       const newSession = new ActiveSession({
         roomCode,
         ideas: [],
@@ -106,6 +110,9 @@ export const startRoom = async (req, res) => {
         settings: room.settings,
         createdAt: new Date(),
         participants: room.participants,
+        endTime,
+        totalRounds: room.participants.length,
+        sessionQuestion: req.body.sessionQuestion,
       });
 
       await newSession.save();
