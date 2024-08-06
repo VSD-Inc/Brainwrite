@@ -56,6 +56,9 @@ const activeSessionSchema = new mongoose.Schema({
     of: participantSchema,
     default: {},
   },
+  endTime: { type: Date, default: Date.now },
+  sessionQuestion: { type: String, default: "" },
+  totalRounds: { type: Number, default: 0 },
 });
 
 const ActiveSession = mongoose.model("ActiveSession", activeSessionSchema);
