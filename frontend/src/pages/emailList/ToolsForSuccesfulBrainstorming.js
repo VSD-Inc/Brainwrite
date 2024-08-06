@@ -25,7 +25,7 @@ const ListItem = ({ imgUrl, HeaderText, pText }) => {
 
 const ToolsForSuccesfulBrainstorming = () => {
   return (
-    <div className="mt-[5vw] bg-gradient-to-b from-[#FFFFFF] to-[#FFCDAA] w-full flex flex-col items-center py-8 min-h-screen">
+    <div className="mt-[5vw] bg-gradient-to-b from-orange100 to-white w-full flex flex-col items-center py-8 min-h-screen">
       <div className="text-orange900 flex flex-col items-center align-start xl:mb-[2vw] lg:mb-[1.5vw] md:mb-[1vw] sm:mb-[0.5vw] mb-[1vw] w-full text-center">
         <h1 className="text-orange900 leading-[2.5rem] text-3xl xl:text-xlheader lg:text-lgheader md:text-4xl sm:text-3xl font-poppins mx-[15vw] xl:mb-[4vw] lg:mb-[1.5vw] md:mb-[1vw] sm:mb-[0.5vw] mb-[8vw]">
           Our Tools for {""}
@@ -39,28 +39,28 @@ const ToolsForSuccesfulBrainstorming = () => {
       <div className="flex flex-wrap gap-[8vw] md:gap-0 lg:gap-0 xl:gap-0 xl:mx-[15vw] lg:mx-[12vw] md:mx-[10vw] sm:mx-[8vw] mx-[5vw] justify-center items-center">
         <div className="w-full sm:w-full md:w-1/2 lg:w-1/2 xl:w-1/2 p-0 ">
           <ListItem
-            imgUrl="https://brainwrite-assets.s3.amazonaws.com/person-icon.svg"
+            imgUrl="https://brainwrite-assets.s3.amazonaws.com/anon-orange.svg"
             HeaderText="Anonymity"
             pText="Foster open expression without fear of judgment."
           />
         </div>
         <div className="w-full sm:w-full md:w-1/2 lg:w-1/2 xl:w-1/2 p-0">
           <ListItem
-            imgUrl="https://brainwrite-assets.s3.amazonaws.com/toggle-icon.svg"
+            imgUrl="https://brainwrite-assets.s3.amazonaws.com/cust-oran.svg"
             HeaderText="Customizability"
             pText="Tailor the experience to your team’s needs."
           />
         </div>
         <div className="w-full sm:w-full md:w-1/2 lg:w-1/2 xl:w-1/2 p-0">
           <ListItem
-            imgUrl="https://brainwrite-assets.s3.amazonaws.com/folder-icon.svg"
+            imgUrl="https://brainwrite-assets.s3.amazonaws.com/org-oran.svg"
             HeaderText="Organization"
             pText="Unbiased voting followed by collaborative categorization."
           />
         </div>
         <div className="w-full sm:w-full md:w-1/2 lg:w-1/2 xl:w-1/2 p-0">
           <ListItem
-            imgUrl="https://brainwrite-assets.s3.amazonaws.com/eye-icon.svg"
+            imgUrl="https://brainwrite-assets.s3.amazonaws.com/focus-oran.svg"
             HeaderText="Focus"
             pText="Structured processes to maintain direction and productivity."
           />

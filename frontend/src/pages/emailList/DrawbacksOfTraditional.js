@@ -59,21 +59,21 @@ const DrawbacksOfTraditional = () => {
         <div className="flex flex-col xl:flex-row justify-center xl:space-x-[9vw] lg:space-x-[0vw] md:space-x-[0vw] sm:space-x-[0vw] gap-[4vw] mx-[3vw] xl:mx-[15vw] lg:mx-[10vw] md:mx-[8vw] sm:mx-[5vw] mt-[3vw] items-stretch">
           <div className="flex flex-col items-start justify-between h-full mb-6 xl:mb-0 lg:mb-0 md:mb-0 sm:mb-0 ">
             <ListItem
-              imgUrl="https://brainwrite-assets.s3.amazonaws.com/Group+85.svg"
+              imgUrl="https://brainwrite-assets.s3.amazonaws.com/poor-structure-orange.svg"
               HeaderText="Poor Structure"
               pText="Traditional brainstorming sessions often lack structure, leading to distractions, overlooked ideas, and poor follow-through, reducing overall productivity."
             />
           </div>
           <div className="flex flex-col items-start justify-between h-full mb-6 xl:mb-0 lg:mb-0 md:mb-0 sm:mb-0">
             <ListItem
-              imgUrl="https://brainwrite-assets.s3.amazonaws.com/Group+123.svg"
+              imgUrl="https://brainwrite-assets.s3.amazonaws.com/dominant-voices-orange.svg"
               HeaderText="Dominant Voices"
               pText="Dominant voices can overshadow shy and diverse perspectives, stifling a full spectrum of ideas and limiting creativity in brainstorming sessions."
             />
           </div>
           <div className="flex flex-col items-start justify-between h-full">
             <ListItem
-              imgUrl="https://brainwrite-assets.s3.amazonaws.com/Group+124.svg"
+              imgUrl="https://brainwrite-assets.s3.amazonaws.com/groupthink-orange.svg"
               HeaderText="Groupthink"
               pText="Groupthink and social proof can bias support for ideas, increasing conformity to the majority opinion and lessening innovative and valuable contributions."
             />
@@ -82,40 +82,40 @@ const DrawbacksOfTraditional = () => {
         <div>
           <div className="block sm:block md:block lg:hidden w-[80vw] sm:w-[78vw] m-10 my-20">
             <img
-              src="https://brainwrite-assets.s3.amazonaws.com/squig-condensed.svg"
-              alt=""
+              src="https://brainwrite-assets.s3.amazonaws.com/orange-squiggle-mobile.svg"
+              alt="divider"
               className="w-full"
             />
           </div>
 
           <div className="hidden sm:hidden md:hidden lg:block xl:w-[80vw] lg:w-[70vw] md:w-[75vw] my-12">
             <img
-              src="https://brainwrite-assets.s3.amazonaws.com/Line+4.svg"
-              alt=""
+              src="https://brainwrite-assets.s3.amazonaws.com/orange-squiggle.svg"
+              alt="divider"
               className="w-full"
             />
           </div>
         </div>
       </div>
 
-      <div className="flex flex-col xl:flex-row ] xl:gap-[0vw] lg:gap-[3vw] md:gap-[2vw] sm:gap-[1.5vw] mt-[3vw] text-orange900 lg:mx-[8vw] lg:ml-[15vw] justify-between">
+      <div className="flex flex-col xl:flex-row ] mt-[3vw] text-orange900 lg:mx-[8vw] lg:ml-[15vw]">
         <div className="mx-auto text-3xl xl:text-4xl lg:text-4xl md:text-3xl sm:text-2xl mb-[8vw]">
           <h1 className="font-normal">Advantages of {""}</h1>
           <p className="font-extrabold">Brainwriting</p>
         </div>
-        <div className="mx-10 flex-1 flex flex-col space-y-[8vw] lg:space-y-[3vw] text-left font-regular">
+        <div className="mx-10 flex-1 flex flex-col space-y-8 text-left font-regular">
           <AdvantageItem
-            imgUrl="https://brainwrite-assets.s3.amazonaws.com/blue-check.svg"
+            imgUrl="https://brainwrite-assets.s3.amazonaws.com/adv-orang-check.svg"
             title="Equal Contribution:"
             description="Anonymity ensures all voices are heard equally."
           />
           <AdvantageItem
-            imgUrl="https://brainwrite-assets.s3.amazonaws.com/blue-check.svg"
+            imgUrl="https://brainwrite-assets.s3.amazonaws.com/adv-orang-check.svg"
             title="Unbiased Evaluation:"
             description="Removes social proof, fostering unbiased idea assessment."
           />
           <AdvantageItem
-            imgUrl="https://brainwrite-assets.s3.amazonaws.com/blue-check.svg"
+            imgUrl="https://brainwrite-assets.s3.amazonaws.com/adv-orang-check.svg"
             title="Clear Follow-Through:"
             description="Robust tracking and prioritization ensure valuable ideas are implemented."
           />
