@@ -40,7 +40,7 @@ const MainFlow = () => {
       );
       setChainText(texts);
     }
-    setEndTime(data.endTime);
+    // setEndTime(data.endTime);
   };
   useEffect(() => {
     getSessionInfo();
@@ -59,9 +59,9 @@ const MainFlow = () => {
 
   useEffect(() => {
     // Fetch initial ideas when component mounts
-    // if (!roomCode || !user) {
-    //   navigate("/beginHere");
-    // }
+    if (!roomCode || !user) {
+      navigate("/beginHere");
+    }
     setUserId(user.result._id);
     socket.emit("userDetails", { userId });
 
