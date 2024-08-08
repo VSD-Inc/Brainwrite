@@ -26,7 +26,11 @@ let roomUserMap = {}; // Map to track users in each room
 const setupSocket = (server) => {
   io = new Server(server, {
     cors: {
-      origin: ["http://localhost:3000", "https://www.brainwrite.io"],
+      origin: [
+        "http://localhost:3000",
+        "https://www.brainwrite.io",
+        "https://brainwrite.io",
+      ],
       methods: ["GET", "POST"],
     },
   });

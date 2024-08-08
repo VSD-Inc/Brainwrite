@@ -29,7 +29,7 @@ const BetterTeamBrainstorming = ({ onGetStartedClick }) => {
               // className="font-semibold text-bwblue mt-12 px-[7vw] py-[2vh] bg-white rounded-xl hover:bg-cyan-700 cursor-pointer hidden lg:block"
               onClick={onGetStartedClick}
             >
-              Get started
+              Join the waitlist
             </div>
           </div>
           <div className="mt-10 lg:mt-0 p-[5%] rounded-3xl w-full  hidden lg:block">
