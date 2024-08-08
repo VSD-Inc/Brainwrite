@@ -18,6 +18,7 @@ import WaitingToStart from "./pages/WaitingToStart.js";
 import VerifyEmail from "./pages/login-signup/VerifyEmail.js";
 import VotingIntro from "./pages/productFlow/VotingIntro.js";
 import VotingRandomSampling from "./pages/productFlow/VotingRandomSampling.js";
+import SavedBoard from "./pages/productFlow/SavedBoard.js";
 
 import reducers from "./reducers/index.js";
 
@@ -47,6 +48,7 @@ const App = () => {
             path="/votingRandomSampling"
             element={<VotingRandomSampling />}
           />
+          <Route path="/savedBoard" element={<SavedBoard />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
         </Routes>
       </div>
