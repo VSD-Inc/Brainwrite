@@ -79,55 +79,165 @@ export const rotateIdeas = async (req, res) => {
  * @param {Object} res - Express response object.
  */
 const getSession = async (req, res) => {
-  console.log("Get session called");
+  // console.log("Get session called");
   if (!req.userId) {
     return res.status(400).json({ message: "Missing user info" });
   }
 
   try {
     // Find the user to get the current room
-    console.log("ID: ", req.userId);
+    // console.log("ID: ", req.userId);
     const user = await User.findById(req.userId);
     if (!user || !user.currentRoom) {
       return res.status(400).json({ message: "User not in any room" });
     }
 
     const { currentRoom } = user;
-    console.log("Room: ", currentRoom);
+    // console.log("Room: ", currentRoom);
     // Find the active session for the room
     const session = await ActiveSession.findOne({ roomCode: currentRoom });
     if (!session) {
       return res.status(400).json({ message: "Session not found" });
     }
-    console.log("Session found");
+    // console.log("Session found");
     // Find the user's idea chains
     const _id = req.userId.toString();
     if (!session.participants.has(_id)) {
-      console.log("Non-participant");
+      // console.log("Non-participant");
       return res
         .status(400)
         .json({ message: "User not a session participant" });
     }
-    console.log("Session.userIdeas: ", session.userIdeas);
+    // console.log("Session.sentIdeaChains: ", session.sentIdeaChains);
 
     // Use mongoose.Types.ObjectId to convert the string id to ObjectId
-    const userIdeas = session.userIdeas.find(
+    const sentIdeaChains = session.sentIdeaChains.find(
       (ui) => ui.userId.toString() === req.userId.toString()
     );
 
-    console.log("User ideas: ", userIdeas);
-    if (!userIdeas) {
-      console.log("No ideas found");
-      return res.status(200).json({ found: false });
+    // console.log("User ideas: ", sentIdeaChains);
+
+    // const userSubmitted = session.submittedUsers.includes(userId);
+    const roomEssentials = {
+      teamQuestion: session.teamQuestion,
+      endTime: session.endTime,
+      totalRounds: session.totalRounds,
+      currentRound: session.currentRound,
+      userSubmitted: session.submittedUsers.includes(req.userId.toString()),
+      submissionCount: session.submittedUsers.length,
+    };
+    if (!sentIdeaChains) {
+      // console.log("No ideas found");
+      return res.status(200).json({ found: false, ...roomEssentials });
     }
 
     // Send the idea chains in the response
-    console.log("Returning the actual ideaChains");
-    res.status(200).json({ found: true, ideaChains: userIdeas.ideaChains });
+    // console.log("Returning the actual ideaChains");
+    res.status(200).json({
+      found: true,
+      ideaChains: sentIdeaChains.ideaChains,
+      ...roomEssentials,
+    });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: error.message });
   }
 };
 
-export { getSession };
+const getUserChains = async (req, res) => {
+  //return res.status(500).json({ message: "locked" });
+  //UNCOMMENT ABOVE LINE TO LOCK ENDPOINT
+
+  //console.log("get UC called. Req: ", req);
+  if (!req.params.roomCode) {
+    return res.status(400).json({ message: "Missing room code" });
+  }
+  try {
+    // Find the user to get the current room
+    //console.log("Room code: ", req.userId);
+
+    // Find the active session for the room
+    const session = await ActiveSession.findOne({
+      roomCode: req.params.roomCode,
+    });
+    if (!session) {
+      return res.status(400).json({ message: "Session not found" });
+    }
+    // console.log("Session found");
+    // Find the user's idea chains
+    // console.log("participants: ", session.participants);
+    const participantsArray = Array.from(session.participants.values());
+
+    const userCurrentChains = participantsArray.map((p) => {
+      const email = p.email;
+      const u_id = p.id;
+      const sentIdeaChains = session.sentIdeaChains.find(
+        (sc) => sc.userId.toString() === u_id.toString()
+      );
+      const userChainIDs = sentIdeaChains.ideaChains.map((c) => {
+        const c_id = c._id.toString();
+        // Return only the last two characters of c_id
+        return c_id.slice(-2);
+        // const c_u_id = session.
+      });
+      return { email, userChainIDs };
+    });
+
+    // Send the idea chains in the response
+    // console.log("Returning the actual ideaChains");
+    res.status(200).json({
+      userCurrentChains,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: error.message });
+  }
+};
+
+const getVoterIdeas = async (req, res) => {
+  const userId = req.userId;
+
+  if (!userId) {
+    return res.status(400).json({ message: "Missing user info" });
+  }
+
+  try {
+    // Find the active session for the user
+    const user = await User.findById(req.userId);
+    if (!user || !user.currentRoom) {
+      return res.status(400).json({ message: "User not in any room" });
+    }
+
+    const { currentRoom } = user;
+    // console.log("Room: ", currentRoom);
+    // Find the active session for the room
+    const session = await ActiveSession.findOne({ roomCode: currentRoom });
+    if (!session) {
+      return res.status(400).json({ message: "Session not found" });
+    }
+
+    // Retrieve the user's contributions from voterIdeas
+    const voterIdeas = session.voterIdeas.get(userId.toString());
+
+    if (!voterIdeas) {
+      return res
+        .status(404)
+        .json({ message: "No contributions found for user" });
+    }
+    const participants = Array.from(session.participants.values());
+    const submissionCount = session.submittedUsers.length;
+
+    const totalParticipants = participants.length;
+    return res.status(200).json({
+      totalParticipants,
+      voterIdeas,
+      userSubmitted: session.submittedUsers.includes(userId),
+      submissionCount,
+    });
+  } catch (error) {
+    console.error("Error retrieving voter ideas:", error);
+    return res.status(500).json({ message: "Server error" });
+  }
+};
+
+export { getSession, getUserChains, getVoterIdeas };

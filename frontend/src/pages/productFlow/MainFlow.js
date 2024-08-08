@@ -1,15 +1,17 @@
 /** @format */
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import io from "socket.io-client";
+//import io from "socket.io-client";
 import Timer from "./Timer.jsx";
 import { getSession } from "../../actions/sessions.js";
 import { useDispatch } from "react-redux";
+import VotingIntro from "./VotingIntro.js";
+import socket from "../../socket.js"; // Import the shared socket instance
 
 const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
 
-const socket = io(serverUrl);
+// const socket = io(serverUrl);
 
 const MainFlow = () => {
   const [isActive, setIsActive] = useState(false);
@@ -29,7 +31,18 @@ const MainFlow = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [user, setUser] = useState(JSON.parse(localStorage.getItem("profile")));
+  const [dataLoaded, setDataLoaded] = useState(false);
+  const [teamQuestion, setTeamQuestion] = useState("");
+  const [currentRound, setCurrentRound] = useState(1);
+  const [totalRounds, setTotalRounds] = useState(0);
+  const [submitted, setSubmitted] = useState(false);
+  const [submissionCount, setSubmissionCount] = useState(0);
+  const [lastSubmissionTime, setLastSubmissionTime] = useState(0);
 
+  useEffect(() => {
+    console.log("displayedIdeas changed: ");
+    console.log(displayedIdeas);
+  }, [displayedIdeas]);
   const getSessionInfo = async () => {
     const data = await dispatch(getSession(user, navigate));
     if (data.found) {
@@ -39,8 +52,16 @@ const MainFlow = () => {
         chain.contributions.map((contribution) => contribution.ideaText)
       );
       setChainText(texts);
+      if (data.userSubmitted) {
+        setSubmitted(true);
+      }
+      setSubmissionCount(data.submissionCount);
     }
-    // setEndTime(data.endTime);
+    setEndTime(new Date(data.endTime)); // Convert endTime to a Date object
+    setTeamQuestion(data.teamQuestion);
+    setCurrentRound(data.currentRound);
+    setTotalRounds(data.totalRounds);
+    setDataLoaded(true); // Set dataLoaded to true after data is processed
   };
   useEffect(() => {
     getSessionInfo();
@@ -56,6 +77,14 @@ const MainFlow = () => {
   useEffect(() => {
     console.log("Updated chainText:", chainText);
   }, [chainText]);
+  useEffect(() => {
+    if (roomCode) {
+      console.log(`Joining room: ${roomCode}`);
+      socket.emit("joinRoom", { roomCode });
+    }
+
+    // ... other effect code
+  }, [roomCode]);
 
   useEffect(() => {
     // Fetch initial ideas when component mounts
@@ -64,6 +93,37 @@ const MainFlow = () => {
     }
     setUserId(user.result._id);
     socket.emit("userDetails", { userId });
+    socket.on("userSubmitted", (data) => {
+      setSubmissionCount(data.submissionCount);
+    });
+    // socket.on("requestFinalSubmissions", (data) => {
+    //   if (expandedCard) {
+    //     submitCurrentIdea(expandedCard);
+    //   }
+
+    //   console.log("Req final received");
+    //   console.log("Data:", data);
+    //   console.log("Displayed ideas:", displayedIdeas);
+
+    //   const ideaSubmissions = displayedIdeas.map((ideaText, index) => ({
+    //     ideaText,
+    //     chainId: chainIds[index] || "",
+    //   }));
+
+    //   console.log("Sending: ");
+    //   console.log(userId);
+    //   console.log(roomCode);
+    //   console.log(ideaSubmissions);
+
+    //   socket.emit("submitIdeas", {
+    //     userId,
+    //     roomCode,
+    //     ideaSubmissions,
+    //   });
+    // });
+    // socket.onAny((eventName, ...args) => {
+    //   console.log(`Received event: ${eventName}`, args);
+    // });
 
     socket.on("ideasRotated", (data) => {
       console.log("Rotated ideas received:");
@@ -78,33 +138,31 @@ const MainFlow = () => {
       console.log(chainText);
       console.log(endTime);
       setEndTime(data.endTime);
-      // data.ideaChains.forEach((chain, index) => {
-      //   console.log(`Idea Chain ${index + 1}:`);
-      //   chain.contributions.forEach((contribution, i) => {
-      //     console.log(`  ${i + 1}. ${contribution.ideaText}`);
-      //   });
-      // });
-
-      // setIdeaChains(data.ideaChains); // Store detailed idea chains
-      // setDisplayedIdeas(
-      //   data.ideaChains.map((chain) =>
-      //     chain.contributions
-      //       .map((contribution) => contribution.ideaText)
-      //       .join(", ")
-      //   )
-      // );
-
+      setCurrentRound(data.round);
       setIdeas(["", "", ""]); // Reset input fields
+      setDisplayedIdeas(["", "", ""]);
       setSubmittedIdeas([false, false, false]);
       setCompletedIdeas([false, false, false]);
       setExpandedCard(null);
+      setSubmitted(false);
+      setSubmissionCount(0);
     });
 
     return () => {
       socket.off("initialIdeas");
       socket.off("ideasRotated");
+      socket.off("userSubmitted");
+      socket.off("assignedContributions");
     };
-  }, [navigate, roomCode, user, userId]);
+  }, [navigate, roomCode, user, userId, displayedIdeas]);
+
+  socket.on("assignedContributions", (data) => {
+    console.log(data);
+    const voterIdeas = data?.ideas;
+    // localStorage.setItem("voterIdeas", JSON.stringify({ voterIdeas }));
+
+    navigate("/votingRandomSampling");
+  });
 
   const handleStackClick = () => {
     if (isActive) {
@@ -147,10 +205,10 @@ const MainFlow = () => {
       const newSubmittedIdeas = [...submittedIdeas];
       newSubmittedIdeas[index] = true;
       setSubmittedIdeas(newSubmittedIdeas);
-
       const newDisplayedIdeas = [...displayedIdeas];
       newDisplayedIdeas[index] = ideaText;
       setDisplayedIdeas(newDisplayedIdeas);
+      console.log("New: ", displayedIdeas);
 
       const newCompletedIdeas = [...completedIdeas];
       newCompletedIdeas[index] = true;
@@ -194,10 +252,63 @@ const MainFlow = () => {
       setIsActive(true);
     }
   };
+  const handleTimerEnd = useCallback(() => {
+    if (!submitted) {
+      const currentTime = Date.now();
+      if (currentTime - lastSubmissionTime < 5000) {
+        // Less than 5 seconds have passed
+        console.log("Please wait 5 seconds before submitting again");
+        return;
+      }
+
+      console.log(
+        "Handling timer end with these displayed ideas:",
+        displayedIdeas
+      );
+
+      if (expandedCard !== null) {
+        submitCurrentIdea(expandedCard);
+      }
+      console.log("Timer ended, submitting ideas");
+      console.log(userId);
+      console.log(displayedIdeas);
+
+      const ideaSubmissions = displayedIdeas.map((ideaText, index) => ({
+        ideaText,
+        chainId: chainIds[index] || "",
+      }));
+
+      socket.emit("submitIdeas", {
+        userId,
+        roomCode,
+        ideaSubmissions,
+      });
+      setSubmitted(true);
+      setLastSubmissionTime(currentTime);
+    }
+  }, [
+    expandedCard,
+    userId,
+    displayedIdeas,
+    chainIds,
+    roomCode,
+    submitCurrentIdea,
+    submitted,
+    lastSubmissionTime,
+  ]);
 
   // done button
   const handleDone = () => {
-    submitCurrentIdea(expandedCard);
+    const currentTime = Date.now();
+    if (currentTime - lastSubmissionTime < 5000) {
+      // Less than 5 seconds have passed
+      console.log("Please wait 5 seconds before submitting again");
+      return;
+    }
+
+    if (expandedCard) {
+      submitCurrentIdea(expandedCard);
+    }
     console.log("All ideas submitted");
     console.log(userId);
     console.log(displayedIdeas);
@@ -212,6 +323,8 @@ const MainFlow = () => {
       roomCode,
       ideaSubmissions,
     });
+    setSubmitted(true);
+    setLastSubmissionTime(currentTime);
   };
 
   const handleEdit = (index, e) => {
@@ -379,7 +492,13 @@ const MainFlow = () => {
   const cardPositions = ["", "top-5 left-5", "top-10 left-10"];
   const zIndexes = ["z-30", "z-20", "z-10"];
 
-  return (
+  return submitted ? (
+    <VotingIntro
+      preVote={false}
+      totalParticipants={totalRounds}
+      submittedParticipants={submissionCount}
+    />
+  ) : (
     <div className="">
       {/* Session question mobile */}
       <div className="md:hidden mt-14 mx-5 flex flex-col justify-center items-center">
@@ -387,26 +506,35 @@ const MainFlow = () => {
           <h1 className="font-semibold w-full text-base text-center">
             Session Question:
           </h1>
-          <p className="text-sm mt-2 text-center mx-5">
-            How can we integrate AI tools into our weekly design sprints to
-            increase productivity?
-          </p>
+          <p className="text-sm mt-2 text-center mx-5">{teamQuestion} </p>
         </div>
       </div>
 
       {/* Round and timer mobile */}
       <div className="md:hidden flex justify-between mx-5 mt-4 mb-2 text-base text-bwdgray font-semibold">
-        <p className="">Round X of Y</p>
+        <p className="">
+          Round {currentRound} of {totalRounds}
+        </p>
 
-        <div>{endTime && <Timer endTime={endTime} />}</div>
+        <div>
+          {dataLoaded && endTime && (
+            <Timer endTime={endTime} onTimerEnd={handleTimerEnd} />
+          )}
+        </div>
       </div>
 
       {/* Round and timer medium screens */}
       <div className="mx-10">
         <div className="hidden md:flex justify-between mx-auto mt-20 mb-4 text-base text-bwdgray font-semibold max-w-[800px]">
-          <p className="">Round X of Y</p>
+          <p className="">
+            Round {currentRound} of {totalRounds}
+          </p>
 
-          <div>{endTime && <Timer endTime={endTime} />}</div>
+          <div>
+            {dataLoaded && endTime && (
+              <Timer endTime={endTime} onTimerEnd={handleTimerEnd} />
+            )}
+          </div>
         </div>
       </div>
 
@@ -417,10 +545,7 @@ const MainFlow = () => {
             <h1 className="font-semibold w-full text-base text-center">
               Session Question:
             </h1>
-            <p className="text-sm mt-2 text-center mx-5">
-              How can we integrate AI tools into our weekly design sprints to
-              increase productivity?
-            </p>
+            <p className="text-sm mt-2 text-center mx-5">{teamQuestion}</p>
           </div>
         </div>
       </div>

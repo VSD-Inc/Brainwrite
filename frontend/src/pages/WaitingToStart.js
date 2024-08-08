@@ -4,15 +4,16 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom"; // Import the useNavigate hook
 import BottomBar from "../components/BottomBar.jsx";
 import "flowbite";
-import io from "socket.io-client";
+// import io from "socket.io-client";
 import { useDispatch } from "react-redux";
 import { checkAuth } from "../api/index.js";
 import { getParticipants } from "../actions/rooms.js";
+import socket from "../socket.js"; // Import the shared socket instance
 
 const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
 
 // Replace localhost:4000 with your server URL if needed
-const socket = io(serverUrl);
+// const socket = io(serverUrl);
 
 const WaitingToStart = () => {
   const dispatch = useDispatch();
@@ -72,7 +73,9 @@ const WaitingToStart = () => {
           alt="loading graphic"
           className="w-40 -mt-36"
         />
-        <p className="text-3xl font-bold mt-8 text-orange900">Waiting to start...</p>
+        <p className="text-3xl font-bold mt-8 text-orange900">
+          Waiting to start...
+        </p>
         <p className="text-base text-graybrown400 mt-3">
           Your ideas will be anonymous
         </p>
