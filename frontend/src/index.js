@@ -11,7 +11,7 @@ import store from "./reducers/store.js";
 import { Provider } from "react-redux";
 
 const googleClientID = process.env.REACT_APP_GOOGLE_CLIENT_ID.trim();
-console.log("googleClientID in index:", googleClientID);
+// console.log("googleClientID in index:", googleClientID);
 // const domain = process.env.REACT_APP_AUTH0_DOMAIN;
 // const clientId = process.env.REACT_APP_AUTH0_CLIENT_ID;
 
