@@ -24,7 +24,8 @@ jobs:
         run: |
           cd frontend
           docker build --no-cache -t vesidious/brainwrite-frontend:latest -f Dockerfile \
-            --build-arg REACT_APP_SERVER_BASE_URL='https://brainwrite.io:4000' .
+            --build-arg REACT_APP_SERVER_BASE_URL=${{secrets.REACT_APP_SERVER_BASE_URL}} \
+            --build-arg REACT_APP_GOOGLE_CLIENT_ID='${{secrets.REACT_APP_GOOGLE_CLIENT_ID}}' .
           docker images
 
       - name: Publish Image to Docker Hub
