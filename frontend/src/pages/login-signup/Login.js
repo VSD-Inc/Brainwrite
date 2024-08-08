@@ -19,6 +19,10 @@ console.log("Client ID:");
 console.log(googleClientID);
 
 const Login = () => {
+  useEffect(() => {
+    console.log("googleClientID: ", googleClientID);
+  }, [googleClientID]);
+
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
