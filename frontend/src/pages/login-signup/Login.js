@@ -206,7 +206,9 @@ const Login = () => {
             </div>
           </form>
           <div className="mt-4 text-center mb-10">
-            <span className="text-orange900 text-xs">Don't have an account? </span>
+            <span className="text-orange900 text-xs">
+              Don't have an account?{" "}
+            </span>
             <button
               type="button"
               className="font-medium text-orange500 underline hover:text-orange300 focus:outline-none text-xs"
