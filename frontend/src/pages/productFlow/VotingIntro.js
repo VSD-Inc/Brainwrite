@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 
-const VotingIntro = () => {
+const VotingIntro = ({ preVote, totalParticipants, submittedParticipants }) => {
   const votingMethods = {
     dotVoting: {
       type: "Dot Voting: 3-2-1 Approach",
@@ -18,45 +18,46 @@ const VotingIntro = () => {
   const votingMethod = "Random Sampling";
 
   const [percentage, setPercentage] = useState(0);
-  const [totalParticipants, setTotalParticipants] = useState(0);
-  const [completedParticipants, setCompletedParticipants] = useState(0);
   const [method, setMethod] = useState(votingMethods.dotVoting);
 
   useEffect(() => {
-    setCompletedParticipants(0);
-    setTotalParticipants(0);
+    setPercentage((submittedParticipants / totalParticipants) * 100);
     console.log("Percentage: ", percentage);
-  }, []);
-  useEffect(() => {
-    setPercentage((completedParticipants / totalParticipants) * 100);
-    console.log("Percentage: ", percentage);
-  }, [completedParticipants]);
+  }, [submittedParticipants, totalParticipants]);
 
   useEffect(() => {
     if (votingMethod) {
       console.log("Setting method: ", votingMethod);
       setMethod(votingMethods[votingMethod]);
     }
-
     console.log("Method: ", method);
   }, [votingMethod]);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-white mx-5 mt-5 md:mt-10">
-      <div className="w-full mx-5 max-w-[800px]">
-        <h1 className="text-base font-regular mb-2 text-center">
-          Voting Method:
-        </h1>
-        <h2 className="text-2xl font-semibold mb-6 text-center">
-          {method?.type}
-        </h2>
+      {preVote ? (
+        <div className="w-full mx-5 max-w-[800px]">
+          <h1 className="text-base font-regular mb-2 text-center">
+            Voting Method:
+          </h1>
+          <h2 className="text-2xl font-semibold mb-6 text-center">
+            {method?.type}
+          </h2>
 
-        <div className="bg-orange100 flex rounded-2xl mb-12">
-          <p className="p-5 text-base text-gray-700 items-center justify-center text-center">
-            {method?.context}
-          </p>
+          <div className="bg-orange100 flex rounded-2xl mb-12">
+            <p className="p-5 text-base text-gray-700 items-center justify-center text-center">
+              {method?.context}
+            </p>
+          </div>
         </div>
-
+      ) : (
+        <div className="w-full mx-5 max-w-[800px]">
+          <h1 className="text-xl font-bold mb-6 text-center">
+            Waiting for submissions
+          </h1>
+        </div>
+      )}
+      <div className="w-full mx-5 max-w-[800px]">
         <div className="relative w-[240px] h-auto mx-auto mb-4">
           <svg className="w-full h-full" viewBox="0 0 100 100">
             <circle
@@ -81,7 +82,7 @@ const VotingIntro = () => {
           </svg>
           <div className="absolute inset-0 flex items-center justify-center">
             <span className="text-lg font-semibold">
-              {completedParticipants} of {totalParticipants}
+              {submittedParticipants} of {totalParticipants}
             </span>
           </div>
         </div>

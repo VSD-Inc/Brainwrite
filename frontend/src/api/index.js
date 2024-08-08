@@ -60,3 +60,6 @@ export const getParticipants = (id, roomCode) => {
 export const getSession = (id) => {
   return API.get(`session/${id}/getSession`);
 };
+export const getVoterIdeas = (id) => {
+  return API.get(`session/${id}/getVoterIdeas`);
+};

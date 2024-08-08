@@ -40,11 +40,29 @@ const sentIdeaChainsSchema = new mongoose.Schema({
   },
 });
 
+const contributionDetailSchema = new mongoose.Schema({
+  contribution: {
+    type: contributionSchema,
+    required: true,
+  },
+  sentToUsers: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+  ],
+  score: {
+    type: Number,
+    default: 0,
+  },
+});
+
 const activeSessionSchema = new mongoose.Schema({
   roomCode: { type: String, required: true },
   userIdeas: [userIdeasSchema],
   sentIdeaChains: [sentIdeaChainsSchema], // New field to track sent data
-  currentRound: { type: Number, default: 0 },
+  currentRound: { type: Number, default: 1 },
   rotation: [String],
   settings: {
     type: settingSchema,
@@ -57,8 +75,29 @@ const activeSessionSchema = new mongoose.Schema({
     default: {},
   },
   endTime: { type: Date, default: Date.now },
-  sessionQuestion: { type: String, default: "" },
+  teamQuestion: { type: String, default: "" },
   totalRounds: { type: Number, default: 0 },
+  rotationInProgress: {
+    type: Boolean,
+    default: false,
+  },
+  lastRotationTimestamp: { type: Date, default: null },
+  lastSubmissionTimestamps: {
+    type: Map,
+    of: Number,
+    default: new Map(),
+  },
+  status: {
+    type: String,
+    enum: ["active", "completed"],
+    default: "active",
+  },
+  voterIdeas: {
+    type: Map,
+    of: [contributionSchema], // Using contributionSchema to define the structure of contributions
+    default: {},
+  },
+  contributionDetails: [contributionDetailSchema],
 });
 
 const ActiveSession = mongoose.model("ActiveSession", activeSessionSchema);

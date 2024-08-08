@@ -4,6 +4,7 @@ import Room from "../models/room.js";
 import User from "../models/user.js"; // Ensure you import the User model
 import ActiveSession from "../models/session.js";
 import { io } from "../sockets/sessions.js"; // Adjust the import path as needed
+import { startTimer } from "../utils/sessionUtils.js";
 
 const generateRoomCode = () => {
   const chars =
@@ -111,14 +112,18 @@ export const startRoom = async (req, res) => {
         createdAt: new Date(),
         participants: room.participants,
         endTime,
-        totalRounds: room.participants.length,
-        sessionQuestion: req.body.sessionQuestion,
+        totalRounds: participantIDs.length,
+        teamQuestion: req.body.teamQuestion,
       });
 
       await newSession.save();
 
       io.to(roomCode).emit("roomStarted");
+      const duration = endTime - Date.now();
 
+      startTimer(roomCode, duration);
+      const roomToBeDeleted = await Room.findOne({ roomCode });
+      await roomToBeDeleted.deleteOne();
       res.status(201).json(newSession);
     } else {
       res

@@ -25,7 +25,8 @@ export const makeRoom = (userInfo, navigate) => async (dispatch) => {
 };
 
 export const startRoom =
-  (userInfo, settings, roomCode, navigate) => async (dispatch) => {
+  (userInfo, settings, teamQuestion, roomCode, navigate) =>
+  async (dispatch) => {
     console.log("opening room!");
     console.log(userInfo);
     console.log(settings);
@@ -35,7 +36,7 @@ export const startRoom =
       const id = userInfo?.result?._id;
       console.log("id:");
       console.log(id);
-      const formData = { roomCode, settings };
+      const formData = { roomCode, settings, teamQuestion };
 
       console.log("FETCHING RESPONSE");
       const response = await api.startRoom(id, formData);
