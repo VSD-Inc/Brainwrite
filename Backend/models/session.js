@@ -1,13 +1,13 @@
 /** @format */
 
 import mongoose from "mongoose";
-import { settingSchema } from "./room.js";
+import { settingSchema, participantSchema } from "./room.js";
 
 // A contribution would be one idea (Or, one add-on to an idea).
 // A contribution tracks the contribution that was written, and the user who wrote it.
 const contributionSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
-  ideaText: { type: String, required: true },
+  ideaText: { type: String, default: "" },
   contributedAt: { type: Date, default: Date.now },
 });
 
@@ -40,17 +40,64 @@ const sentIdeaChainsSchema = new mongoose.Schema({
   },
 });
 
+const contributionDetailSchema = new mongoose.Schema({
+  contribution: {
+    type: contributionSchema,
+    required: true,
+  },
+  sentToUsers: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+  ],
+  score: {
+    type: Number,
+    default: 0,
+  },
+});
+
 const activeSessionSchema = new mongoose.Schema({
   roomCode: { type: String, required: true },
   userIdeas: [userIdeasSchema],
   sentIdeaChains: [sentIdeaChainsSchema], // New field to track sent data
-  currentRound: { type: Number, default: 0 },
+  currentRound: { type: Number, default: 1 },
   rotation: [String],
   settings: {
     type: settingSchema,
   },
   createdAt: { type: Date, default: Date.now },
   submittedUsers: { type: [String], default: [] },
+  participants: {
+    type: Map,
+    of: participantSchema,
+    default: {},
+  },
+  endTime: { type: Date, default: Date.now },
+  teamQuestion: { type: String, default: "" },
+  totalRounds: { type: Number, default: 0 },
+  rotationInProgress: {
+    type: Boolean,
+    default: false,
+  },
+  lastRotationTimestamp: { type: Date, default: null },
+  lastSubmissionTimestamps: {
+    type: Map,
+    of: Number,
+    default: new Map(),
+  },
+  status: {
+    type: String,
+    enum: ["active", "completed"],
+    default: "active",
+  },
+  voterIdeas: {
+    type: Map,
+    of: [contributionSchema], // Using contributionSchema to define the structure of contributions
+    default: {},
+  },
+  contributionDetails: [contributionDetailSchema],
 });
 
 const ActiveSession = mongoose.model("ActiveSession", activeSessionSchema);

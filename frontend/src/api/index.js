@@ -57,3 +57,9 @@ export const joinRoom = (id, formData) => {
 export const getParticipants = (id, roomCode) => {
   return API.get(`room/${id}/${roomCode}/getParticipants`);
 };
+export const getSession = (id) => {
+  return API.get(`session/${id}/getSession`);
+};
+export const getVoterIdeas = (id) => {
+  return API.get(`session/${id}/getVoterIdeas`);
+};
