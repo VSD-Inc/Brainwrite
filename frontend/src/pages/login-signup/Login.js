@@ -15,14 +15,8 @@ import { signin, signup, googleAuth } from "../../actions/auth";
 
 const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
 const googleClientID = `${process.env.REACT_APP_GOOGLE_CLIENT_ID}`.trim();
-console.log("Client ID:");
-console.log(googleClientID);
 
 const Login = () => {
-  useEffect(() => {
-    console.log("googleClientID: ", googleClientID);
-  }, [googleClientID]);
-
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
