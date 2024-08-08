@@ -1,19 +1,23 @@
 /** @format */
 
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom"; // Import the useNavigate hook
 import BottomBar from "../components/BottomBar.jsx";
 import "flowbite";
-import io from "socket.io-client";
-import axios from "axios";
+// import io from "socket.io-client";
 import { useDispatch } from "react-redux";
 import { checkAuth } from "../api/index.js";
 import { getParticipants } from "../actions/rooms.js";
+import socket from "../socket.js"; // Import the shared socket instance
+
+const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
 
 // Replace localhost:4000 with your server URL if needed
-const socket = io("http://localhost:4000");
+// const socket = io(serverUrl);
 
 const WaitingToStart = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate(); // Initialize useNavigate
 
   const [users, setUsers] = useState([]);
   const [roomCode, setRoomCode] = useState(
@@ -35,9 +39,15 @@ const WaitingToStart = () => {
       updateUsers();
     });
 
+    // Listen for roomStarted event and navigate to /session
+    socket.on("roomStarted", () => {
+      navigate("/session");
+    });
+
     // Cleanup on component unmount
     return () => {
       socket.off("userJoined");
+      socket.off("roomStarted");
       socket.emit("leaveRoom", { roomCode });
     };
   }, [roomCode]);
@@ -49,6 +59,7 @@ const WaitingToStart = () => {
       setUsers(participants);
     }
   };
+
   // Fetch initial users in the room from backend
   useEffect(() => {
     updateUsers();
@@ -58,12 +69,14 @@ const WaitingToStart = () => {
     <div className="w-full">
       <div className="relative flex-grow min-h-screen flex flex-col items-center justify-center">
         <img
-          src="https://brainwrite-assets.s3.amazonaws.com/loadinggraphicstatic.svg"
+          src="https://brainwrite-assets.s3.amazonaws.com/logo-orange.svg"
           alt="loading graphic"
           className="w-40 -mt-36"
         />
-        <p className="text-3xl font-bold mt-8">Waiting to start...</p>
-        <p className="text-base text-bwgray mt-3">
+        <p className="text-3xl font-bold mt-8 text-orange900">
+          Waiting to start...
+        </p>
+        <p className="text-base text-graybrown400 mt-3">
           Your ideas will be anonymous
         </p>
         <button
@@ -72,7 +85,7 @@ const WaitingToStart = () => {
           className="px-3 py-2 h-6"
         >
           <img
-            src="https://brainwrite-assets.s3.amazonaws.com/info.svg"
+            src="https://brainwrite-assets.s3.amazonaws.com/info-graybrown.svg"
             alt="info icon"
             className="mt-0 mb-20 hover:cursor-pointer"
           />
@@ -81,13 +94,13 @@ const WaitingToStart = () => {
           data-popover
           id="popover-default"
           role="tooltip"
-          className="absolute z-10 invisible inline-block w-64 text-sm text-gray-500 transition-opacity duration-300 bg-bwpblue border border-gray-200 rounded-lg drop-shadow-custom opacity-0"
+          className="absolute z-10 invisible inline-block w-64 text-sm text-gray-500 transition-opacity duration-300 bg-orange200 border border-gray-200 rounded-lg drop-shadow-custom opacity-0"
         >
-          <div className="px-2 py-2 bg-bwblue border-b border-gray-200 rounded-t-lg">
+          <div className="px-2 py-2 bg-orange500 border-b border-white rounded-t-lg">
             <h3 className="font-semibold text-white">What is Brainwriting?</h3>
           </div>
-          <div className="px-3 py-2 bg-bwpblue">
-            <p className="text-xs text-black">
+          <div className="px-3 py-2 bg-orange200">
+            <p className="text-xs text-orange900">
               Brainwriting is a method for <b>ideation</b> that is typically
               done anonymously.
               <br />
@@ -108,10 +121,10 @@ const WaitingToStart = () => {
               to discuss, <b>categorize</b>, and implement them.
             </p>
           </div>
-          <div data-popper-arrow className="bg-bwpblue pr-2"></div>
+          <div data-popper-arrow className="bg-orange200 pr-2"></div>
         </div>
         <div className="absolute bottom-20">
-          <div className="min-w-[335px] max-w-[700px] bg-gradient-to-r from-[#FEFAF6] to-[#E9F3F7] rounded drop-shadow-custom p-3 mx-10">
+          <div className="min-w-[335px] max-w-[700px] bg-orange100 rounded drop-shadow-custom p-3 mx-10">
             <div className="flex mx-5">
               <img
                 src="https://brainwrite-assets.s3.amazonaws.com/tiplightbulb.svg"
@@ -127,7 +140,7 @@ const WaitingToStart = () => {
           </div>
         </div>
         <div className="mt-10">
-          <h3 className="text-lg font-bold">Participants:</h3>
+          <h3 className="text-lg font-bold text-orange900">Participants:</h3>
           <ul>
             {users.map((user, index) => (
               <li key={index} className="text-base text-bwgray mt-3">
@@ -137,7 +150,6 @@ const WaitingToStart = () => {
           </ul>
         </div>
       </div>
-      <BottomBar className="w-full" />
     </div>
   );
 };

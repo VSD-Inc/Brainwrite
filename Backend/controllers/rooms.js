@@ -2,6 +2,9 @@
 
 import Room from "../models/room.js";
 import User from "../models/user.js"; // Ensure you import the User model
+import ActiveSession from "../models/session.js";
+import { io } from "../sockets/sessions.js"; // Adjust the import path as needed
+import { startTimer } from "../utils/sessionUtils.js";
 
 const generateRoomCode = () => {
   const chars =
@@ -13,18 +16,22 @@ const generateRoomCode = () => {
   return code;
 };
 
-export const startRoom = async (req, res) => {
+const shuffleArray = (array) => {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+};
+
+export const openRoom = async (req, res) => {
   if (!req.userId) {
     return res.json({ message: "Missing user info" });
   }
-  //console.log("User authenticated");
   const _id = req.userId;
-  //console.log(_id);
 
   try {
     const userInfo = await User.findOne({ _id });
-    //console.log("User info:");
-    //console.log(userInfo);
     const email = userInfo.email;
     const fullName = userInfo.fullName;
 
@@ -58,6 +65,8 @@ export const startRoom = async (req, res) => {
       settings: {},
       createdAt: new Date(),
     });
+    userInfo.currentRoom = roomCode;
+    await userInfo.save();
 
     await newRoom.save();
 
@@ -67,7 +76,8 @@ export const startRoom = async (req, res) => {
     res.status(500).json({ message: error });
   }
 };
-export const openRoom = async (req, res) => {
+
+export const startRoom = async (req, res) => {
   console.log("Opening room");
   if (!req.userId) {
     return res.json({ message: "Missing user info" });
@@ -78,14 +88,43 @@ export const openRoom = async (req, res) => {
   try {
     const roomCode = req.body.roomCode;
     const room = await Room.findOne({ roomCode });
+
     if (room.owner.id == _id) {
+      const participantIDs = Array.from(room.participants.keys());
+      const shuffledParticipantIDs = shuffleArray(participantIDs);
+
       room.settings = req.body.settings;
+      room.rotation = shuffledParticipantIDs;
       await room.save();
+
       const userInfo = await User.findOne({ _id });
       userInfo.currentRoom = roomCode;
       await userInfo.save();
+      const currentTime = Date.now();
 
-      res.status(201).json({ message: "Room opened" });
+      const endTime = currentTime + req.body.settings.timePerRound * 60 * 1000;
+
+      const newSession = new ActiveSession({
+        roomCode,
+        ideas: [],
+        rotation: shuffledParticipantIDs,
+        settings: room.settings,
+        createdAt: new Date(),
+        participants: room.participants,
+        endTime,
+        totalRounds: participantIDs.length,
+        teamQuestion: req.body.teamQuestion,
+      });
+
+      await newSession.save();
+
+      io.to(roomCode).emit("roomStarted");
+      const duration = endTime - Date.now();
+
+      startTimer(roomCode, duration);
+      const roomToBeDeleted = await Room.findOne({ roomCode });
+      await roomToBeDeleted.deleteOne();
+      res.status(201).json(newSession);
     } else {
       res
         .status(500)
@@ -138,9 +177,10 @@ export const joinRoom = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
 export const getParticipants = async (req, res) => {
   console.log("Getting participants");
-  const userId = req.userId.toString(); // Convert userId to string
+  const userId = req.userId.toString();
   const roomCode = req.params.roomCode;
 
   try {
@@ -150,17 +190,9 @@ export const getParticipants = async (req, res) => {
     );
 
     if (!room) {
-      // console.log("Didnt find a room");
-      // console.log(roomCode);
-      // console.log(req.body);
       return res.status(404).json({ message: "Room not found" });
     }
     const participantsArray = Array.from(room.participants.values());
-    // console.log("User ID: ", userId);
-    // console.log("Participant IDs: ");
-    // participantsArray.forEach((participant) => {
-    //   console.log(participant.id);
-    // });
 
     const isParticipant = participantsArray.some(
       (participant) => participant.id === userId

@@ -6,6 +6,82 @@ import jwt from "jsonwebtoken";
 import User from "../models/user.js";
 dotenv.config();
 
+// import nodemailer from "nodemailer";
+// import crypto from "crypto";
+
+// export const signup = async (req, res) => {
+//   const { email, password, fullName } = req.body;
+//   try {
+//     const foundUser = await User.findOne({ email });
+//     if (foundUser) {
+//       return res.status(500).json({ message: "User already exists." });
+//     }
+
+//     const hashedPassword = await bcrypt.hash(password, 12);
+//     const verificationToken = crypto.randomBytes(32).toString("hex");
+
+//     const transporter = nodemailer.createTransport({
+//       service: "Gmail",
+//       auth: {
+//         user: process.env.EMAIL_USER,
+//         pass: process.env.EMAIL_PASS,
+//       },
+//     });
+
+//     const mailOptions = {
+//       from: process.env.EMAIL_USER,
+//       to: email,
+//       subject: "Email Verification",
+//       text: `Please verify your email by clicking on the following link: ${process.env.CLIENT_URL}/verify-email?token=${verificationToken}`,
+//     };
+
+//     transporter.sendMail(mailOptions, (error, info) => {
+//       if (error) {
+//         console.log(error);
+//         return res
+//           .status(500)
+//           .json({ message: "Failed to send verification email." });
+//       } else {
+//         const result = User.create({
+//           email,
+//           password: hashedPassword,
+//           fullName,
+//           google: false,
+//           currentRoom: "",
+//           isVerified: false,
+//           verificationToken,
+//         });
+//         res.status(200).json({
+//           result,
+//           message:
+//             "Signup successful! Please check your email to verify your account.",
+//         });
+//       }
+//     });
+//   } catch (error) {
+//     res.status(500).json({ message: "Internal server error." });
+//   }
+// };
+
+// export const verifyEmail = async (req, res) => {
+//   const { token } = req.query;
+//   try {
+//     const user = await User.findOne({ verificationToken: token });
+
+//     if (!user) {
+//       return res.status(400).json({ message: "Invalid or expired token." });
+//     }
+
+//     user.isVerified = true;
+//     user.verificationToken = null;
+//     await user.save();
+
+//     res.status(200).json({ message: "Email verified successfully!" });
+//   } catch (error) {
+//     res.status(500).json({ message: "Internal server error." });
+//   }
+// };
+
 export const signin = async (req, res) => {
   //console.log(req.body);
   const { email, password } = req.body;
@@ -28,7 +104,11 @@ export const signin = async (req, res) => {
       foundUser.password
     );
     //console.log("here 3");
-
+    if (foundUser.google) {
+      return res.status(500).json({
+        message: "Please sign in with google.",
+      });
+    }
     if (!isPasswordCorrect) {
       //console.log("Password wrong!!!!");
 
@@ -45,7 +125,7 @@ export const signin = async (req, res) => {
     );
     res.status(200).json({ result: foundUser, token });
   } catch (error) {
-    res.status(500).json({ message: error });
+    res.status(500).json({ message: "Internal server error." });
   }
 };
 
@@ -77,7 +157,7 @@ export const signup = async (req, res) => {
     res.status(200).json({ result, token });
   } catch (error) {
     console.log(error);
-    res.status(500).json({ message: error });
+    res.status(500).json({ message: "Internal server error." });
   }
 };
 

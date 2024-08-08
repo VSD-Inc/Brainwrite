@@ -8,12 +8,12 @@ import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
 import userRoutes from "./routes/users.js";
 import roomRoutes from "./routes/rooms.js";
+import sessionRoutes from "./routes/sessions.js";
+
 import https from "https";
 import http from "http";
-
 import fs from "fs";
-
-import { Server } from "socket.io";
+import setupSessionSocket from "./sockets/sessions.js"; // Import the socket setup
 
 dotenv.config();
 
@@ -35,13 +35,6 @@ try {
   server = http.createServer(app);
 }
 
-const io = new Server(server, {
-  cors: {
-    origin: ["http://localhost:3000", "https://www.brainwrite.io"],
-    methods: ["GET", "POST"],
-  },
-});
-
 const corsOptions = {
   origin: ["http://localhost:3000", "https://www.brainwrite.io"],
   methods: ["GET", "POST", "PUT", "DELETE"],
@@ -54,20 +47,9 @@ app.use(express.json());
 app.use(cookieParser());
 app.use("/user", userRoutes);
 app.use("/room", roomRoutes);
+app.use("/session", sessionRoutes);
 
-io.on("connection", (socket) => {
-  console.log("a user connected");
-
-  socket.on("joinRoom", ({ email, roomCode }) => {
-    console.log("JOIN ROOM SOCKET CALL");
-    socket.join(roomCode);
-    io.to(roomCode).emit("userJoined", { email });
-  });
-
-  socket.on("disconnect", () => {
-    console.log("user disconnected");
-  });
-});
+setupSessionSocket(server);
 
 app.use((error, req, res, next) => {
   const msg =

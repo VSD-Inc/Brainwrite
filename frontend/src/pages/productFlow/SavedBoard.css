@@ -1,0 +1,13 @@
+.paint-bucket-active,
+.paint-bucket-active * {
+    cursor: inherit !important;
+}
+
+.paint-bucket-active button,
+.paint-bucket-active a,
+.paint-bucket-active [role="button"],
+.paint-bucket-active input[type="submit"],
+.paint-bucket-active input[type="button"],
+.paint-bucket-active .cursor-pointer {
+    cursor: inherit !important;
+}

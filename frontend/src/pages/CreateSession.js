@@ -4,14 +4,17 @@ import React, { useState, useEffect } from "react";
 import BottomBar from "../components/BottomBar.jsx";
 import { useNavigate, useLocation } from "react-router-dom";
 import { checkUserAuth } from "../actions/auth.js";
-import { makeRoom, openRoom } from "../actions/rooms.js";
+import { makeRoom, startRoom } from "../actions/rooms.js";
 import { useDispatch } from "react-redux";
 import { checkAuth } from "../api/index.js";
-import io from "socket.io-client";
+//import io from "socket.io-client";
 import { getParticipants } from "../actions/rooms.js";
+import socket from "../socket.js"; // Import the shared socket instance
 
 import _ from "lodash";
-const socket = io("http://localhost:4000");
+const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
+
+// const socket = io(serverUrl);
 
 const CreateSession = () => {
   const navigate = useNavigate();
@@ -22,7 +25,7 @@ const CreateSession = () => {
     selectedVotingMethod: "Dot voting",
     numberOfRounds: 7,
     ideasPerRound: 3,
-    timePerRound: 5,
+    timePerRound: 1, //change back to 5
     anonymity: false,
   };
   const quickBPresetSettings = {
@@ -99,7 +102,7 @@ const CreateSession = () => {
   };
   const startPressed = () => {
     console.log("Start pressed");
-    dispatch(openRoom(user, roomSettings, roomCode, navigate));
+    dispatch(startRoom(user, roomSettings, teamQuestion, roomCode, navigate));
   };
 
   const backArrowPressed = () => {
@@ -169,26 +172,28 @@ const CreateSession = () => {
       <div className="flex justify-between">
         <div className="mt-28 ml-5 md:ml-10 w-[20px] hover:cursor-pointer">
           <img
-            src="https://brainwrite-assets.s3.amazonaws.com/backarrow.svg"
+            src="https://brainwrite-assets.s3.amazonaws.com/back-arrow-createsession.svg"
             alt="back"
             onClick={backArrowPressed}
           />
         </div>
         <div className="mr-5 md:mr-10 mt-28 w-[20px] hover:cursor-pointer">
           <img
-            src="https://brainwrite-assets.s3.amazonaws.com/settings.svg"
+            src="https://brainwrite-assets.s3.amazonaws.com/settings-icon-gray-createsession.svg"
             alt="settings"
           />
         </div>
       </div>
       <div className="flex-col justify-center mt-4 sm:mt-0">
-        <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-[#8694A7] mb-2">
+        <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-graybrown400 mb-2">
           Session ID:
         </p>
-        <h1 className="font-bold text-5xl md:text-6xl">{roomCode}</h1>
+        <h1 className="font-bold text-5xl md:text-6xl text-orange900">
+          {roomCode}
+        </h1>
         <img
           className="mx-auto mt-1"
-          src="https://brainwrite-assets.s3.amazonaws.com/orangeline.svg"
+          src="https://brainwrite-assets.s3.amazonaws.com/orangeline2.svg"
           alt="line"
         />
       </div>
@@ -197,7 +202,7 @@ const CreateSession = () => {
       <div className="flex-col justify-center mt-14 md:hidden">
         <div
           className={`hover:cursor-pointer flex justify-between mx-auto rounded-lg bg-${
-            presetSelection === 1 ? "bwpblue" : "white"
+            presetSelection === 1 ? "orange300" : "white"
           } py-3.5 my-3 max-w-[335px] drop-shadow-custom ${
             quickBIsOpen ? "hidden" : "block"
           }`}
@@ -208,7 +213,9 @@ const CreateSession = () => {
             alt="quick brainwrite"
             className="ml-4"
           />
-          <p className="text-sm font-medium mr-auto ml-4">Quick Brainwrite</p>
+          <p className="text-sm font-semibold mr-auto ml-4 text-orange900">
+            Quick Brainwrite
+          </p>
           <img
             src="https://brainwrite-assets.s3.amazonaws.com/dropdownarrow.svg"
             alt="dropdown arrow"
@@ -219,7 +226,7 @@ const CreateSession = () => {
         {/* open quick brainwrite */}
         <div
           className={`hover:cursor-pointer mx-auto rounded-lg bg-${
-            presetSelection === 1 ? "bwpblue" : "white"
+            presetSelection === 1 ? "orange300" : "white"
           } py-3 my-3 max-w-[335px] drop-shadow-custom ${
             !quickBIsOpen ? "hidden" : "block"
           }`}
@@ -231,7 +238,9 @@ const CreateSession = () => {
               alt="quick brainwrite"
               className="ml-4"
             />
-            <p className="text-sm font-medium mr-auto ml-4">Quick Brainwrite</p>
+            <p className="text-sm font-semibold mr-auto ml-4 text-orange900">
+              Quick Brainwrite
+            </p>
             <img
               src="https://brainwrite-assets.s3.amazonaws.com/dropdownarrow.svg"
               alt="dropdown arrow"
@@ -239,7 +248,7 @@ const CreateSession = () => {
             />
           </div>
           <div className="flex-col justify-center items-center">
-            <ul className="text-xs list-disc list-inside mt-4 mb-2 space-y-0 text-left ml-20">
+            <ul className="text-xs list-disc list-inside mt-4 mb-2 space-y-0 text-left ml-20 text-orange900">
               <li>Up to 6 participants</li>
               <li>3 rounds</li>
               <li>2 minutes per round</li>
@@ -248,8 +257,8 @@ const CreateSession = () => {
               <li>Dot voting</li>
             </ul>
             <div
-              className={`border-2 border-bwblue bg-${
-                presetSelection === 1 ? "white" : "bwpblue"
+              className={`border-2 border-orange500 bg-${
+                presetSelection === 1 ? "white" : "blue300"
               }/50  rounded-full h-4 w-4 mx-40`}
               id="quickBSelector"
               name="quickBSelector"
@@ -264,7 +273,7 @@ const CreateSession = () => {
         {/* closed deep brainwrite */}
         <div
           className={`hover:cursor-pointer flex justify-between mx-auto rounded-lg py-3 my-3 max-w-[335px] bg-${
-            presetSelection === 2 ? "bwpblue" : "white"
+            presetSelection === 2 ? "blue300" : "white"
           }  drop-shadow-custom ${deepBIsOpen ? "hidden" : "block"}`}
           onClick={changeDeepBState}
         >
@@ -273,7 +282,7 @@ const CreateSession = () => {
             alt="deep brainwrite"
             className="ml-4 px-1"
           />
-          <p className="text-sm font-medium mr-auto ml-4">Deep Brainwrite</p>
+          <p className="text-sm font-semibold mr-auto ml-4">Deep Brainwrite</p>
           <img
             src="https://brainwrite-assets.s3.amazonaws.com/dropdownarrow.svg"
             alt="dropdown arrow"
@@ -284,7 +293,7 @@ const CreateSession = () => {
         {/* open deep brainwrite */}
         <div
           className={`hover:cursor-pointer mx-auto rounded-lg bg-${
-            presetSelection === 2 ? "bwpblue" : "white"
+            presetSelection === 2 ? "blue300" : "white"
           }  py-3 my-3 max-w-[335px] drop-shadow-custom ${
             !deepBIsOpen ? "hidden" : "block"
           }`}
@@ -296,7 +305,9 @@ const CreateSession = () => {
               alt="deep brainwrite"
               className="ml-4 px-1"
             />
-            <p className="text-sm font-medium mr-auto ml-4">Deep Brainwrite</p>
+            <p className="text-sm font-semibold mr-auto ml-4">
+              Deep Brainwrite
+            </p>
             <img
               src="https://brainwrite-assets.s3.amazonaws.com/dropdownarrow.svg"
               alt="dropdown arrow"
@@ -304,7 +315,7 @@ const CreateSession = () => {
             />
           </div>
           <div className="flex-col justify-center items-center">
-            <ul className="text-xs list-disc list-inside mt-4 mb-2 space-y-0 text-left ml-20">
+            <ul className="text-xs list-disc list-inside mt-4 mb-2 space-y-0 text-left ml-20 text-orange900">
               <li>Up to 6 participants</li>
               <li>5 rounds</li>
               <li>5 minutes per round</li>
@@ -313,7 +324,7 @@ const CreateSession = () => {
               <li>Random sampling voting</li>
             </ul>
             <div
-              className={`border-2 border-bwblue bg-${
+              className={`border-2 border-blue500 bg-${
                 presetSelection === 2 ? "white" : "bwpblue"
               }/50 rounded-full h-4 w-4 mx-40`}
               id="deepBSelector"
@@ -385,11 +396,11 @@ const CreateSession = () => {
       {/* customize */}
       <div className="flex justify-center mt-8">
         <button
-          className="flex bg-bworange hover:bg-bwdorange text-base py-3 w-[250px] rounded-3xl font-medium justify-center items-center space-x-2"
+          className="flex bg-orange500 hover:bg-orange400 text-base text-white py-3 w-[250px] rounded-3xl font-medium justify-center items-center space-x-2"
           onClick={customizePressed}
         >
           <img
-            src="https://brainwrite-assets.s3.amazonaws.com/settings.svg"
+            src="https://brainwrite-assets.s3.amazonaws.com/settings-white-icon.svg"
             alt="settings"
             className="w-[20px]"
           />
@@ -400,7 +411,7 @@ const CreateSession = () => {
       {/* team question small/mobile */}
       <div className="flex md:hidden">
         <input
-          className="bg-bwxpblue text-base w-[335px] h-[50px] pl-6 mt-10 rounded-3xl text-left mx-auto focus:outline-bwblue"
+          className="text-base w-[335px] h-[50px] pl-6 mt-10 rounded-3xl text-left mx-auto placeholder-graybrown400 text-orange900 focus:border-blue500"
           id="team-question"
           type="text"
           placeholder="Enter your question for the team..."
@@ -412,7 +423,7 @@ const CreateSession = () => {
       {/* start button small/mobile */}
       <div className="flex justify-center md:hidden">
         <button
-          className="bg-bwblue hover:bg-bwdblue mt-10 rounded-2xl text-base text-justify-center text-items-center text-white font-medium px-12 py-3 mb-20 hover:cursor-pointer"
+          className="bg-orange100 hover:bg-orange500 hover:text-white mt-10 rounded-2xl text-base text-justify-center text-items-center text-orange800 font-medium px-12 py-3 mb-20 hover:cursor-pointer"
           onClick={startPressed}
         >
           Start
@@ -424,7 +435,7 @@ const CreateSession = () => {
         <div className="hidden md:flex justify-center mt-8">
           <div>
             <input
-              className="bg-bwxpblue border-2 border-bwdblue/5 text-base py-3 w-[60vw] pl-6 mr-32 lg:mr-16 xl:mr-0 rounded-3xl text-left focus:outline-bwblue"
+              className="border-2 border-graybrown400 placeholder-graybrown400 text-orange900 text-base py-3 w-[60vw] pl-6 mr-36 lg:mr-16 xl:mr-0 rounded-3xl text-left focus:border-blue500"
               id="team-question"
               type="text"
               placeholder="Enter your question for the team..."
@@ -436,7 +447,7 @@ const CreateSession = () => {
           {/* start button medium */}
           <div className="absolute right-16">
             <button
-              className="bg-bwblue hover:bg-bwdblue rounded-2xl text-base text-justify-center text-items-center text-white font-medium px-12 py-3 hover:cursor-pointer"
+              className="bg-orange100 hover:bg-orange500 hover:text-white rounded-2xl text-base text-justify-center text-items-center text-orange800 font-medium px-12 py-3 hover:cursor-pointer"
               onClick={startPressed}
             >
               Start
@@ -445,13 +456,15 @@ const CreateSession = () => {
         </div>
       </div>
       <div className="mt-10 mb-10">
-        <h3 className="text-lg font-bold">Participants:</h3>
+        <h3 className="text-lg font-bold text-orange900">Participants:</h3>
         <ul>
-          {users.map((user, index) => (
-            <li key={index} className="text-base text-bwgray mt-3">
-              {user}
-            </li>
-          ))}
+          {users
+            ? users.map((user, index) => (
+                <li key={index} className="text-base text-bwgray mt-3">
+                  {user}
+                </li>
+              ))
+            : ""}
         </ul>
       </div>
       <BottomBar />
