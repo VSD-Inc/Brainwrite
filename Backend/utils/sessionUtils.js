@@ -494,7 +494,7 @@ export const rotateIdeasUtil = async (roomCode) => {
       // io.to(roomCode).emit("sessionOver");
 
       // Update session status in the database
-      session.status = "completed";
+      session.status = "voting";
       await session.save();
 
       await setupVote(session);

@@ -162,6 +162,19 @@ const setupSocket = (server) => {
       }
     );
 
+    socket.on("ideaDragging", async (data) => {
+      console.log("ideaDragging");
+      // Broadcast the drag position to all connected clients except the one who initiated it
+      socket.broadcast.emit("ideaDragging", data);
+    });
+
+    socket.on("updateState", (data) => {
+      console.log("Received updated state:", data);
+
+      // Broadcast the updated state to all other connected clients
+      socket.broadcast.emit("updateState", data);
+    });
+
     socket.on("disconnect", () => {
       console.log("User disconnected");
       for (let userId in userSocketMap) {

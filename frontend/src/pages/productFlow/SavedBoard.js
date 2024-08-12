@@ -1,9 +1,13 @@
 /** @format */
 
-import React, { useState, useEffect, useRef, useReducer } from "react";
-import "flowbite";
+import React, { useState, useEffect, useRef } from "react";
+import { useDispatch } from "react-redux";
+import { getLeaderboard } from "../../actions/sessions.js";
+import { useNavigate } from "react-router-dom";
+import socket from "../../socket.js"; // Import the shared socket instance
 
-// Add this custom hook at the top of your file, outside the component
+// Custom hook for managing history
+// Custom hook for managing history
 function useHistory(initialState) {
   const [state, setState] = useState(initialState);
   const [history, setHistory] = useState([initialState]);
@@ -34,23 +38,34 @@ function useHistory(initialState) {
 
   return [state, push, undo, redo];
 }
-
-// Add this reducer function
+// Reducer function to handle state updates
 function reducer(state, action) {
+  let newState;
   switch (action.type) {
     case "SET_SESSION_NAME":
-      return { ...state, sessionName: action.payload };
+      newState = { ...state, sessionName: action.payload };
+      break;
     case "SET_CATEGORIES":
-      return { ...state, categories: action.payload };
+      newState = {
+        ...state,
+        categories: action.payload,
+        ideas: action.ideas || state.ideas,
+      };
+      break;
     case "ADD_CATEGORY":
-      return { ...state, categories: [...state.categories, action.payload] };
+      newState = {
+        ...state,
+        categories: [...state.categories, action.payload],
+      };
+      break;
     case "REMOVE_CATEGORY":
-      return {
+      newState = {
         ...state,
         categories: state.categories.filter((cat) => cat.id !== action.payload),
       };
+      break;
     case "UPDATE_CATEGORY":
-      return {
+      newState = {
         ...state,
         categories: state.categories.map((cat) =>
           cat.id === action.payload.id
@@ -58,23 +73,71 @@ function reducer(state, action) {
             : cat
         ),
       };
+      break;
+    case "MOVE_IDEA":
+      const { idea, sourceCategoryId, targetCategoryId } = action.payload;
+
+      newState = {
+        ...state,
+        categories: state.categories.map((category) => {
+          if (category.id === sourceCategoryId) {
+            return {
+              ...category,
+              ideas: category.ideas.filter((i) => i !== idea),
+            };
+          } else if (category.id === targetCategoryId) {
+            return {
+              ...category,
+              ideas: [...category.ideas, idea],
+            };
+          } else {
+            return category;
+          }
+        }),
+        ideas:
+          sourceCategoryId === null
+            ? state.ideas.filter((i) => i !== idea) // Removing from ideas list
+            : targetCategoryId === null
+            ? [...state.ideas, idea] // Adding to ideas list
+            : state.ideas,
+      };
+      break;
+
+    case "SET_IDEAS":
+      newState = { ...state, ideas: action.payload };
+      break;
+
     default:
-      return state;
+      newState = state;
   }
+
+  // Emit the updated state through the socket, including categories and ideas
+  if (!action.avoidFeedback) {
+    socket.emit("updateState", {
+      categories: newState.categories,
+      ideas: newState.ideas,
+    });
+  }
+
+  return newState;
 }
 
 const SavedBoard = () => {
-  // Replace existing state declarations with this:
-  const [{ sessionName, categories }, dispatch, undo, redo] = useHistory({
-    sessionName: "Name your session",
-    categories: [
-      { id: "category1", title: "", color: "bg-graybrown150", ideas: [] },
-      { id: "category2", title: "", color: "bg-graybrown150", ideas: [] },
-      { id: "category3", title: "", color: "bg-graybrown150", ideas: [] },
-    ],
-  });
-  const [selectedCategory, setSelectedCategory] = useState(null);
+  const disp = useDispatch();
+  const navigate = useNavigate();
+  const [{ sessionName, categories, ideas }, dispatch, undo, redo] = useHistory(
+    {
+      sessionName: "Name your session",
+      categories: [
+        { id: "category1", title: "", color: "bg-graybrown150", ideas: [] },
+        { id: "category2", title: "", color: "bg-graybrown150", ideas: [] },
+        { id: "category3", title: "", color: "bg-graybrown150", ideas: [] },
+      ],
+      ideas: [],
+    }
+  );
 
+  const [selectedCategory, setSelectedCategory] = useState(null);
   const [selectedColor, setSelectedColor] = useState(null);
   const [isColorSelectActive, setIsColorSelectActive] = useState(false);
   const [isPaintBucketActive, setIsPaintBucketActive] = useState(false);
@@ -86,13 +149,46 @@ const SavedBoard = () => {
   const toolbarRef = useRef(null);
   const [isEditing, setIsEditing] = useState(false);
   const [selectedColorClass, setSelectedColorClass] = useState("bg-white");
+  const [user, setUser] = useState(JSON.parse(localStorage.getItem("profile")));
+
+  const getLeaderboardDisp = async () => {
+    const data = await disp(getLeaderboard(user, navigate));
+    if (data) {
+      dispatch({ type: "SET_IDEAS", payload: data });
+    }
+  };
+
+  useEffect(() => {
+    if (!user) {
+      navigate("/login");
+    }
+    getLeaderboardDisp();
+
+    // Listen for 'updateState' event
+    socket.on("updateState", ({ categories, ideas }) => {
+      dispatch({
+        type: "SET_CATEGORIES",
+        payload: categories,
+        ideas: ideas,
+        avoidFeedback: true,
+      });
+    });
+
+    return () => {
+      socket.off("updateState");
+    };
+  }, []);
 
   const handleEditClick = () => {
     setIsEditing(true);
   };
 
   const handleNameChange = (e) => {
-    dispatch({ type: "SET_SESSION_NAME", payload: e.target.value });
+    dispatch({
+      type: "SET_SESSION_NAME",
+      payload: e.target.value,
+      ideas: ideas,
+    });
   };
 
   const handleNameSubmit = (e) => {
@@ -122,6 +218,7 @@ const SavedBoard = () => {
     dispatch({
       type: "UPDATE_CATEGORY",
       payload: { id: editingCategoryId, updates: { title: editingTitle } },
+      ideas: ideas,
     });
     setEditingCategoryId(null);
     setEditingTitle("");
@@ -148,21 +245,43 @@ const SavedBoard = () => {
       color: "bg-graybrown150",
       ideas: [],
     };
-    dispatch({ type: "ADD_CATEGORY", payload: newCategory });
+    dispatch({ type: "ADD_CATEGORY", payload: newCategory, ideas: ideas });
   };
 
-  // sets an alert before removing a category
   const removeSelectedCategory = () => {
     if (selectedCategory) {
       setShowDeleteModal(true);
     }
   };
 
-  // actually remove the category
   const confirmDeleteCategory = () => {
-    dispatch({ type: "REMOVE_CATEGORY", payload: selectedCategory });
-    setSelectedCategory(null);
-    setShowDeleteModal(false);
+    if (selectedCategory) {
+      // Find the category being deleted
+      const categoryToDelete = categories.find(
+        (cat) => cat.id === selectedCategory
+      );
+
+      if (categoryToDelete) {
+        // Add the ideas from the deleted category back to the ideas list
+        dispatch({
+          type: "SET_IDEAS",
+          payload: [...ideas, ...categoryToDelete.ideas],
+        });
+
+        // Remove the category
+        dispatch({
+          type: "REMOVE_CATEGORY",
+          payload: selectedCategory,
+          ideas: ideas,
+        });
+
+        // Reset selected category
+        setSelectedCategory(null);
+      }
+
+      // Close the delete modal
+      setShowDeleteModal(false);
+    }
   };
 
   const handleCategoryClick = (categoryId) => {
@@ -173,7 +292,6 @@ const SavedBoard = () => {
     }
   };
 
-  // unselecting a category
   const handleOutsideClick = (e) => {
     if (
       !showDeleteModal &&
@@ -200,9 +318,90 @@ const SavedBoard = () => {
       dispatch({
         type: "UPDATE_CATEGORY",
         payload: { id: categoryId, updates: { color: selectedColor } },
+        ideas: ideas,
       });
     }
   };
+
+  //////////////////////////
+  const [draggedItem, setDraggedItem] = useState(null);
+  const [draggedItemVisible, setDraggedItemVisible] = useState(true);
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragOverTarget, setDragOverTarget] = useState(null);
+  useEffect(() => {
+    console.log(draggedItemVisible);
+  }, [draggedItemVisible]);
+
+  const handleDragStart = (e, idea, source) => {
+    e.dataTransfer.setData("text/plain", JSON.stringify({ idea, source }));
+    e.dataTransfer.effectAllowed = "move";
+
+    setTimeout(() => {
+      setIsDragging(true);
+      setDraggedItem({ idea, source });
+      setDraggedItemVisible(false);
+    }, 0);
+  };
+  const handleDragEnd = (e) => {
+    if (isDragging && e.dataTransfer.dropEffect === "none") {
+      // The drag was cancelled, make the item visible again
+      setDraggedItemVisible(true);
+    }
+    setIsDragging(false);
+    setDraggedItem(null);
+  };
+
+  const handleDrop = (e, targetCategoryId) => {
+    e.preventDefault();
+    if (isDragging && draggedItem) {
+      const { idea, source } = draggedItem;
+
+      if (source !== targetCategoryId) {
+        dispatch({
+          type: "MOVE_IDEA",
+          payload: {
+            idea,
+            sourceCategoryId: source === "ideas-list" ? null : source,
+            targetCategoryId: targetCategoryId,
+          },
+        });
+      }
+    }
+    setIsDragging(false);
+    setDraggedItem(null);
+    setDraggedItemVisible(true);
+    setDragOverTarget(null);
+  };
+  const handleDropToIdeasList = (e) => {
+    e.preventDefault();
+    if (isDragging && draggedItem) {
+      const { idea, source } = draggedItem;
+      if (source !== "ideas-list") {
+        dispatch({
+          type: "MOVE_IDEA",
+          payload: {
+            idea,
+            sourceCategoryId: source,
+            targetCategoryId: null, // Moving to the ideas list
+          },
+        });
+      }
+    }
+    setIsDragging(false);
+    setDraggedItem(null);
+    setDraggedItemVisible(true);
+    setDragOverTarget(null);
+  };
+  const handleDragOver = (e, targetId) => {
+    e.preventDefault();
+    setDragOverTarget(targetId);
+  };
+
+  const handleDragLeave = () => {
+    setDragOverTarget(null);
+  };
+
+  // Color options
   const colorOptions = [
     {
       name: "",
@@ -229,7 +428,6 @@ const SavedBoard = () => {
       class: "bg-green100 border-green300 border-2",
       hoverClass: "hover:bg-green300",
     },
-    // Add more color options as needed
   ];
 
   const colorMap = {
@@ -244,17 +442,17 @@ const SavedBoard = () => {
     return () => {
       document.removeEventListener("mousedown", handleOutsideClick);
     };
-  }, [showDeleteModal]); // Add showDeleteModal to the dependency array
+  }, [showDeleteModal]);
 
   useEffect(() => {
     if (mainDivRef.current) {
       if (isPaintBucketActive && selectedColor) {
         const color = colorMap[selectedColor] || "#F2F2F2"; // Default to graybrown150 if color not found
         const svgCursor = `
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
-                        <circle cx="8" cy="8" r="7" fill="${color}" stroke="#000000" stroke-width="1"/>
-                    </svg>
-                `;
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+            <circle cx="8" cy="8" r="7" fill="${color}" stroke="#000000" stroke-width="1"/>
+          </svg>
+        `;
         const encodedSvg = encodeURIComponent(svgCursor);
         mainDivRef.current.style.cursor = `url("data:image/svg+xml,${encodedSvg}") 8 8, auto`;
       } else {
@@ -270,7 +468,7 @@ const SavedBoard = () => {
       style={{ cursor: "var(--custom-cursor, default)" }}
     >
       <div className="flex-col mt-32 w-full">
-        {/* name your session */}
+        {/* Name your session */}
         <div className="flex items-center justify-center gap-x-2">
           {isEditing ? (
             <form onSubmit={handleNameSubmit} className="flex items-center">
@@ -279,7 +477,7 @@ const SavedBoard = () => {
                 value={sessionName}
                 onChange={handleNameChange}
                 placeholder="Name your session..."
-                className="font-normal text-md text-orange900  rounded-md border-graybrown400  "
+                className="font-normal text-md text-orange900  rounded-md border-graybrown400"
                 autoFocus
               />
               <button
@@ -305,12 +503,12 @@ const SavedBoard = () => {
             </div>
           )}
         </div>
-        {/* toolbar */}
+        {/* Toolbar */}
         <div
           ref={toolbarRef}
           className="bg-orange100 py-2 px-3 rounded-lg mt-16 flex items-center justify-between mx-5"
         >
-          {/* mouse select */}
+          {/* Mouse select */}
           <button
             className="w-10 h-10 rounded-lg flex items-center justify-center"
             onClick={handleMouseSelect}
@@ -322,7 +520,7 @@ const SavedBoard = () => {
             />
           </button>
 
-          {/* color select */}
+          {/* Color select */}
           <div className="relative">
             <button
               className={`w-10 h-10 rounded-lg flex items-center justify-center ${selectedColorClass}`}
@@ -347,7 +545,8 @@ const SavedBoard = () => {
               </div>
             )}
           </div>
-          {/* plus to add another category */}
+
+          {/* Add another category */}
           <button
             className="w-10 h-10 rounded-lg flex items-center justify-center"
             onClick={addNewCategory}
@@ -358,7 +557,7 @@ const SavedBoard = () => {
             />
           </button>
 
-          {/* minus to remove category */}
+          {/* Remove category */}
           <button
             className="w-10 h-10 rounded-lg flex items-center justify-center"
             onClick={removeSelectedCategory}
@@ -369,7 +568,7 @@ const SavedBoard = () => {
             />
           </button>
 
-          {/* undo */}
+          {/* Undo */}
           <button
             className="w-10 h-10 rounded-lg flex items-center justify-center"
             onClick={undo}
@@ -379,7 +578,8 @@ const SavedBoard = () => {
               alt="Undo"
             />
           </button>
-          {/* redo */}
+
+          {/* Redo */}
           <button
             className="w-10 h-10 rounded-lg flex items-center justify-center"
             onClick={redo}
@@ -391,7 +591,7 @@ const SavedBoard = () => {
           </button>
         </div>
 
-        {/* organization of categories */}
+        {/* Categories */}
         <div ref={categoriesContainerRef}>
           {categories.map((category) => (
             <div
@@ -400,10 +600,16 @@ const SavedBoard = () => {
                 category.color
               } rounded-2xl p-5 mt-2 text-orange900 ${
                 selectedCategory === category.id
-                  ? `ring-2 ring-graybrown400 || ''}`
+                  ? `ring-2 ring-graybrown400`
                   : ""
+              } ${
+                dragOverTarget === category.id ? "ring-2 ring-orange500" : ""
               }`}
               onClick={() => handleCategoryClick(category.id)}
+              onDragOver={(e) => handleDragOver(e, category.id)}
+              onDragLeave={handleDragLeave}
+              onDrop={(e) => handleDrop(e, category.id)}
+              onDragEnd={handleDragEnd}
             >
               {editingCategoryId === category.id ? (
                 <div className="flex items-center mb-4">
@@ -460,95 +666,81 @@ const SavedBoard = () => {
               {category.ideas.map((idea, index) => (
                 <div
                   key={index}
-                  className="bg-white border border-blue700 p-3 rounded-2xl text-xs font-normal ml-1 mt-3"
+                  className={`group flex items-center gap-x-1 ${
+                    draggedItem?.idea === idea && !draggedItemVisible
+                      ? "hidden"
+                      : "block"
+                  }`}
                 >
-                  {idea}
+                  <div
+                    key={index}
+                    className={`w-full bg-white border border-blue700 p-3 rounded-xl group-hover:border-orange500 active:ring-1 active:ring-orange500 text-xs font-normal ml-1 mt-3`}
+                    draggable
+                    onDragStart={(e) => handleDragStart(e, idea, category.id)}
+                    // onDrag={(e) => handleDrag(e)}
+                    onDragEnd={handleDragEnd}
+                  >
+                    {idea.text}
+                  </div>
+                  <div className="bg-white border border-blue700 group-hover:border-orange500  p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2">
+                    +{idea.score}
+                  </div>
                 </div>
               ))}
             </div>
           ))}
         </div>
 
-        {/* ideas ranked by vote */}
-        <div className="bg-orange100 w-full h-full py-4 px-3 rounded-2xl mt-2 mb-10">
+        {/* Ideas ranked by vote */}
+        <div
+          className={`bg-orange100 w-full h-full py-4 px-3 rounded-2xl mt-2 mb-10 ${
+            dragOverTarget === "ideas-list" ? "ring-2 ring-orange500" : ""
+          }`}
+          onDragOver={(e) => handleDragOver(e, "ideas-list")}
+          onDragLeave={handleDragLeave}
+          onDrop={(e) => handleDropToIdeasList(e)}
+          onDragEnd={handleDragEnd}
+        >
+          {" "}
           <h2 className="font-semibold text-base mb-4 ">Ideas by vote</h2>
-
-          {/* shadow box */}
+          {/* Shadow box */}
           <div className="flex justify-center items-center -mx-3">
             <div className="w-full h-2 bg-orange100 drop-shadow-custom"></div>
           </div>
           <div className="flex-col bg-orange100  text-orange900 pb-12 max-h-[500px] overflow-y-auto scrollbar scrollbar-thumb-graybrown400  scrollbar-thumb-rounded-md scrollbar-w-[2px] w-full">
-            {/* idea 1 */}
-            <div className="w-full group flex items-center gap-x-1">
-              <h3 className="text-orange900 group-hover:text-orange500 font-semibold text-base">
-                01
-              </h3>
-              <div className="w-full bg-white border border-blue700 group-hover:border-orange500 active:ring-1 active:ring-orange500 p-3 rounded-2xl text-xs font-normal ml-1 mt-3 mr-2">
-                Automate repetitive tasks like generating design variations and
-                organizing assets.
+            {ideas.map((idea, index) => (
+              <div
+                key={index}
+                className={`group flex items-center gap-x-1 ${
+                  draggedItem?.idea === idea &&
+                  draggedItem?.source === "ideas-list" &&
+                  !draggedItemVisible
+                    ? "hidden"
+                    : "block"
+                  //Change to opacity if you want the gap to be visible
+                }`}
+              >
+                <h3 className="text-orange900 group-hover:text-orange500 font-semibold text-base">
+                  {String(index + 1).padStart(2, "0")}
+                </h3>
+                <div
+                  className="w-full bg-white border border-blue700 group-hover:border-orange500 active:ring-1 active:ring-orange500 p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2"
+                  draggable
+                  onDragStart={(e) => handleDragStart(e, idea, "ideas-list")}
+                  // onDrag={(e) => handleDrag(e)}
+                  onDragEnd={handleDragEnd}
+                >
+                  {idea.text}
+                </div>
+                <div className="bg-white border border-blue700 group-hover:border-orange500 active:ring-1 active:ring-orange500 p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2">
+                  +{idea.score}
+                </div>
               </div>
-            </div>
-            {/* idea 2 */}
-            <div className="group flex items-center gap-x-1">
-              <h3 className="text-orange900 group-hover:text-orange500 font-semibold text-base">
-                02
-              </h3>
-              <div className="w-full bg-white border border-blue700 group-hover:border-orange500 active:ring-1 active:ring-orange500 p-3 rounded-2xl text-xs font-normal ml-1 mt-3 mr-2">
-                Life's a beach when you're hanging with Fritz and Dee, do you
-                know what I mean?
-              </div>
-            </div>
-
-            {/* test */}
-            <div className="group flex items-center gap-x-1">
-              <h3 className="text-orange900 group-hover:text-orange500 font-semibold text-base">
-                02
-              </h3>
-              <div className="w-full bg-white border border-blue700 group-hover:border-orange500 active:ring-1 active:ring-orange500 p-3 rounded-2xl text-xs font-normal ml-1 mt-3 mr-2">
-                Life's a beach when you're hanging with Fritz and Dee, do you
-                know what I mean? Life's a beach when you're hanging with Fritz
-                and Dee, do you know what I mean?
-              </div>
-            </div>
-
-            {/* test */}
-            <div className="group flex items-center gap-x-1">
-              <h3 className="text-orange900 group-hover:text-orange500 font-semibold text-base">
-                02
-              </h3>
-              <div className="w-full bg-white border border-blue700 group-hover:border-orange500 active:ring-1 active:ring-orange500 p-3 rounded-2xl text-xs font-normal ml-1 mt-3 mr-2">
-                Life's a beach when you're hanging with Fritz and Dee, do you
-                know what I mean? Life's a beach when you're hanging with Fritz
-                and Dee, do you know what I mean?
-              </div>
-            </div>
-
-            {/* test */}
-            <div className="group flex items-center gap-x-1">
-              <h3 className="text-orange900 group-hover:text-orange500 font-semibold text-base">
-                02
-              </h3>
-              <div className="w-full bg-white border border-blue700 group-hover:border-orange500 active:ring-1 active:ring-orange500 p-3 rounded-2xl text-xs font-normal ml-1 mt-3 mr-2">
-                Life's a beach when you're hanging with Fritz and Dee, do you
-                know what I mean? Life's a beach when you're hanging with Fritz
-                and Dee, do you know what I mean?
-              </div>
-            </div>
-
-            {/* test */}
-            <div className="group flex items-center gap-x-1">
-              <h3 className="text-orange900 group-hover:text-orange500 font-semibold text-base">
-                02
-              </h3>
-              <div className="w-full bg-white border border-blue700 group-hover:border-orange500 active:ring-1 active:ring-orange500 p-3 rounded-2xl text-xs font-normal ml-1 mt-3 mr-2">
-                Life's a beach when you're hanging with Fritz and Dee, do you
-                know what I mean? Life's a beach when you're hanging with Fritz
-                and Dee, do you know what I mean?
-              </div>
-            </div>
+            ))}
           </div>
         </div>
-        {/* save to boards button */}
+
+        {/* Save to boards button */}
         <div className="flex justify-center">
           <button className="py-4 px-6 bg-orange100  hover:text-orange500 rounded-full font-semibold text-base mb-10">
             Save to boards
@@ -556,7 +748,7 @@ const SavedBoard = () => {
         </div>
       </div>
 
-      {/* deleting category alert */}
+      {/* Deleting category alert */}
       {showDeleteModal && (
         <div
           id="popup-modal"

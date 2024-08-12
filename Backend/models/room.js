@@ -1,6 +1,7 @@
 /** @format */
 
 import mongoose from "mongoose";
+// const EXPIRATION_TIME = 10; // 24 hours
 
 export const settingSchema = new mongoose.Schema({
   anonymity: {
@@ -66,6 +67,7 @@ const roomSchema = new mongoose.Schema({
   createdAt: {
     type: Date,
     default: new Date(),
+    expires: 3600, // Expiration time in seconds
   },
   id: {
     type: String,

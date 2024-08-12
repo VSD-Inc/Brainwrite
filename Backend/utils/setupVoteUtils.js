@@ -223,12 +223,45 @@ const submitVote = async (roomCode, userId, contributionIds, votes) => {
 
     await session.save();
     io.to(roomCode).emit("userSubmittedVotes", { submissionCount });
+    const everyoneSubmitted = session.rotation.every((participantId) =>
+      session.submittedUsers.includes(participantId)
+    );
+    console.log("All? ", everyoneSubmitted);
+    if (everyoneSubmitted) {
+      handleVoteEnd(roomCode);
+    }
 
     return { success: true, message: "Votes submitted successfully" };
   } catch (error) {
     console.error("Error submitting votes:", error);
     return { success: false, message: error.message };
   }
+};
+
+export const handleVoteEnd = async (roomCode) => {
+  //TODO:
+  //Session is done. We need to stop listening for submissions, and stop timer.
+  //The rest will be handled in setupVote.
+  const session = await ActiveSession.findOne({ roomCode });
+  const participants = Array.from(session.participants.values());
+  const participantIds = participants.map((p) => p.id);
+
+  console.log("Vote over");
+
+  // io.to(roomCode).emit("sessionOver");
+
+  // Update session status in the database
+  session.status = "leaderboard";
+  await session.save();
+  for (const participantId of participantIds) {
+    const socketId = userSocketMap[participantId]; // Access socketId from userSocketMap
+    if (socketId) {
+      console.log("Sending vote complete");
+      io.to(socketId).emit("voteComplete");
+    }
+  }
+
+  return { done: true };
 };
 
 export { setupVote, submitVote };

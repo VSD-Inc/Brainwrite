@@ -14,9 +14,6 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
   const [emailInput, setEmailInput] = useState("");
   const [error, setError] = useState("");
   const navigate = useNavigate();
-  useEffect(() => {
-    console.log("serverURL: ", serverUrl);
-  }, [serverUrl]);
   const postEmail = async (email) => {
     console.log("Posting email:", email);
     try {
