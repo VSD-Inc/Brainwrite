@@ -123,6 +123,9 @@ const VotingRandomSampling = () => {
       setSubmissionCount(data.submissionCount);
       console.log("New submmission count: ", submissionCount);
     });
+    socket.on("voteComplete", () => {
+      navigate("/savedboard");
+    });
 
     // socket.onAny((eventName, ...args) => {
     //   console.log(`Received event: ${eventName}`, args);
@@ -130,6 +133,7 @@ const VotingRandomSampling = () => {
 
     return () => {
       socket.off("userSubmittedVotes");
+      socket.off("voteComplete");
     };
   }, [navigate, roomCode, user, userId]);
 

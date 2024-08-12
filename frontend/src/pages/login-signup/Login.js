@@ -1,6 +1,6 @@
 /** @format */
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import BottomBar from "../../components/BottomBar.jsx";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -15,8 +15,6 @@ import { signin, signup, googleAuth } from "../../actions/auth";
 
 const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
 const googleClientID = `${process.env.REACT_APP_GOOGLE_CLIENT_ID}`.trim();
-console.log("Client ID:");
-console.log(googleClientID);
 
 const Login = () => {
   const navigate = useNavigate();
@@ -206,7 +204,9 @@ const Login = () => {
             </div>
           </form>
           <div className="mt-4 text-center mb-10">
-            <span className="text-orange900 text-xs">Don't have an account? </span>
+            <span className="text-orange900 text-xs">
+              Don't have an account?{" "}
+            </span>
             <button
               type="button"
               className="font-medium text-orange500 underline hover:text-orange300 focus:outline-none text-xs"
