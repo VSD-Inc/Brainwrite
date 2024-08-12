@@ -351,7 +351,7 @@ const SavedBoard = () => {
                             ) : (
                                 <div className="flex items-center mb-4">
                                     <h2
-                                        className={`${category.title !== ("") ? " break-words w-[90%] font-semibold text-base text-orange900" : "text-graybrown400"} cursor-pointer mr-2`}
+                                        className={`${category.title !== ("") ? " break-words max-w-[90%] font-semibold text-base text-orange900" : "text-graybrown400"} cursor-pointer mr-2`}
                                         onClick={(e) => handleEditCategoryTitle(e, category.id, category.title)}
                                     >
                                         {category.ideas.length > 0 ? category.title : (category.title || "Category title...")}
