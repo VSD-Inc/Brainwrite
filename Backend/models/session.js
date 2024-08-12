@@ -89,7 +89,7 @@ const activeSessionSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ["active", "completed"],
+    enum: ["active", "leaderboard", "voting"],
     default: "active",
   },
   voterIdeas: {

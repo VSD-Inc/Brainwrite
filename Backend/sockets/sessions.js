@@ -26,7 +26,11 @@ let roomUserMap = {}; // Map to track users in each room
 const setupSocket = (server) => {
   io = new Server(server, {
     cors: {
-      origin: ["http://localhost:3000", "https://www.brainwrite.io"],
+      origin: [
+        "http://localhost:3000",
+        "https://www.brainwrite.io",
+        "https://brainwrite.io",
+      ],
       methods: ["GET", "POST"],
     },
   });
@@ -157,6 +161,19 @@ const setupSocket = (server) => {
         submitVote(roomCode, userId, contributionIds, votes);
       }
     );
+
+    socket.on("ideaDragging", async (data) => {
+      console.log("ideaDragging");
+      // Broadcast the drag position to all connected clients except the one who initiated it
+      socket.broadcast.emit("ideaDragging", data);
+    });
+
+    socket.on("updateState", (data) => {
+      console.log("Received updated state:", data);
+
+      // Broadcast the updated state to all other connected clients
+      socket.broadcast.emit("updateState", data);
+    });
 
     socket.on("disconnect", () => {
       console.log("User disconnected");

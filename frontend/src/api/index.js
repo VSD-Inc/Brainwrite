@@ -63,3 +63,6 @@ export const getSession = (id) => {
 export const getVoterIdeas = (id) => {
   return API.get(`session/${id}/getVoterIdeas`);
 };
+export const getLeaderboard = (id) => {
+  return API.get(`session/${id}/getLeaderboard`);
+};

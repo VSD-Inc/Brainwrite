@@ -240,4 +240,47 @@ const getVoterIdeas = async (req, res) => {
   }
 };
 
-export { getSession, getUserChains, getVoterIdeas };
+const getLeaderboard = async (req, res) => {
+  const userId = req.userId;
+
+  if (!userId) {
+    return res.status(400).json({ message: "Missing user info" });
+  }
+
+  try {
+    // Find the active session for the user
+    const user = await User.findById(req.userId);
+    if (!user || !user.currentRoom) {
+      return res.status(400).json({ message: "User not in any room" });
+    }
+
+    const { currentRoom } = user;
+    // console.log("Room: ", currentRoom);
+    // Find the active session for the room
+    const session = await ActiveSession.findOne({ roomCode: currentRoom });
+    if (!session) {
+      return res.status(400).json({ message: "Session not found" });
+    }
+    if (!session.status == "leaderboard") {
+      return res.status(404).json({ message: "Vote has not ended" });
+    }
+
+    const contributionDetails = session.contributionDetails;
+
+    if (!contributionDetails) {
+      return res
+        .status(404)
+        .json({ message: "No contributions found for user" });
+    }
+
+    const data = contributionDetails.map((d) => {
+      return { text: d.contribution.ideaText, score: d.score };
+    });
+    return res.status(200).json(data);
+  } catch (error) {
+    console.error("Error retrieving voter ideas:", error);
+    return res.status(500).json({ message: "Server error" });
+  }
+};
+
+export { getSession, getUserChains, getVoterIdeas, getLeaderboard };

@@ -8,12 +8,12 @@ import { useNavigate } from "react-router-dom";
 import BottomBar from "../../components/BottomBar.jsx";
 
 const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
+console.log("serverURL: ", serverUrl);
 
 const ReadyToTransform = ({ onBackToTopClick }) => {
   const [emailInput, setEmailInput] = useState("");
   const [error, setError] = useState("");
   const navigate = useNavigate();
-
   const postEmail = async (email) => {
     console.log("Posting email:", email);
     try {
@@ -81,9 +81,7 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
   return (
     // brainwrite logo
     <div className="w-full min-h-screen flex flex-col justify-between bg-white">
-
       <div className="flex-grow flex flex-col items-center justify-center w-full text-orange900 text-center">
-
         <img
           src="https://brainwrite-assets.s3.amazonaws.com/logo-orange.svg"
           alt="Brainwrite Logo"
@@ -119,13 +117,11 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
             onKeyPress={handleKeyPress}
             className="ml-2 w-full focus:outline-none placeholder-graybrown400 text-orange900 ready-to-transform-email-input"
           />
-
         </div>
 
         {error && (
           <div className="regular text-red-500 mb-[3vw] sm:mb-[3vw] md:mb-[2.5vw] lg:mb-[2vw] xl:mb-[1.5vw] text-xs sm:text-xs ready-to-transform-error">
             {error}
-
           </div>
         )}
         {/* signup button */}
@@ -140,19 +136,15 @@ const ReadyToTransform = ({ onBackToTopClick }) => {
           className="flex justify-center rounded-lg mb-1 px-2 py-2 regular border-text-orange900/50 text-orange900/50 text-[1.8vw] hover:text-black hover:stroke-white cursor-pointer ready-to-transform-back-to-top"
           onClick={onBackToTopClick}
         >
-
           <img
             src="https://brainwrite-assets.s3.amazonaws.com/up-oran.svg"
             alt="Back to Top"
             className="mr-[0.8vw] mb-0 h-auto w-8"
           ></img>
-
         </div>
-
       </div>
 
       <BottomBar className="w-full" />
-
     </div>
   );
 };

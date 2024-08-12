@@ -36,7 +36,11 @@ try {
 }
 
 const corsOptions = {
-  origin: ["http://localhost:3000", "https://www.brainwrite.io"],
+  origin: [
+    "http://localhost:3000",
+    "https://www.brainwrite.io",
+    "https://brainwrite.io",
+  ],
   methods: ["GET", "POST", "PUT", "DELETE"],
   allowedHeaders: ["Content-Type", "Authorization"],
   credentials: true, // Allow credentials (cookies, authorization headers, etc.)

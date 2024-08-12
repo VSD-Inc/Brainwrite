@@ -29,7 +29,7 @@ const BetterTeamBrainstorming = ({ onGetStartedClick }) => {
               // className="font-semibold text-bwblue mt-12 px-[7vw] py-[2vh] bg-white rounded-xl hover:bg-cyan-700 cursor-pointer hidden lg:block"
               onClick={onGetStartedClick}
             >
-              Get started
+              Join the Waitlist
             </div>
           </div>
           <div className="mt-10 lg:mt-0 p-[5%] rounded-3xl w-full  hidden lg:block">
@@ -56,7 +56,7 @@ const BetterTeamBrainstorming = ({ onGetStartedClick }) => {
           className="font-semibold max-w-[165px] text-white mt-20 sm:mt-16 md:mt-10 mx-auto px-2 md:mx-auto sm:mx-auto py-[2vh] bg-orange500 rounded-full hover:bg-orange300 cursor-pointer block lg:hidden"
           onClick={onGetStartedClick}
         >
-          Get started
+          Join the Waitlist
         </div>
       </div>
     </div>
