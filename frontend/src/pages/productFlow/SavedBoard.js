@@ -591,51 +591,103 @@ const SavedBoard = () => {
           </button>
         </div>
 
-        {/* Categories */}
-        <div ref={categoriesContainerRef}>
-          {categories.map((category) => (
-            <div
-              key={category.id}
-              className={`flex-col ${
-                category.color
-              } rounded-2xl p-5 mt-2 text-orange900 ${
-                selectedCategory === category.id
-                  ? `ring-2 ring-graybrown400`
-                  : ""
-              } ${
-                dragOverTarget === category.id ? "ring-2 ring-orange500" : ""
-              }`}
-              onClick={() => handleCategoryClick(category.id)}
-              onDragOver={(e) => handleDragOver(e, category.id)}
-              onDragLeave={handleDragLeave}
-              onDrop={(e) => handleDrop(e, category.id)}
-              onDragEnd={handleDragEnd}
-            >
-              {editingCategoryId === category.id ? (
-                <div className="flex items-center mb-4">
-                  <input
-                    type="text"
-                    value={editingTitle}
-                    onChange={(e) => setEditingTitle(e.target.value)}
-                    onKeyDown={handleKeyDown}
-                    placeholder={
-                      category.ideas.length === 0 ? "Category title..." : ""
-                    }
-                    className="font-semibold text-base bg-transparent border-b border-graybrown400 w-40 rounded-md focus:outline-none"
-                    autoFocus
-                  />
-                  <button
-                    onClick={handleSaveCategoryTitle}
-                    className="ml-2 py-2 px-5 bg-graybrown50 border border-graybrown400 rounded-full text-orange900 hover:bg-graybrown400 hover:text-white text-xs"
-                  >
-                    Save
-                  </button>
-                  <button
-                    onClick={(e) => handleCancelEdit(e)}
-                    className="ml-2 text-xs text-graybrown400 py-2 px-0 hover:text-graybrown500"
-                  >
-                    Cancel
-                  </button>
+                {/* organization of categories */}
+                <div ref={categoriesContainerRef}>
+                    {categories.map((category) => (
+                        <div
+                            key={category.id}
+                            className={`flex-col ${category.color} rounded-2xl p-5 mt-2 text-orange900 ${selectedCategory === category.id
+                                ? `ring-2 ring-graybrown400 || ''}`
+                                : ''
+                                }`}
+                            onClick={() => handleCategoryClick(category.id)}
+                        >
+                            {editingCategoryId === category.id ? (
+                                <div className="flex items-center mb-4">
+                                    <input
+                                        type="text"
+                                        value={editingTitle}
+                                        onChange={(e) => setEditingTitle(e.target.value)}
+                                        onKeyDown={handleKeyDown}
+                                        placeholder={category.ideas.length === 0 ? "Category title..." : ""}
+                                        className="font-semibold text-base bg-transparent border-b border-graybrown400 w-40 rounded-md focus:outline-none"
+                                        autoFocus
+                                    />
+                                    <button onClick={handleSaveCategoryTitle} className="ml-2 py-2 px-5 bg-graybrown50 border border-graybrown400 rounded-full text-orange900 hover:bg-graybrown400 hover:text-white text-xs">
+                                        Save
+                                    </button>
+                                    <button onClick={(e) => handleCancelEdit(e)} className="ml-2 text-xs text-graybrown400 py-2 px-0 hover:text-graybrown500">
+                                        Cancel
+                                    </button>
+                                </div>
+                            ) : (
+                                <div className="flex items-center mb-4">
+                                    <h2
+                                        className={`${category.title !== ("") ? " break-words max-w-[90%] font-semibold text-base text-orange900" : "text-graybrown400"} cursor-pointer mr-2`}
+                                        onClick={(e) => handleEditCategoryTitle(e, category.id, category.title)}
+                                    >
+                                        {category.ideas.length > 0 ? category.title : (category.title || "Category title...")}
+                                    </h2>
+                                    <img
+                                        src="https://brainwrite-assets.s3.amazonaws.com/edit-icon-gb.svg"
+                                        alt="edit"
+                                        className="cursor-pointer"
+                                        onClick={(e) => handleEditCategoryTitle(e, category.id, category.title)}
+                                    />
+                                </div>
+                            )}
+                            {category.ideas.map((idea, index) => (
+                                <div key={index} className="bg-white border border-blue700 p-3 rounded-2xl text-xs font-normal ml-1 mt-3">
+                                    {idea}
+                                </div>
+                            ))}
+                        </div>
+                    ))}
+//         {/* Categories */}
+//         <div ref={categoriesContainerRef}>
+//           {categories.map((category) => (
+//             <div
+//               key={category.id}
+//               className={`flex-col ${
+//                 category.color
+//               } rounded-2xl p-5 mt-2 text-orange900 ${
+//                 selectedCategory === category.id
+//                   ? `ring-2 ring-graybrown400`
+//                   : ""
+//               } ${
+//                 dragOverTarget === category.id ? "ring-2 ring-orange500" : ""
+//               }`}
+//               onClick={() => handleCategoryClick(category.id)}
+//               onDragOver={(e) => handleDragOver(e, category.id)}
+//               onDragLeave={handleDragLeave}
+//               onDrop={(e) => handleDrop(e, category.id)}
+//               onDragEnd={handleDragEnd}
+//             >
+//               {editingCategoryId === category.id ? (
+//                 <div className="flex items-center mb-4">
+//                   <input
+//                     type="text"
+//                     value={editingTitle}
+//                     onChange={(e) => setEditingTitle(e.target.value)}
+//                     onKeyDown={handleKeyDown}
+//                     placeholder={
+//                       category.ideas.length === 0 ? "Category title..." : ""
+//                     }
+//                     className="font-semibold text-base bg-transparent border-b border-graybrown400 w-40 rounded-md focus:outline-none"
+//                     autoFocus
+//                   />
+//                   <button
+//                     onClick={handleSaveCategoryTitle}
+//                     className="ml-2 py-2 px-5 bg-graybrown50 border border-graybrown400 rounded-full text-orange900 hover:bg-graybrown400 hover:text-white text-xs"
+//                   >
+//                     Save
+//                   </button>
+//                   <button
+//                     onClick={(e) => handleCancelEdit(e)}
+//                     className="ml-2 text-xs text-graybrown400 py-2 px-0 hover:text-graybrown500"
+//                   >
+//                     Cancel
+//                   </button>
                 </div>
               ) : (
                 <div className="flex items-center mb-4">
