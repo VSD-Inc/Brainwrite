@@ -12,23 +12,46 @@ function BottomBar() {
         </div>
         <div className="flex items-center space-x-10">
           <div>
-            <a href="https://www.producthunt.com/posts/brainwrite-io?embed=true&utm_source=badge-featured&utm_medium=badge&utm_souce=badge-brainwrite&#0045;io" target="_blank"><img src="https://brainwrite-assets.s3.amazonaws.com/Product-Hunt.svg" alt="Brainwrite&#0046;io - Better&#0032;team&#0032;ideation | Product Hunt" className="w-[25px]" /></a>
+            <a
+              href="https://www.producthunt.com/posts/brainwrite-io?embed=true&utm_source=badge-featured&utm_medium=badge&utm_souce=badge-brainwrite&#0045;io"
+              target="_blank"
+            >
+              <img
+                src="https://brainwrite-assets.s3.amazonaws.com/Product-Hunt.svg"
+                alt="Brainwrite&#0046;io - Better&#0032;team&#0032;ideation | Product Hunt"
+                className="w-[25px]"
+              />
+            </a>
           </div>
-          <img
-            src="https://brainwrite-assets.s3.amazonaws.com/ig-icon.svg"
-            alt="Instagram"
-            className="cursor-pointer w-[20px]"
-          />
-          <img
-            src="https://brainwrite-assets.s3.amazonaws.com/x-icon.svg"
-            alt="X"
-            className="cursor-pointer w-[20px]"
-          />
-          <img
-            src="https://brainwrite-assets.s3.amazonaws.com/linkedin-icon.svg"
-            alt="LinkedIn"
-            className="cursor-pointer w-[20px]"
-          />
+          <a href="" target="_blank" rel="noopener noreferrer">
+            <img
+              src="https://brainwrite-assets.s3.amazonaws.com/ig-icon.svg"
+              alt="Instagram"
+              className="cursor-pointer w-[20px]"
+            />
+          </a>
+          <a
+            href="https://x.com/brainwriteio"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <img
+              src="https://brainwrite-assets.s3.amazonaws.com/x-icon.svg"
+              alt="X"
+              className="cursor-pointer w-[20px]"
+            />
+          </a>
+          <a
+            href="https://www.linkedin.com/company/brainwrite-io/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <img
+              src="https://brainwrite-assets.s3.amazonaws.com/linkedin-icon.svg"
+              alt="LinkedIn"
+              className="cursor-pointer w-[20px]"
+            />
+          </a>
         </div>
       </div>
     </div>

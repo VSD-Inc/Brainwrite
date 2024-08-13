@@ -5,6 +5,7 @@ import { useDispatch } from "react-redux";
 import { getLeaderboard } from "../../actions/sessions.js";
 import { useNavigate } from "react-router-dom";
 import socket from "../../socket.js"; // Import the shared socket instance
+import { checkUserAuth } from "../../actions/auth.js";
 
 // Custom hook for managing history
 // Custom hook for managing history
@@ -150,11 +151,36 @@ const SavedBoard = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [selectedColorClass, setSelectedColorClass] = useState("bg-white");
   const [user, setUser] = useState(JSON.parse(localStorage.getItem("profile")));
+  const [activeToolStatus, setActiveToolStatus] = useState("default");
+  const checkAuthStatus = async () => {
+    console.log("Checking user auth");
+    const authenticated = await disp(checkUserAuth(user, navigate));
+    if (!authenticated) {
+      navigate("/login");
+    }
+  };
+
+  useEffect(() => {
+    if (!user) {
+      console.log(!user);
+      navigate("/login");
+    } else {
+      if (user) {
+        checkAuthStatus();
+      }
+    }
+  }, []);
 
   const getLeaderboardDisp = async () => {
     const data = await disp(getLeaderboard(user, navigate));
     if (data) {
       dispatch({ type: "SET_IDEAS", payload: data });
+      // dispatch({
+      //   type: "SET_CATEGORIES",
+      //   payload: categories,
+      //   ideas: ideas,
+      //   avoidFeedback: true,
+      // });
     }
   };
 
@@ -197,6 +223,7 @@ const SavedBoard = () => {
   };
 
   const handleColorSelect = (color) => {
+    console.log("Handling color select", { color });
     setSelectedColor(color);
     setSelectedColorClass(color);
     setIsPaintBucketActive(true);
@@ -204,11 +231,25 @@ const SavedBoard = () => {
   };
 
   const toggleColorSelect = () => {
-    setIsColorSelectActive(!isColorSelectActive);
-    setIsPaintBucketActive(false);
+    const newIsColorSelectActive = !isColorSelectActive;
+    setIsColorSelectActive(newIsColorSelectActive);
+    setActiveToolStatus(newIsColorSelectActive ? "colorSelect" : "default");
+    if (newIsColorSelectActive) {
+      setIsPaintBucketActive(true);
+      if (selectedColorClass) {
+        setSelectedColor(selectedColorClass);
+      }
+    } else {
+      setIsPaintBucketActive(false);
+      setSelectedColor(null);
+    }
   };
 
   const handleEditCategoryTitle = (e, categoryId, currentTitle) => {
+    if (activeToolStatus !== "default") {
+      e.preventDefault();
+      return;
+    }
     e.stopPropagation();
     setEditingCategoryId(categoryId);
     setEditingTitle(currentTitle);
@@ -285,10 +326,10 @@ const SavedBoard = () => {
   };
 
   const handleCategoryClick = (categoryId) => {
-    if (!isPaintBucketActive) {
-      setSelectedCategory(categoryId);
-    } else if (selectedColor) {
+    if (activeToolStatus === "colorSelect" && selectedColor) {
       applyColorToCategory(categoryId);
+    } else if (activeToolStatus === "default") {
+      setSelectedCategory(categoryId);
     }
   };
 
@@ -305,16 +346,18 @@ const SavedBoard = () => {
   };
 
   const handleMouseSelect = () => {
+    setActiveToolStatus("default");
     setIsPaintBucketActive(false);
+    setIsColorSelectActive(false);
     setSelectedColor(null);
     setSelectedColorClass("bg-white");
     if (mainDivRef.current) {
-      mainDivRef.current.style.cursor = "default";
+      mainDivRef.current.style.setProperty("--custom-cursor", "default");
     }
   };
 
   const applyColorToCategory = (categoryId) => {
-    if (selectedColor && isPaintBucketActive) {
+    if (selectedColor && activeToolStatus === "colorSelect") {
       dispatch({
         type: "UPDATE_CATEGORY",
         payload: { id: categoryId, updates: { color: selectedColor } },
@@ -333,13 +376,30 @@ const SavedBoard = () => {
   }, [draggedItemVisible]);
 
   const handleDragStart = (e, idea, source) => {
+    if (activeToolStatus !== "default") {
+      e.preventDefault();
+      return;
+    }
     e.dataTransfer.setData("text/plain", JSON.stringify({ idea, source }));
     e.dataTransfer.effectAllowed = "move";
+
+    // Create a ghost image
+    const ghostElement = e.target.cloneNode(true);
+    ghostElement.style.width = `${e.target.offsetWidth}px`;
+    ghostElement.style.height = `${e.target.offsetHeight}px`;
+    ghostElement.style.opacity = "0.7";
+    ghostElement.style.position = "absolute";
+    ghostElement.style.top = "-1000px";
+    ghostElement.style.border = "2px solid #FF9000"; // orange500 color
+    document.body.appendChild(ghostElement);
+
+    e.dataTransfer.setDragImage(ghostElement, 0, 0);
 
     setTimeout(() => {
       setIsDragging(true);
       setDraggedItem({ idea, source });
       setDraggedItemVisible(false);
+      document.body.removeChild(ghostElement);
     }, 0);
   };
   const handleDragEnd = (e) => {
@@ -352,6 +412,10 @@ const SavedBoard = () => {
   };
 
   const handleDrop = (e, targetCategoryId) => {
+    if (activeToolStatus !== "default") {
+      e.preventDefault();
+      return;
+    }
     e.preventDefault();
     if (isDragging && draggedItem) {
       const { idea, source } = draggedItem;
@@ -373,6 +437,10 @@ const SavedBoard = () => {
     setDragOverTarget(null);
   };
   const handleDropToIdeasList = (e) => {
+    if (activeToolStatus !== "default") {
+      e.preventDefault();
+      return;
+    }
     e.preventDefault();
     if (isDragging && draggedItem) {
       const { idea, source } = draggedItem;
@@ -393,6 +461,10 @@ const SavedBoard = () => {
     setDragOverTarget(null);
   };
   const handleDragOver = (e, targetId) => {
+    if (activeToolStatus !== "default") {
+      e.preventDefault();
+      return;
+    }
     e.preventDefault();
     setDragOverTarget(targetId);
   };
@@ -432,9 +504,10 @@ const SavedBoard = () => {
 
   const colorMap = {
     "bg-blue100": "#EBF5FF",
-    "bg-orange100": "#FFF3EB",
+    "bg-orange200": "#FFE5CC",
     "bg-purple100": "#F8EBFF",
     "bg-graybrown150": "#F2F2F2",
+    "bg-green100": "#E6FFE6",
   };
 
   useEffect(() => {
@@ -446,30 +519,37 @@ const SavedBoard = () => {
 
   useEffect(() => {
     if (mainDivRef.current) {
-      if (isPaintBucketActive && selectedColor) {
-        const color = colorMap[selectedColor] || "#F2F2F2"; // Default to graybrown150 if color not found
+      if ((isPaintBucketActive || isColorSelectActive) && selectedColor) {
+        const color = colorMap[selectedColor] || "#F2F2F2";
+        console.log("Selected color:", selectedColor);
+        console.log("Mapped color:", color);
         const svgCursor = `
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
-            <circle cx="8" cy="8" r="7" fill="${color}" stroke="#000000" stroke-width="1"/>
-          </svg>
-        `;
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10" fill="${color}" stroke="#000000" stroke-width="2"/>
+                    </svg>
+                `;
         const encodedSvg = encodeURIComponent(svgCursor);
-        mainDivRef.current.style.cursor = `url("data:image/svg+xml,${encodedSvg}") 8 8, auto`;
+        const cursorUrl = `url("data:image/svg+xml,${encodedSvg}") 12 12, auto`;
+        console.log("SVG cursor:", svgCursor);
+        mainDivRef.current.style.setProperty("--custom-cursor", cursorUrl);
       } else {
-        mainDivRef.current.style.cursor = "default";
+        mainDivRef.current.style.setProperty("--custom-cursor", "default");
       }
     }
-  }, [isPaintBucketActive, selectedColor]);
+  }, [isPaintBucketActive, isColorSelectActive, selectedColor]);
 
   return (
     <div
       ref={mainDivRef}
-      className={`mx-5 ${isPaintBucketActive ? "paint-bucket-active" : ""}`}
+      className={`mx-5 ${
+        isPaintBucketActive || isColorSelectActive ? "custom-cursor" : ""
+      }`}
       style={{ cursor: "var(--custom-cursor, default)" }}
     >
-      <div className="flex-col mt-32 w-full">
+      {/* name your session mobile and small screens */}
+      <div className="flex-col md:flex md:flex-row md:justify-between md:gap-x-5 mt-32 w-full">
         {/* Name your session */}
-        <div className="flex items-center justify-center gap-x-2">
+        <div className="flex items-center justify-center gap-x-2 md:hidden">
           {isEditing ? (
             <form onSubmit={handleNameSubmit} className="flex items-center">
               <input
@@ -503,12 +583,13 @@ const SavedBoard = () => {
             </div>
           )}
         </div>
-        {/* Toolbar */}
+
+        {/* Toolbar mobile and small screens*/}
         <div
           ref={toolbarRef}
-          className="bg-orange100 py-2 px-3 rounded-lg mt-16 flex items-center justify-between mx-5"
+          className="bg-orange100 py-2 px-3 rounded-lg mt-16 flex items-center justify-between mx-5 md:hidden"
         >
-          {/* Mouse select */}
+          {/* Mouse select mobile */}
           <button
             className="w-10 h-10 rounded-lg flex items-center justify-center"
             onClick={handleMouseSelect}
@@ -520,7 +601,7 @@ const SavedBoard = () => {
             />
           </button>
 
-          {/* Color select */}
+          {/* Color select mobile */}
           <div className="relative">
             <button
               className={`w-10 h-10 rounded-lg flex items-center justify-center ${selectedColorClass}`}
@@ -546,7 +627,7 @@ const SavedBoard = () => {
             )}
           </div>
 
-          {/* Add another category */}
+          {/* Add another category mobile*/}
           <button
             className="w-10 h-10 rounded-lg flex items-center justify-center"
             onClick={addNewCategory}
@@ -557,7 +638,7 @@ const SavedBoard = () => {
             />
           </button>
 
-          {/* Remove category */}
+          {/* Remove category mobile */}
           <button
             className="w-10 h-10 rounded-lg flex items-center justify-center"
             onClick={removeSelectedCategory}
@@ -569,7 +650,7 @@ const SavedBoard = () => {
           </button>
 
           {/* Undo */}
-          <button
+          {/* <button
             className="w-10 h-10 rounded-lg flex items-center justify-center"
             onClick={undo}
           >
@@ -577,10 +658,10 @@ const SavedBoard = () => {
               src="https://brainwrite-assets.s3.amazonaws.com/undo.svg"
               alt="Undo"
             />
-          </button>
+          </button> */}
 
-          {/* Redo */}
-          <button
+          {/* Redo mobile */}
+          {/* <button
             className="w-10 h-10 rounded-lg flex items-center justify-center"
             onClick={redo}
           >
@@ -588,106 +669,66 @@ const SavedBoard = () => {
               src="https://brainwrite-assets.s3.amazonaws.com/redo.svg"
               alt="Redo"
             />
-          </button>
+          </button> */}
         </div>
 
-                {/* organization of categories */}
-                <div ref={categoriesContainerRef}>
-                    {categories.map((category) => (
-                        <div
-                            key={category.id}
-                            className={`flex-col ${category.color} rounded-2xl p-5 mt-2 text-orange900 ${selectedCategory === category.id
-                                ? `ring-2 ring-graybrown400 || ''}`
-                                : ''
-                                }`}
-                            onClick={() => handleCategoryClick(category.id)}
-                        >
-                            {editingCategoryId === category.id ? (
-                                <div className="flex items-center mb-4">
-                                    <input
-                                        type="text"
-                                        value={editingTitle}
-                                        onChange={(e) => setEditingTitle(e.target.value)}
-                                        onKeyDown={handleKeyDown}
-                                        placeholder={category.ideas.length === 0 ? "Category title..." : ""}
-                                        className="font-semibold text-base bg-transparent border-b border-graybrown400 w-40 rounded-md focus:outline-none"
-                                        autoFocus
-                                    />
-                                    <button onClick={handleSaveCategoryTitle} className="ml-2 py-2 px-5 bg-graybrown50 border border-graybrown400 rounded-full text-orange900 hover:bg-graybrown400 hover:text-white text-xs">
-                                        Save
-                                    </button>
-                                    <button onClick={(e) => handleCancelEdit(e)} className="ml-2 text-xs text-graybrown400 py-2 px-0 hover:text-graybrown500">
-                                        Cancel
-                                    </button>
-                                </div>
-                            ) : (
-                                <div className="flex items-center mb-4">
-                                    <h2
-                                        className={`${category.title !== ("") ? " break-words max-w-[90%] font-semibold text-base text-orange900" : "text-graybrown400"} cursor-pointer mr-2`}
-                                        onClick={(e) => handleEditCategoryTitle(e, category.id, category.title)}
-                                    >
-                                        {category.ideas.length > 0 ? category.title : (category.title || "Category title...")}
-                                    </h2>
-                                    <img
-                                        src="https://brainwrite-assets.s3.amazonaws.com/edit-icon-gb.svg"
-                                        alt="edit"
-                                        className="cursor-pointer"
-                                        onClick={(e) => handleEditCategoryTitle(e, category.id, category.title)}
-                                    />
-                                </div>
-                            )}
-                            {category.ideas.map((idea, index) => (
-                                <div key={index} className="bg-white border border-blue700 p-3 rounded-2xl text-xs font-normal ml-1 mt-3">
-                                    {idea}
-                                </div>
-                            ))}
-                        </div>
-                    ))}
-//         {/* Categories */}
-//         <div ref={categoriesContainerRef}>
-//           {categories.map((category) => (
-//             <div
-//               key={category.id}
-//               className={`flex-col ${
-//                 category.color
-//               } rounded-2xl p-5 mt-2 text-orange900 ${
-//                 selectedCategory === category.id
-//                   ? `ring-2 ring-graybrown400`
-//                   : ""
-//               } ${
-//                 dragOverTarget === category.id ? "ring-2 ring-orange500" : ""
-//               }`}
-//               onClick={() => handleCategoryClick(category.id)}
-//               onDragOver={(e) => handleDragOver(e, category.id)}
-//               onDragLeave={handleDragLeave}
-//               onDrop={(e) => handleDrop(e, category.id)}
-//               onDragEnd={handleDragEnd}
-//             >
-//               {editingCategoryId === category.id ? (
-//                 <div className="flex items-center mb-4">
-//                   <input
-//                     type="text"
-//                     value={editingTitle}
-//                     onChange={(e) => setEditingTitle(e.target.value)}
-//                     onKeyDown={handleKeyDown}
-//                     placeholder={
-//                       category.ideas.length === 0 ? "Category title..." : ""
-//                     }
-//                     className="font-semibold text-base bg-transparent border-b border-graybrown400 w-40 rounded-md focus:outline-none"
-//                     autoFocus
-//                   />
-//                   <button
-//                     onClick={handleSaveCategoryTitle}
-//                     className="ml-2 py-2 px-5 bg-graybrown50 border border-graybrown400 rounded-full text-orange900 hover:bg-graybrown400 hover:text-white text-xs"
-//                   >
-//                     Save
-//                   </button>
-//                   <button
-//                     onClick={(e) => handleCancelEdit(e)}
-//                     className="ml-2 text-xs text-graybrown400 py-2 px-0 hover:text-graybrown500"
-//                   >
-//                     Cancel
-//                   </button>
+        {/* Categories mobile and small screens */}
+        <div
+          ref={categoriesContainerRef}
+          className="block md:hidden min-w-[60%]"
+        >
+          {categories.map((category) => (
+            <div
+              key={category.id}
+              className={`flex-col ${
+                category.color
+              } rounded-2xl p-5 mt-2 text-orange900 
+                            ${
+                              selectedCategory === category.id
+                                ? `ring-2 ring-graybrown400`
+                                : ""
+                            } 
+                            ${
+                              dragOverTarget === category.id
+                                ? "ring-2 ring-orange500"
+                                : ""
+                            }
+                            ${activeToolStatus === "colorSelect" ? "" : ""}`}
+              onClick={() => handleCategoryClick(category.id)}
+              onDragOver={(e) => handleDragOver(e, category.id)}
+              onDragLeave={handleDragLeave}
+              onDrop={(e) => handleDrop(e, category.id)}
+              onDragEnd={handleDragEnd}
+              style={{
+                pointerEvents:
+                  activeToolStatus === "colorSelect" ? "auto" : "auto",
+              }}
+            >
+              {editingCategoryId === category.id ? (
+                <div className="flex items-center mb-4">
+                  <input
+                    type="text"
+                    value={editingTitle}
+                    onChange={(e) => setEditingTitle(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    placeholder={
+                      category.ideas.length === 0 ? "Category title..." : ""
+                    }
+                    className="font-semibold text-base bg-transparent border-b border-graybrown400 w-40 rounded-md focus:outline-none"
+                    autoFocus
+                  />
+                  <button
+                    onClick={handleSaveCategoryTitle}
+                    className="ml-2 py-2 px-5 bg-graybrown50 border border-graybrown400 rounded-full text-orange900 hover:bg-graybrown400 hover:text-white text-xs"
+                  >
+                    Save
+                  </button>
+                  <button
+                    onClick={(e) => handleCancelEdit(e)}
+                    className="ml-2 text-xs text-graybrown400 py-2 px-0 hover:text-graybrown500"
+                  >
+                    Cancel
+                  </button>
                 </div>
               ) : (
                 <div className="flex items-center mb-4">
@@ -726,7 +767,7 @@ const SavedBoard = () => {
                 >
                   <div
                     key={index}
-                    className={`w-full bg-white border border-blue700 p-3 rounded-xl group-hover:border-orange500 active:ring-1 active:ring-orange500 text-xs font-normal ml-1 mt-3`}
+                    className={`w-full bg-white border border-blue700 p-3 rounded-xl group-hover:border-orange500 active:ring-1 active:ring-orange500 text-xs font-normal ml-1 mt-3 overflow-hidden`}
                     draggable
                     onDragStart={(e) => handleDragStart(e, idea, category.id)}
                     // onDrag={(e) => handleDrag(e)}
@@ -745,13 +786,16 @@ const SavedBoard = () => {
 
         {/* Ideas ranked by vote */}
         <div
-          className={`bg-orange100 w-full h-full py-4 px-3 rounded-2xl mt-2 mb-10 ${
+          className={`bg-orange100 w-full h-full py-4 px-3 rounded-2xl mt-2 mb-10 md:max-w-[50%] ${
             dragOverTarget === "ideas-list" ? "ring-2 ring-orange500" : ""
           }`}
           onDragOver={(e) => handleDragOver(e, "ideas-list")}
           onDragLeave={handleDragLeave}
           onDrop={(e) => handleDropToIdeasList(e)}
           onDragEnd={handleDragEnd}
+          style={{
+            pointerEvents: activeToolStatus === "colorSelect" ? "none" : "auto",
+          }}
         >
           {" "}
           <h2 className="font-semibold text-base mb-4 ">Ideas by vote</h2>
@@ -792,11 +836,225 @@ const SavedBoard = () => {
           </div>
         </div>
 
-        {/* Save to boards button */}
-        <div className="flex justify-center">
-          <button className="py-4 px-6 bg-orange100  hover:text-orange500 rounded-full font-semibold text-base mb-10">
-            Save to boards
-          </button>
+        <div className="flex-col min-w-[50%]">
+          {/* Save to boards button small and mobile*/}
+          <div className="flex justify-center md:hidden">
+            <button className="py-4 px-6 bg-orange100 text-orange900 hover:bg-orange500 hover:text-white rounded-full font-semibold text-base mb-10">
+              Save to boards
+            </button>
+          </div>
+
+          {/* medium screen objects */}
+          <div className="w-full flex justify-between">
+            {/* Toolbar mobile and small screens*/}
+            <div
+              ref={toolbarRef}
+              className="bg-orange100 py-2 px-3 mt-2 max-h-14 rounded-lg items-center justify-between hidden md:flex"
+            >
+              {/* Mouse select md */}
+              <button
+                className="w-10 h-10 rounded-lg flex items-center justify-center"
+                onClick={handleMouseSelect}
+              >
+                <img
+                  src="https://brainwrite-assets.s3.amazonaws.com/mouse-select.svg"
+                  alt="select"
+                  className="h-[16px]"
+                />
+              </button>
+
+              {/* Color select md */}
+              <div className="relative">
+                <button
+                  className={`w-10 h-10 rounded-lg flex items-center justify-center ${selectedColorClass}`}
+                  onClick={toggleColorSelect}
+                >
+                  <img
+                    src="https://brainwrite-assets.s3.amazonaws.com/color-select.svg"
+                    alt="choose color"
+                  />
+                </button>
+                {isColorSelectActive && (
+                  <div className="absolute top-full left-0 bg-white rounded-b-lg rounded-r-lg drop-shadow-custom -mt-1">
+                    {colorOptions.map((option) => (
+                      <button
+                        key={option.name}
+                        className={`w-6 h-6 m-2 rounded-full px-2 py-2 text-left ${option.class} ${option.hoverClass}`}
+                        onClick={() => handleColorSelect(option.class)}
+                      >
+                        {option.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Add another category md*/}
+              <button
+                className="w-10 h-10 rounded-lg flex items-center justify-center"
+                onClick={addNewCategory}
+              >
+                <img
+                  src="https://brainwrite-assets.s3.amazonaws.com/plus-cat.svg"
+                  alt="Add category"
+                />
+              </button>
+
+              {/* Remove category md */}
+              <button
+                className="w-10 h-10 rounded-lg flex items-center justify-center"
+                onClick={removeSelectedCategory}
+              >
+                <img
+                  src="https://brainwrite-assets.s3.amazonaws.com/minus-cat.svg"
+                  alt="Remove category"
+                />
+              </button>
+
+              {/* Undo md */}
+              {/* <button
+                className="w-10 h-10 rounded-lg flex items-center justify-center"
+                onClick={undo}
+              >
+                <img
+                  src="https://brainwrite-assets.s3.amazonaws.com/undo.svg"
+                  alt="Undo"
+                />
+              </button> */}
+
+              {/* Redo md */}
+              {/* <button
+                className="w-10 h-10 rounded-lg flex items-center justify-center"
+                onClick={redo}
+              >
+                <img
+                  src="https://brainwrite-assets.s3.amazonaws.com/redo.svg"
+                  alt="Redo"
+                />
+              </button> */}
+            </div>
+            {/* Save to boards button md*/}
+            <div className="hidden justify-center md:block mt-2">
+              <button className="py-2 px-3 lg:py-4 lg:px-6 md:mx-1 lg:mx-0 bg-orange100 text-orange900 hover:bg-orange500 hover:text-white rounded-full font-semibold text-base md:text-sm mb-2">
+                <span className="hidden md:block lg:hidden text-sm">Save</span>
+                <span className="hidden lg:block">Save to boards</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Categories medium screens */}
+          <div
+            ref={categoriesContainerRef}
+            className="hidden md:block w-full mb-10"
+          >
+            {categories.map((category) => (
+              <div
+                key={category.id}
+                className={`flex-col ${
+                  category.color
+                } rounded-2xl p-5 mt-2 text-orange900 
+                                ${
+                                  selectedCategory === category.id
+                                    ? `ring-2 ring-graybrown400`
+                                    : ""
+                                } 
+                                ${
+                                  dragOverTarget === category.id
+                                    ? "ring-2 ring-orange500"
+                                    : ""
+                                }
+                                ${
+                                  activeToolStatus === "colorSelect" ? "" : ""
+                                }`}
+                onClick={() => handleCategoryClick(category.id)}
+                onDragOver={(e) => handleDragOver(e, category.id)}
+                onDragLeave={handleDragLeave}
+                onDrop={(e) => handleDrop(e, category.id)}
+                onDragEnd={handleDragEnd}
+                style={{
+                  pointerEvents:
+                    activeToolStatus === "colorSelect" ? "auto" : "auto",
+                }}
+              >
+                {editingCategoryId === category.id ? (
+                  <div className="flex items-center mb-4">
+                    <input
+                      type="text"
+                      value={editingTitle}
+                      onChange={(e) => setEditingTitle(e.target.value)}
+                      onKeyDown={handleKeyDown}
+                      placeholder={
+                        category.ideas.length === 0 ? "Category title..." : ""
+                      }
+                      className="font-semibold text-base bg-transparent border-b border-graybrown400 w-full rounded-md focus:outline-none"
+                      autoFocus
+                    />
+                    <button
+                      onClick={handleSaveCategoryTitle}
+                      className="w-full ml-2 py-2 px-5 bg-graybrown50 border border-graybrown400 rounded-full text-orange900 hover:bg-graybrown400 hover:text-white text-xs"
+                    >
+                      Save
+                    </button>
+                    <button
+                      onClick={(e) => handleCancelEdit(e)}
+                      className="ml-2 text-xs text-graybrown400 py-2 px-0 hover:text-graybrown500"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-center mb-4">
+                    <h2
+                      className={`${
+                        category.title !== ""
+                          ? " break-words max-w-[90%] font-semibold text-base text-orange900"
+                          : "text-graybrown400"
+                      } cursor-pointer mr-2`}
+                      onClick={(e) =>
+                        handleEditCategoryTitle(e, category.id, category.title)
+                      }
+                    >
+                      {category.ideas.length > 0
+                        ? category.title
+                        : category.title || "Category title..."}
+                    </h2>
+                    <img
+                      src="https://brainwrite-assets.s3.amazonaws.com/edit-icon-gb.svg"
+                      alt="edit"
+                      className="cursor-pointer"
+                      onClick={(e) =>
+                        handleEditCategoryTitle(e, category.id, category.title)
+                      }
+                    />
+                  </div>
+                )}
+                {category.ideas.map((idea, index) => (
+                  <div
+                    key={index}
+                    className={`group flex items-center gap-x-1 ${
+                      draggedItem?.idea === idea && !draggedItemVisible
+                        ? "hidden"
+                        : "block"
+                    }`}
+                  >
+                    <div
+                      key={index}
+                      className={`w-full bg-white border border-blue700 p-3 rounded-xl group-hover:border-orange500 active:ring-1 active:ring-orange500 text-xs font-normal ml-1 mt-3 overflow-hidden`}
+                      draggable
+                      onDragStart={(e) => handleDragStart(e, idea, category.id)}
+                      // onDrag={(e) => handleDrag(e)}
+                      onDragEnd={handleDragEnd}
+                    >
+                      {idea.text}
+                    </div>
+                    <div className="bg-white border border-blue700 group-hover:border-orange500  p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2">
+                      +{idea.score}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 

@@ -6,7 +6,6 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { checkUserAuth } from "../actions/auth.js";
 import { makeRoom, startRoom } from "../actions/rooms.js";
 import { useDispatch } from "react-redux";
-import { checkAuth } from "../api/index.js";
 //import io from "socket.io-client";
 import { getParticipants } from "../actions/rooms.js";
 import socket from "../socket.js"; // Import the shared socket instance
@@ -80,6 +79,24 @@ const CreateSession = () => {
       setUsers(participants);
     }
   };
+  const checkAuthStatus = async () => {
+    console.log("Checking user auth");
+    const authenticated = await dispatch(checkUserAuth(user, navigate));
+    if (!authenticated) {
+      navigate("/login");
+    }
+  };
+
+  useEffect(() => {
+    if (!user) {
+      console.log(!user);
+      navigate("/login");
+    } else {
+      if (user) {
+        checkAuthStatus();
+      }
+    }
+  }, []);
 
   useEffect(() => {
     updateUsers();
@@ -119,7 +136,6 @@ const CreateSession = () => {
 
   useEffect(() => {
     if (user) {
-      //dispatch(checkUserAuth(user, navigate)); //***
       setLoading(false); //If you comment out the above line, uncomment this
     }
   }, []);

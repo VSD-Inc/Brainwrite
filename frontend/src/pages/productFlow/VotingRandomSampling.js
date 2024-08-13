@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { getVoterIdeas } from "../../actions/sessions.js";
+import { checkUserAuth } from "../../actions/auth.js";
+
 import { useNavigate } from "react-router-dom";
 //import io from "socket.io-client";
 import VotingIntro from "./VotingIntro.js";
@@ -112,13 +114,38 @@ const VotingRandomSampling = () => {
   const [roomCode, setRoomCode] = useState(
     JSON.parse(localStorage.getItem("room"))?.roomCode
   );
+  const checkAuthStatus = async () => {
+    console.log("Checking user auth");
+    const authenticated = await dispatch(checkUserAuth(user, navigate));
+    if (!authenticated) {
+      console.log("Not authenticated");
+      navigate("/login");
+    }
+  };
+
+  useEffect(() => {
+    if (!user) {
+      console.log(!user);
+      navigate("/login");
+    } else {
+      if (user) {
+        checkAuthStatus();
+      }
+    }
+  }, []);
 
   useEffect(() => {
     // Fetch initial ideas when component mounts
-    if (!roomCode || !user) {
+    if (!user) {
+      console.log("Here 1");
       navigate("/beginHere");
     }
-    setUserId(user.result._id);
+    if (!roomCode) {
+      console.log("Here 2");
+
+      navigate("/beginHere");
+    }
+    setUserId(user?.result._id);
     socket.on("userSubmittedVotes", (data) => {
       setSubmissionCount(data.submissionCount);
       console.log("New submmission count: ", submissionCount);
@@ -144,7 +171,10 @@ const VotingRandomSampling = () => {
   //   }, []);
 
   useEffect(() => {
-    setUserId(user.result._id);
+    if (!user) {
+      navigate("/login");
+    }
+    setUserId(user?.result._id);
   }, [user]);
   const getVoterInfo = async () => {
     const data = await dispatch(getVoterIdeas(user, navigate));
