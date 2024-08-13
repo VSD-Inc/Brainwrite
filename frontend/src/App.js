@@ -5,6 +5,7 @@ import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import "./App.css";
 import TopBar from "./components/TopBar";
 import LandingPage from "./pages/emailList/LandingPage";
+import LandingMain from "./pages/LandingMain.js";
 import SignUpSuccesful from "./pages/emailList/SignUpSuccesful";
 import useScrollTo from "./hooks/useScrollTo";
 import BeginHere from "./pages/BeginHere";
@@ -34,6 +35,7 @@ const App = () => {
             path="/"
             element={<LandingPage readyToTransformRef={readyToTransformRef} />}
           />
+          <Route path="/LandingMain" element={<LandingMain />} />
           <Route path="/signup-successful" element={<SignUpSuccesful />} />
           <Route path="/beginHere" element={<BeginHere />} />
           <Route path="/login" element={<Login />} />
