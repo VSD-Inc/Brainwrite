@@ -59,9 +59,11 @@ export const checkUserAuth = (userInfo, navigate) => async (dispatch) => {
     const data = response?.data;
     // console.log("User authenticated. ");
     // console.log(data);
+    return true;
   } catch (error) {
     console.log("User no longer authenticated:", error);
     dispatch({ type: LOGOUT });
-    navigate("/login");
+    return false;
+    // navigate("/login");
   }
 };

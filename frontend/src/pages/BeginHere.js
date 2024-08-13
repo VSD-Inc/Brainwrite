@@ -46,8 +46,14 @@ const GridItem = ({ title, date }) => {
     <div className="flex-shrink-0 flex-col h-[140px] bg-orange100 hover:bg-orange200 rounded-lg w-[56vw] md:w-[250px] md:h-[170px] text-left shadow-md slide-item cursor-pointer">
       <div className="flex flex-col h-full mx-[2vw] md:mx-[24px]">
         <div className="text-orange900 font-semibold mt-4 mb-1">{title}</div>
-        <img src="https://brainwrite-assets.s3.amazonaws.com/beginherelines.svg" alt="divider" className="mb-1 mt-1" />
-        <div className="text-orange900 font-light text-base mb-[24px] mt-1">{date}</div>
+        <img
+          src="https://brainwrite-assets.s3.amazonaws.com/beginherelines.svg"
+          alt="divider"
+          className="mb-1 mt-1"
+        />
+        <div className="text-orange900 font-light text-base mb-[24px] mt-1">
+          {date}
+        </div>
       </div>
     </div>
   );
@@ -66,14 +72,21 @@ const BeginHere = () => {
   //AUTH STUFF:
   // Authentication state
   const [user, setUser] = useState(JSON.parse(localStorage.getItem("profile")));
+  const checkAuthStatus = async () => {
+    console.log("Checking user auth");
+    const authenticated = await dispatch(checkUserAuth(user, navigate));
+    if (!authenticated) {
+      navigate("/login");
+    }
+  };
+
   useEffect(() => {
     if (!user) {
       console.log(!user);
-      // navigate("/login");
+      navigate("/login");
     } else {
       if (user) {
-        console.log("Checking user auth");
-        dispatch(checkUserAuth(user, navigate));
+        checkAuthStatus();
       }
     }
   }, []);
@@ -289,7 +302,7 @@ const BeginHere = () => {
         </div>
 
         {/* Temporary logout button */}
-        <div className="flex flex-col justify-center align-middle items-center mb-4 text-orange900">
+        {/* <div className="flex flex-col justify-center align-middle items-center mb-4 text-orange900">
           {user ? <div>User logged in</div> : <div>user not logged in</div>}
 
           <div
@@ -298,7 +311,7 @@ const BeginHere = () => {
           >
             Logout
           </div>
-        </div>
+        </div> */}
 
         {/* Mobile Scroll box */}
         <div className="flex flex-col mx-0 mb-5 md:mx-[20vw] md:hidden">

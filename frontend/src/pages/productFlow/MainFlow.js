@@ -8,6 +8,7 @@ import { getSession } from "../../actions/sessions.js";
 import { useDispatch } from "react-redux";
 import VotingIntro from "./VotingIntro.js";
 import socket from "../../socket.js"; // Import the shared socket instance
+import { checkUserAuth } from "../../actions/auth.js";
 
 const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
 
@@ -38,6 +39,26 @@ const MainFlow = () => {
   const [submitted, setSubmitted] = useState(false);
   const [submissionCount, setSubmissionCount] = useState(0);
   const [lastSubmissionTime, setLastSubmissionTime] = useState(0);
+  const [authenticated, setAuthenticated] = useState(false);
+  const checkAuthStatus = async () => {
+    console.log("Checking user auth");
+    const authenticated = await dispatch(checkUserAuth(user, navigate));
+    setAuthenticated(authenticated);
+    if (!authenticated) {
+      navigate("/login");
+    }
+  };
+
+  useEffect(() => {
+    if (!user) {
+      console.log(!user);
+      navigate("/login");
+    } else {
+      if (user) {
+        checkAuthStatus();
+      }
+    }
+  }, []);
 
   useEffect(() => {
     console.log("displayedIdeas changed: ");
@@ -45,7 +66,7 @@ const MainFlow = () => {
   }, [displayedIdeas]);
   const getSessionInfo = async () => {
     const data = await dispatch(getSession(user, navigate));
-    if (data.found) {
+    if (data?.found) {
       const ids = data.ideaChains.map((chain) => chain._id);
       setChainIds(ids);
       const texts = data.ideaChains.map((chain) =>
@@ -57,14 +78,18 @@ const MainFlow = () => {
       }
       setSubmissionCount(data.submissionCount);
     }
-    setEndTime(new Date(data.endTime)); // Convert endTime to a Date object
-    setTeamQuestion(data.teamQuestion);
-    setCurrentRound(data.currentRound);
-    setTotalRounds(data.totalRounds);
-    setDataLoaded(true); // Set dataLoaded to true after data is processed
+    if (data) {
+      setEndTime(new Date(data.endTime)); // Convert endTime to a Date object
+      setTeamQuestion(data.teamQuestion);
+      setCurrentRound(data.currentRound);
+      setTotalRounds(data.totalRounds);
+      setDataLoaded(true); // Set dataLoaded to true after data is processed
+    }
   };
   useEffect(() => {
-    getSessionInfo();
+    if (user) {
+      getSessionInfo();
+    }
   }, []);
   const [roomCode, setRoomCode] = useState(
     JSON.parse(localStorage.getItem("room"))?.roomCode
@@ -88,10 +113,14 @@ const MainFlow = () => {
 
   useEffect(() => {
     // Fetch initial ideas when component mounts
-    if (!roomCode || !user) {
+    if (!user) {
+      navigate("/login");
+    } else if (!roomCode) {
+      checkAuthStatus();
+      console.log("Navihating to begin here");
       navigate("/beginHere");
     }
-    setUserId(user.result._id);
+    setUserId(user?.result._id);
     socket.emit("userDetails", { userId });
     socket.on("userSubmitted", (data) => {
       setSubmissionCount(data.submissionCount);
@@ -134,9 +163,6 @@ const MainFlow = () => {
         chain.contributions.map((contribution) => contribution.ideaText)
       );
       setChainText(texts);
-      console.log(chainIds);
-      console.log(chainText);
-      console.log(endTime);
       setEndTime(data.endTime);
       setCurrentRound(data.round);
       setIdeas(["", "", ""]); // Reset input fields
