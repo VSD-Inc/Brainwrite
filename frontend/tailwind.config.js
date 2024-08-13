@@ -8,6 +8,7 @@ module.exports = {
       fontFamily: {
         poppins: ["Poppins"],
         comicsans: ["Comic Neue"],
+        poppins4: ["'Source Serif 4', serif"],
       },
 
       fontSize: {
