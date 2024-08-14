@@ -58,8 +58,8 @@ const LandingMain = () => {
             </div>
 
             {/* Innovate quietly, collaborate powerfully */}
-            <div className="w-full min-h-screen bg-orange900 flex-col pb-10">
-                <div className="pt-20 mx-5 md:mx-10 max-w-[80%] mb-5 md:mb-10">
+            <div className="w-full min-h-screen bg-orange900 flex-col items-center justify-center pb-10">
+                <div className="pt-14 md:pt-8 lg:pt-12 mx-5 md:mx-10 max-w-[80%] mb-5 md:mb-10">
                     <h1 className="font-poppins4 text-3xl text-white mb-2">Innovate Quietly, Collaborate Powerfully.</h1>
                     <h2 className="leading-7 mb-5 text-white text-base">See how Brainwrite.io works, step by step</h2>
                 </div>
