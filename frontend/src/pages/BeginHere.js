@@ -14,15 +14,15 @@ import { checkUserAuth } from "../actions/auth.js";
 
 // Mock data
 const titles = [
-  "Webflow Case Study",
-  "Crest Marketing Campaigns",
-  "Salad Bonuses",
-  "Butt Fingers",
-  "Plastic Surgery Ideas",
-  "Taylor Swift ghostwriting",
-  "Baby Name Ideas",
-  "Crimes that we can get away with",
-  "TEMP",
+  "Test 1",
+  "Test 2",
+  "Test 3",
+  "Test 4",
+  "Test 5",
+  "Test 6",
+  "Test 7",
+  "Test 8",
+  "Test 9",
 ];
 const dates = [
   "1/1/1",
