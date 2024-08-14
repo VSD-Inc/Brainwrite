@@ -39,9 +39,9 @@ const JoinSession = () => {
         dispatch(joinRoom(user, roomCode, navigate));
       } else {
         if (roomCode == 0) {
-          console.log("Please enter 4 character session ID.");
+          console.log("Please enter 4 character session ID (Case Sensitive).");
         } else {
-          console.log("Session ID must be 4 characters.");
+          console.log("Session ID must be 4 characters (Case Sensitive).");
         }
       }
     }
