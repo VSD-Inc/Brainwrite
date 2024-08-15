@@ -60,9 +60,12 @@ function reducer(state, action) {
       };
       break;
     case "REMOVE_CATEGORY":
+      const categoryToRemove = state.categories.find(cat => cat.id === action.payload);
+      const ideasToMove = categoryToRemove ? categoryToRemove.ideas : [];
       newState = {
         ...state,
         categories: state.categories.filter((cat) => cat.id !== action.payload),
+        ideas: [...state.ideas, ...ideasToMove].sort((a, b) => b.score - a.score)
       };
       break;
     case "UPDATE_CATEGORY":
@@ -99,8 +102,8 @@ function reducer(state, action) {
           sourceCategoryId === null
             ? state.ideas.filter((i) => i !== idea) // Removing from ideas list
             : targetCategoryId === null
-            ? [...state.ideas, idea] // Adding to ideas list
-            : state.ideas,
+              ? [...state.ideas, idea] // Adding to ideas list
+              : state.ideas,
       };
       break;
 
@@ -304,16 +307,21 @@ const SavedBoard = () => {
 
       if (categoryToDelete) {
         // Add the ideas from the deleted category back to the ideas list
+        const updatedIdeas = [...ideas, ...categoryToDelete.ideas];
+
+        // Sort the updated ideas list by score in descending order
+        updatedIdeas.sort((a, b) => b.score - a.score);
+
+        // Update the ideas state
         dispatch({
           type: "SET_IDEAS",
-          payload: [...ideas, ...categoryToDelete.ideas],
+          payload: updatedIdeas,
         });
 
         // Remove the category
         dispatch({
           type: "REMOVE_CATEGORY",
           payload: selectedCategory,
-          ideas: ideas,
         });
 
         // Reset selected category
@@ -482,29 +490,23 @@ const SavedBoard = () => {
     },
     {
       name: "",
-      class: "bg-orange200 border-orange300 border-2",
-      hoverClass: "hover:bg-orange300",
-    },
-    {
-      name: "",
       class: "bg-purple100 border-purple200 border-2",
       hoverClass: "hover:bg-purple200",
-    },
-    {
-      name: "",
-      class: "bg-graybrown150 border-graybrown300 border-2",
-      hoverClass: "hover:bg-graybrown300",
     },
     {
       name: "",
       class: "bg-green100 border-green300 border-2",
       hoverClass: "hover:bg-green300",
     },
+    {
+      name: "",
+      class: "bg-graybrown150 border-graybrown300 border-2",
+      hoverClass: "hover:bg-graybrown300",
+    },
   ];
 
   const colorMap = {
     "bg-blue100": "#EBF5FF",
-    "bg-orange200": "#FFE5CC",
     "bg-purple100": "#F8EBFF",
     "bg-graybrown150": "#F2F2F2",
     "bg-green100": "#E6FFE6",
@@ -541,9 +543,8 @@ const SavedBoard = () => {
   return (
     <div
       ref={mainDivRef}
-      className={`mx-5 ${
-        isPaintBucketActive || isColorSelectActive ? "custom-cursor" : ""
-      }`}
+      className={`mx-5 ${isPaintBucketActive || isColorSelectActive ? "custom-cursor" : ""
+        }`}
       style={{ cursor: "var(--custom-cursor, default)" }}
     >
       {/* name your session mobile and small screens */}
@@ -604,7 +605,7 @@ const SavedBoard = () => {
           {/* Color select mobile */}
           <div className="relative">
             <button
-              className={`w-10 h-10 rounded-lg flex items-center justify-center ${selectedColorClass}`}
+              className={`w-10 h-10 rounded-lg flex items-center justify-center hover:brightness-110 ${selectedColorClass}`}
               onClick={toggleColorSelect}
             >
               <img
@@ -680,20 +681,10 @@ const SavedBoard = () => {
           {categories.map((category) => (
             <div
               key={category.id}
-              className={`flex-col ${
-                category.color
-              } rounded-2xl p-5 mt-2 text-orange900 
-                            ${
-                              selectedCategory === category.id
-                                ? `ring-2 ring-graybrown400`
-                                : ""
-                            } 
-                            ${
-                              dragOverTarget === category.id
-                                ? "ring-2 ring-orange500"
-                                : ""
-                            }
-                            ${activeToolStatus === "colorSelect" ? "" : ""}`}
+              className={`flex-col ${category.color} rounded-2xl p-5 mt-2 text-orange900
+  ${selectedCategory === category.id ? `ring-2 ring-offset-2 ring-offset-white ring-graybrown400` : ''}
+  ${dragOverTarget === category.id ? "ring-2 ring-graybrown400" : ""}
+  ${activeToolStatus === "colorSelect" ? "" : ""}`}
               onClick={() => handleCategoryClick(category.id)}
               onDragOver={(e) => handleDragOver(e, category.id)}
               onDragLeave={handleDragLeave}
@@ -712,9 +703,9 @@ const SavedBoard = () => {
                     onChange={(e) => setEditingTitle(e.target.value)}
                     onKeyDown={handleKeyDown}
                     placeholder={
-                      category.ideas.length === 0 ? "Category title..." : ""
+                      category.ideas.length === 0 ? "Untitled category" : ""
                     }
-                    className="font-semibold text-base bg-transparent border-b border-graybrown400 w-40 rounded-md focus:outline-none"
+                    className="font-normal text-base bg-transparent border-b border-graybrown400 w-44 rounded-md focus:outline-none"
                     autoFocus
                   />
                   <button
@@ -733,18 +724,17 @@ const SavedBoard = () => {
               ) : (
                 <div className="flex items-center mb-4">
                   <h2
-                    className={`${
-                      category.title !== ""
-                        ? " break-words max-w-[90%] font-semibold text-base text-orange900"
-                        : "text-graybrown400"
-                    } cursor-pointer mr-2`}
+                    className={`${category.title !== ""
+                      ? " break-words max-w-[90%] font-semibold text-base text-orange900"
+                      : "text-graybrown400"
+                      } cursor-pointer mr-2`}
                     onClick={(e) =>
                       handleEditCategoryTitle(e, category.id, category.title)
                     }
                   >
                     {category.ideas.length > 0
                       ? category.title
-                      : category.title || "Category title..."}
+                      : category.title || "Untitled category"}
                   </h2>
                   <img
                     src="https://brainwrite-assets.s3.amazonaws.com/edit-icon-gb.svg"
@@ -759,15 +749,14 @@ const SavedBoard = () => {
               {category.ideas.map((idea, index) => (
                 <div
                   key={index}
-                  className={`group flex items-center gap-x-1 ${
-                    draggedItem?.idea === idea && !draggedItemVisible
-                      ? "hidden"
-                      : "block"
-                  }`}
+                  className={`group flex items-center gap-x-1 ${draggedItem?.idea === idea && !draggedItemVisible
+                    ? "hidden"
+                    : "block"
+                    }`}
                 >
                   <div
                     key={index}
-                    className={`w-full bg-white border border-blue700 p-3 rounded-xl group-hover:border-orange500 active:ring-1 active:ring-orange500 text-xs font-normal ml-1 mt-3 overflow-hidden`}
+                    className={`w-full bg-white border border-blue700 p-3 rounded-xl group-hover:border-orange500 active:ring-1 active:ring-orange500 text-xs font-normal ml-1 mt-3 overflow-hidden hover:cursor-move active:cursor-move`}
                     draggable
                     onDragStart={(e) => handleDragStart(e, idea, category.id)}
                     // onDrag={(e) => handleDrag(e)}
@@ -775,7 +764,7 @@ const SavedBoard = () => {
                   >
                     {idea.text}
                   </div>
-                  <div className="bg-white border border-blue700 group-hover:border-orange500  p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2">
+                  <div className="bg-white border border-blue700 group-hover:border-orange500  p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2 hover:cursor-move active:cursor-move">
                     +{idea.score}
                   </div>
                 </div>
@@ -786,9 +775,8 @@ const SavedBoard = () => {
 
         {/* Ideas ranked by vote */}
         <div
-          className={`bg-orange100 w-full h-full py-4 px-3 rounded-2xl mt-2 mb-10 md:max-w-[50%] ${
-            dragOverTarget === "ideas-list" ? "ring-2 ring-orange500" : ""
-          }`}
+          className={`bg-orange100 w-full h-full py-4 px-3 rounded-2xl mt-2 mb-10 md:max-w-[50%] ${dragOverTarget === "ideas-list" ? "ring-2 ring-orange500" : ""
+            }`}
           onDragOver={(e) => handleDragOver(e, "ideas-list")}
           onDragLeave={handleDragLeave}
           onDrop={(e) => handleDropToIdeasList(e)}
@@ -798,7 +786,7 @@ const SavedBoard = () => {
           }}
         >
           {" "}
-          <h2 className="font-semibold text-base mb-4 ">Ideas by vote</h2>
+          <h2 className="font-semibold text-base mb-4 pt-1 pl-2">Ideas by vote</h2>
           {/* Shadow box */}
           <div className="flex justify-center items-center -mx-3">
             <div className="w-full h-2 bg-orange100 drop-shadow-custom"></div>
@@ -807,20 +795,19 @@ const SavedBoard = () => {
             {ideas.map((idea, index) => (
               <div
                 key={index}
-                className={`group flex items-center gap-x-1 ${
-                  draggedItem?.idea === idea &&
+                className={`group flex items-center gap-x-1 ${draggedItem?.idea === idea &&
                   draggedItem?.source === "ideas-list" &&
                   !draggedItemVisible
-                    ? "hidden"
-                    : "block"
+                  ? "hidden"
+                  : "block"
                   //Change to opacity if you want the gap to be visible
-                }`}
+                  }`}
               >
                 <h3 className="text-orange900 group-hover:text-orange500 font-semibold text-base">
                   {String(index + 1).padStart(2, "0")}
                 </h3>
                 <div
-                  className="w-full bg-white border border-blue700 group-hover:border-orange500 active:ring-1 active:ring-orange500 p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2"
+                  className="w-full bg-white border border-blue700 group-hover:border-orange500 active:ring-1 active:ring-orange500 p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2 active:cursor-move hover:cursor-move"
                   draggable
                   onDragStart={(e) => handleDragStart(e, idea, "ideas-list")}
                   // onDrag={(e) => handleDrag(e)}
@@ -866,7 +853,7 @@ const SavedBoard = () => {
               {/* Color select md */}
               <div className="relative">
                 <button
-                  className={`w-10 h-10 rounded-lg flex items-center justify-center ${selectedColorClass}`}
+                  className={`w-10 h-10 rounded-lg flex items-center justify-center hover:brightness-110 ${selectedColorClass}`}
                   onClick={toggleColorSelect}
                 >
                   <img
@@ -935,9 +922,8 @@ const SavedBoard = () => {
             </div>
             {/* Save to boards button md*/}
             <div className="hidden justify-center md:block mt-2">
-              <button className="py-2 px-3 lg:py-4 lg:px-6 md:mx-1 lg:mx-0 bg-orange100 text-orange900 hover:bg-orange500 hover:text-white rounded-full font-semibold text-base md:text-sm mb-2">
-                <span className="hidden md:block lg:hidden text-sm">Save</span>
-                <span className="hidden lg:block">Save to boards</span>
+              <button className="py-4 px-4 ml-1 lg:px-6 lg:ml-0 bg-orange100 text-orange900 hover:bg-orange500 hover:text-white rounded-full font-semibold text-base md:text-sm mb-2">
+                <span className="whitespace-nowrap">Save to boards</span>
               </button>
             </div>
           </div>
@@ -950,22 +936,10 @@ const SavedBoard = () => {
             {categories.map((category) => (
               <div
                 key={category.id}
-                className={`flex-col ${
-                  category.color
-                } rounded-2xl p-5 mt-2 text-orange900 
-                                ${
-                                  selectedCategory === category.id
-                                    ? `ring-2 ring-graybrown400`
-                                    : ""
-                                } 
-                                ${
-                                  dragOverTarget === category.id
-                                    ? "ring-2 ring-orange500"
-                                    : ""
-                                }
-                                ${
-                                  activeToolStatus === "colorSelect" ? "" : ""
-                                }`}
+                className={`flex-col ${category.color} rounded-2xl p-5 mt-2 text-orange900
+  ${selectedCategory === category.id ? `ring-2 ring-offset-2 ring-offset-white ring-graybrown400` : ''}
+  ${dragOverTarget === category.id ? "ring-2 ring-graybrown400" : ""}
+  ${activeToolStatus === "colorSelect" ? "" : ""}`}
                 onClick={() => handleCategoryClick(category.id)}
                 onDragOver={(e) => handleDragOver(e, category.id)}
                 onDragLeave={handleDragLeave}
@@ -984,14 +958,14 @@ const SavedBoard = () => {
                       onChange={(e) => setEditingTitle(e.target.value)}
                       onKeyDown={handleKeyDown}
                       placeholder={
-                        category.ideas.length === 0 ? "Category title..." : ""
+                        category.ideas.length === 0 ? "Untitled category" : ""
                       }
-                      className="font-semibold text-base bg-transparent border-b border-graybrown400 w-full rounded-md focus:outline-none"
+                      className="font-normal text-base bg-transparent border-b border-graybrown400 w-full max-w-60 rounded-md focus:outline-none"
                       autoFocus
                     />
                     <button
                       onClick={handleSaveCategoryTitle}
-                      className="w-full ml-2 py-2 px-5 bg-graybrown50 border border-graybrown400 rounded-full text-orange900 hover:bg-graybrown400 hover:text-white text-xs"
+                      className="ml-2 py-2 px-5 bg-graybrown50 border border-graybrown400 rounded-full text-orange900 hover:bg-graybrown400 hover:text-white text-xs"
                     >
                       Save
                     </button>
@@ -1005,18 +979,17 @@ const SavedBoard = () => {
                 ) : (
                   <div className="flex items-center mb-4">
                     <h2
-                      className={`${
-                        category.title !== ""
-                          ? " break-words max-w-[90%] font-semibold text-base text-orange900"
-                          : "text-graybrown400"
-                      } cursor-pointer mr-2`}
+                      className={`${category.title !== ""
+                        ? " break-words max-w-[90%] font-semibold text-base text-orange900"
+                        : "text-graybrown400"
+                        } cursor-pointer mr-2`}
                       onClick={(e) =>
                         handleEditCategoryTitle(e, category.id, category.title)
                       }
                     >
                       {category.ideas.length > 0
                         ? category.title
-                        : category.title || "Category title..."}
+                        : category.title || "Untitled category"}
                     </h2>
                     <img
                       src="https://brainwrite-assets.s3.amazonaws.com/edit-icon-gb.svg"
@@ -1031,15 +1004,14 @@ const SavedBoard = () => {
                 {category.ideas.map((idea, index) => (
                   <div
                     key={index}
-                    className={`group flex items-center gap-x-1 ${
-                      draggedItem?.idea === idea && !draggedItemVisible
-                        ? "hidden"
-                        : "block"
-                    }`}
+                    className={`group flex items-center gap-x-1 ${draggedItem?.idea === idea && !draggedItemVisible
+                      ? "hidden"
+                      : "block"
+                      }`}
                   >
                     <div
                       key={index}
-                      className={`w-full bg-white border border-blue700 p-3 rounded-xl group-hover:border-orange500 active:ring-1 active:ring-orange500 text-xs font-normal ml-1 mt-3 overflow-hidden`}
+                      className={`w-full bg-white border border-blue700 p-3 rounded-xl group-hover:border-orange500 active:ring-1 active:ring-orange500 text-xs font-normal ml-1 mt-3 overflow-hidden hover:cursor-move active:cursor-move`}
                       draggable
                       onDragStart={(e) => handleDragStart(e, idea, category.id)}
                       // onDrag={(e) => handleDrag(e)}
@@ -1047,7 +1019,7 @@ const SavedBoard = () => {
                     >
                       {idea.text}
                     </div>
-                    <div className="bg-white border border-blue700 group-hover:border-orange500  p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2">
+                    <div className="bg-white border border-blue700 group-hover:border-orange500  p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2 hover:cursor-move active:cursor-move">
                       +{idea.score}
                     </div>
                   </div>
@@ -1090,7 +1062,7 @@ const SavedBoard = () => {
               <div className="p-6 text-center">
                 <svg
                   aria-hidden="true"
-                  className="mx-auto mb-4 text-gray-400 w-14 h-14"
+                  className="mx-auto mb-4 text-graybrown400 w-14 h-14"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -1103,20 +1075,20 @@ const SavedBoard = () => {
                     d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                   ></path>
                 </svg>
-                <h3 className="mb-5 text-lg font-normal text-gray-500">
+                <h3 className="mb-5 text-lg font-normal text-orange900">
                   Are you sure you want to delete this category?
                 </h3>
                 <button
                   onClick={confirmDeleteCategory}
                   type="button"
-                  className="text-white bg-orange500 hover:bg-orange300 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-sm inline-flex items-center px-5 py-2.5 text-center mr-2"
+                  className="text-white bg-orange500 hover:bg-orange300 focus:ring-4 focus:outline-none focus:ring-orange500 font-medium rounded-lg text-sm inline-flex items-center px-5 py-2.5 text-center mr-2"
                 >
                   Yes, I'm sure
                 </button>
                 <button
                   onClick={() => setShowDeleteModal(false)}
                   type="button"
-                  className="text-gray-500 bg-white hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-gray-200 rounded-lg border border-gray-200 text-sm font-medium px-5 py-2.5 hover:text-gray-900 focus:z-10"
+                  className="text-graybrown500 bg-white hover:bg-graybrown50 focus:ring-4 focus:outline-none focus:ring-graybrown200 rounded-lg border-2 border-graybrown500 text-sm font-medium px-5 py-2.5 hover:text-orange900 hover:border-orange900 focus:z-10"
                 >
                   No, cancel
                 </button>
