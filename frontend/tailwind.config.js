@@ -6,14 +6,18 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        poppins: ["Poppins"],
+        poppins: ["Poppins", "sans-serif"],
         comicsans: ["Comic Neue"],
-        poppins4: ["'Source Serif 4', serif"],
+        poppins4: ["'source-serif-pro', serif"],
       },
 
       fontSize: {
         lgheader: ["36px", "48px"],
         xlheader: ["48px", "64px"],
+      },
+
+      fontWeight: {
+        'ultrabold': 1000,
       },
 
       colors: {

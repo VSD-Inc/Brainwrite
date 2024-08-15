@@ -31,11 +31,11 @@ const App = () => {
       <div className="App overflow-x-hidden zoomed-in:overflow-x-auto bg-white">
         <TopBar className="topBar bg-white" />
         <Routes>
-          <Route
+          {/* <Route
             path="/"
             element={<LandingPage readyToTransformRef={readyToTransformRef} />}
-          />
-          <Route path="/LandingMain" element={<LandingMain />} />
+          /> */}
+          <Route path="/" element={<LandingMain />} />
           <Route path="/signup-successful" element={<SignUpSuccesful />} />
           <Route path="/beginHere" element={<BeginHere />} />
           <Route path="/login" element={<Login />} />
