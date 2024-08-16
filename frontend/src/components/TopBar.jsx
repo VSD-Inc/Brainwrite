@@ -21,8 +21,8 @@ function TopBar() {
     navigate("/createSession");
   };
 
-  const joinSessionClicked = () => {
-    navigate("/joinSession");
+  const dashboardClicked = () => {
+    navigate("/beginHere");
   };
 
   const signInClicked = () => {
@@ -101,15 +101,15 @@ function TopBar() {
             )}
             {auth && (
               <>
-                {/* <div
-                  className={`w-32 px-6 py-2 rounded-lg border border-orange900 text-orange900 text-base font-normal hover:bg-orange900 hover:border-orange900 hover:text-white cursor-pointer ${
-                    location.pathname === "/joinSession" ? "hidden" : ""
-                  }`}
-                  onClick={joinSessionClicked}
-                >
-                  Join Session
-                </div>
                 <div
+                  className={`w-32 px-6 py-2 text-orange500 bg-orange100 rounded-lg hover:bg-orange500 hover:text-white cursor-pointer whitespace-nowrap text-base font-normal border border-orange100 hover:border-orange500 ${
+                    location.pathname === "/beginHere" ? "hidden" : ""
+                  }`}
+                  onClick={dashboardClicked}
+                >
+                  Dashboard
+                </div>
+                {/* <div
                   className={`w-32 px-6 py-2 rounded-lg border border-orange900 text-orange900 text-base font-normal hover:bg-orange900 hover:border-orange900 hover:text-white cursor-pointer ${
                     location.pathname === "/createSession" ? "hidden" : ""
                   }`}
