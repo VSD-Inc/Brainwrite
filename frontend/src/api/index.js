@@ -66,3 +66,9 @@ export const getVoterIdeas = (id) => {
 export const getLeaderboard = (id) => {
   return API.get(`session/${id}/getLeaderboard`);
 };
+export const getAllSavedRooms = (id) => {
+  return API.get(`user/${id}/getAllSavedRooms`);
+};
+export const getSavedRoom = (id, roomId) => {
+  return API.get(`session/${id}/${roomId}/getSavedRoom`);
+};

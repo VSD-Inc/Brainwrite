@@ -4,6 +4,9 @@ import bcrypt from "bcrypt";
 import dotenv from "dotenv";
 import jwt from "jsonwebtoken";
 import User from "../models/user.js";
+import ActiveSession from "../models/session.js";
+import SavedRoom from "../models/savedroom.js";
+
 dotenv.config();
 
 // import nodemailer from "nodemailer";
@@ -208,5 +211,85 @@ export const googleAuth = async (req, res) => {
   } catch (error) {
     //console.log(`ERROR: ${error.message}`);
     return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+export const getAllSavedRooms = async (req, res) => {
+  if (!req.userId) {
+    return res.json({ message: "Missing user info" });
+  }
+  const _id = req.userId;
+
+  try {
+    const userInfo = await User.findOne({ _id });
+    const savedRooms = userInfo?.savedRooms;
+    const roomData = await Promise.all(
+      savedRooms.map(async (room) => {
+        const sessionName = await getRoomName(room.roomId);
+        console.log("Receiving session name: ", sessionName);
+        return { sessionName, date: room.date, id: room.roomId.toString() };
+      })
+    );
+    res.status(201).json(roomData);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: error });
+  }
+};
+
+const getRoomName = async (id) => {
+  const savedRoom = await SavedRoom.findOne({ _id: id });
+  console.log("Sending session name: ", savedRoom.sessionName);
+  return savedRoom.sessionName;
+};
+const getSavedRoom = async (req, res) => {
+  const userId = req.userId;
+
+  if (!userId) {
+    return res.status(400).json({ message: "Missing user info" });
+  }
+  const roomId = req.body.rommId;
+  if (!roomId) {
+    return res.status(400).json({ message: "Missing room ID" });
+  }
+
+  try {
+    // Find the active session for the user
+    const user = await User.findById(req.userId);
+    if (!user) {
+      return res.status(400).json({ message: "User not found" });
+    }
+    const roomExists = user.savedRooms.some(
+      (savedRoom) => savedRoom.roomId.toString() === roomId
+    );
+    if (!roomExists) {
+      return res
+        .status(403)
+        .json({ message: "Unauthorized access to the room" });
+    }
+
+    // console.log("Room: ", currentRoom);
+    // Find the active session for the room
+    const savedRoom = await SavedRoom.findOne({ _id: roomId });
+    if (!savedRoom) {
+      return res.status(400).json({ message: "Room not found" });
+    }
+    const ideaBoard = savedRoom.ideaBoard;
+
+    if (!ideaBoard) {
+      return res.status(404).json({ message: "Server error" });
+    }
+
+    const categories = savedRoom.categories;
+    if (!categories) {
+      return res.status(404).json({ message: "Server error" });
+    }
+    const sessionName = savedRoom.sessionName;
+
+    const data = { ideas: ideaBoard, categories, sessionName };
+    return res.status(200).json(data);
+  } catch (error) {
+    console.error("Error retrieving voter ideas:", error);
+    return res.status(500).json({ message: "Server error" });
   }
 };

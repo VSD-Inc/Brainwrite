@@ -1,49 +1,23 @@
 /** @format */
 
-// /** @format */
-
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { useCookies } from "react-cookie";
-import axios from "axios";
+import { useDispatch } from "react-redux";
 import BottomBar from "../components/BottomBar.jsx";
 import "./BeginHere.css";
 import { LOGOUT } from "../constants/actionTypes.js";
-import { useDispatch } from "react-redux";
 import { checkUserAuth } from "../actions/auth.js";
+import { getAllSavedRooms } from "../actions/savedRooms.js";
 
-// Mock data
-const titles = [
-  "Test 1",
-  "Test 2",
-  "Test 3",
-  "Test 4",
-  "Test 5",
-  "Test 6",
-  "Test 7",
-  "Test 8",
-  "Test 9",
-];
-const dates = [
-  "1/1/1",
-  "2/2/2",
-  "3/3/3",
-  "4/4/4",
-  "5/5/5",
-  "6/6/6",
-  "7/7/7",
-  "12/12/12",
-  "TEMP",
-];
-let mockdata = [];
-for (let i = 0; i < titles.length; i++) {
-  mockdata.push({ title: titles[i], date: dates[i] });
-}
-
+// Updated savedRooms
 // Grid item component
-const GridItem = ({ title, date }) => {
+
+const GridItem = ({ title, date, id, onClick }) => {
   return (
-    <div className="flex-shrink-0 flex-col h-[140px] bg-orange100 hover:bg-orange200 rounded-lg w-[56vw] md:w-[250px] md:h-[170px] text-left shadow-md slide-item cursor-pointer">
+    <div
+      className="flex-shrink-0 flex-col h-[140px] bg-orange100 hover:bg-orange200 rounded-lg w-[56vw] md:w-[250px] md:h-[170px] text-left shadow-md slide-item cursor-pointer"
+      onClick={() => onClick(id)}
+    >
       <div className="flex flex-col h-full mx-[2vw] md:mx-[24px]">
         <div className="text-orange900 font-semibold mt-4 mb-1">{title}</div>
         <img
@@ -59,62 +33,28 @@ const GridItem = ({ title, date }) => {
   );
 };
 
-// Server URL
-const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
-
-// Main component
 const BeginHere = () => {
-  //consts
+  const navigateToBoard = (id) => {
+    navigate(`/board/${id}`);
+  };
+
+  const [savedRooms, setSavedRooms] = useState([
+    // { title: "Test 1", date: "1/1/1", id: 1},
+    // { title: "Test 2", date: "2/2/2" , id: 2},
+    // { title: "Test 3", date: "3/3/3" , id: 3},
+    // { title: "Test 4", date: "4/4/4" , id: 4},
+    // { title: "Test 5", date: "5/5/5" , id: 5},
+    // { title: "Test 6", date: "6/6/6" , id: 6},
+    // { title: "Test 7", date: "7/7/7" , id: 7},
+    // { title: "Test 8", date: "12/12/12" , id: 8},
+    // { title: "Test 9", date: "TEMP" , id: 9},
+  ]);
+
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
 
-  //AUTH STUFF:
-  // Authentication state
   const [user, setUser] = useState(JSON.parse(localStorage.getItem("profile")));
-  const checkAuthStatus = async () => {
-    console.log("Checking user auth");
-    const authenticated = await dispatch(checkUserAuth(user, navigate));
-    if (!authenticated) {
-      navigate("/login");
-    }
-  };
-
-  useEffect(() => {
-    if (!user) {
-      console.log(!user);
-      navigate("/login");
-    } else {
-      if (user) {
-        checkAuthStatus();
-      }
-    }
-  }, []);
-  // console.log(user);
-
-  //Logout
-  const logout = () => {
-    dispatch({ type: LOGOUT });
-    navigate("/login");
-    setUser(null);
-  };
-
-  //This would be an effect that changes any time location changes.
-  // useEffect(() => {
-  //   const token = user?.token;
-  //   setUser(JSON.parse(localStorage.getItem("profile")));
-  // }, [location]);
-
-  //Navigations:
-  const createSessionClicked = () => {
-    navigate("/createSession");
-  };
-  const joinSessionClicked = () => {
-    navigate("/joinSession");
-  };
-
-  //SCROLL BOX STUFF:
-  // Scroll state
   const [currentPositionDesktop, setCurrentPositionDesktop] = useState(0);
   const [currentScrollPercentageDesktop, setCurrentScrollPercentageDesktop] =
     useState(0);
@@ -127,7 +67,55 @@ const BeginHere = () => {
   const scrollTimeoutRefDesktop = useRef(null);
   const scrollTimeoutRefMobile = useRef(null);
 
-  // Adjusting scroll percentage for bottom bar for desktop
+  const checkAuthStatus = async () => {
+    const authenticated = await dispatch(checkUserAuth(user, navigate));
+    if (!authenticated) {
+      navigate("/login");
+    }
+  };
+
+  const updateSavedRooms = async () => {
+    const data = await dispatch(getAllSavedRooms(user, navigate));
+    if (data && Array.isArray(data)) {
+      const formattedData = data.map((room) => {
+        const jsDate = new Date(room.date);
+        const formattedDate = `${
+          jsDate.getMonth() + 1
+        }/${jsDate.getDate()}/${jsDate.getFullYear()}`;
+        return {
+          title: room.sessionName,
+          date: formattedDate,
+          id: room.id, // This field is stored but not rendered
+        };
+      });
+      setSavedRooms(formattedData);
+    } else {
+      console.log("No saved rooms data available");
+      setSavedRooms([]); // Set to empty array if no data
+    }
+  };
+
+  useEffect(() => {
+    if (!user) {
+      console.log(!user);
+      navigate("/login");
+    } else {
+      if (user) {
+        checkAuthStatus();
+      }
+      updateSavedRooms();
+    }
+  }, []);
+
+  const createSessionClicked = () => {
+    navigate("/createSession");
+  };
+
+  const joinSessionClicked = () => {
+    navigate("/joinSession");
+  };
+
+  // Scroll effect for desktop
   useEffect(() => {
     const scrollContainer = scrollContainerRefDesktop.current;
 
@@ -140,8 +128,6 @@ const BeginHere = () => {
       flooredScrollPercentage =
         flooredScrollPercentage == 99 ? 100 : flooredScrollPercentage;
       setCurrentScrollPercentageDesktop(flooredScrollPercentage);
-
-      // Update the currentPosition state immediately
       setCurrentPositionDesktop(scrollContainer.scrollLeft);
     };
 
@@ -152,7 +138,7 @@ const BeginHere = () => {
     };
   }, []);
 
-  // Adjusting scroll percentage for bottom bar for mobile
+  // Scroll effect for mobile
   useEffect(() => {
     const scrollContainer = scrollContainerRefMobile.current;
 
@@ -165,8 +151,6 @@ const BeginHere = () => {
       flooredScrollPercentage =
         flooredScrollPercentage == 99 ? 100 : flooredScrollPercentage;
       setCurrentScrollPercentageMobile(flooredScrollPercentage);
-
-      // Update the currentPosition state immediately
       setCurrentPositionMobile(scrollContainer.scrollLeft);
     };
 
@@ -177,58 +161,9 @@ const BeginHere = () => {
     };
   }, []);
 
-  // Tracking scroll position for desktop
-  useEffect(() => {
-    const scrollContainer = scrollContainerRefDesktop.current;
-
-    const handleScroll = () => {
-      if (scrollTimeoutRefDesktop.current) {
-        clearTimeout(scrollTimeoutRefDesktop.current);
-      }
-
-      scrollTimeoutRefDesktop.current = setTimeout(() => {
-        setCurrentPositionDesktop(scrollContainer.scrollLeft); // Update the currentPosition state
-      }, 0); // Adjust the timeout duration if necessary
-    };
-
-    scrollContainer.addEventListener("scroll", handleScroll);
-
-    return () => {
-      scrollContainer.removeEventListener("scroll", handleScroll);
-      if (scrollTimeoutRefDesktop.current) {
-        clearTimeout(scrollTimeoutRefDesktop.current);
-      }
-    };
-  }, []);
-
-  // Tracking scroll position for mobile
-  useEffect(() => {
-    const scrollContainer = scrollContainerRefMobile.current;
-
-    const handleScroll = () => {
-      if (scrollTimeoutRefMobile.current) {
-        clearTimeout(scrollTimeoutRefMobile.current);
-      }
-
-      scrollTimeoutRefMobile.current = setTimeout(() => {
-        setCurrentPositionMobile(scrollContainer.scrollLeft); // Update the currentPosition state
-      }, 0); // Adjust the timeout duration if necessary
-    };
-
-    scrollContainer.addEventListener("scroll", handleScroll);
-
-    return () => {
-      scrollContainer.removeEventListener("scroll", handleScroll);
-      if (scrollTimeoutRefMobile.current) {
-        clearTimeout(scrollTimeoutRefMobile.current);
-      }
-    };
-  }, []);
-
-  // Scroll handlers
   const handleNextDesktop = () => {
     const scrollContainer = scrollContainerRefDesktop.current;
-    const itemWidth = scrollContainer.scrollWidth / mockdata.length;
+    const itemWidth = scrollContainer.scrollWidth / savedRooms.length;
     let snapPosition = currentPositionDesktop + itemWidth;
 
     snapPosition = Math.min(
@@ -245,7 +180,7 @@ const BeginHere = () => {
 
   const handlePrevDesktop = () => {
     const scrollContainer = scrollContainerRefDesktop.current;
-    const itemWidth = scrollContainer.scrollWidth / mockdata.length;
+    const itemWidth = scrollContainer.scrollWidth / savedRooms.length;
     let snapPosition = currentPositionDesktop - itemWidth;
 
     snapPosition = Math.max(
@@ -261,7 +196,6 @@ const BeginHere = () => {
   };
 
   const thumbPercentage = 20;
-  const thumbWidth = `w-[${thumbPercentage}%]`;
   const thumbPositionDesktop =
     (currentScrollPercentageDesktop * (100 - thumbPercentage)) / 100;
   const thumbPositionMobile =
@@ -281,9 +215,6 @@ const BeginHere = () => {
         <div className="text-orange900 font-semibold text-2xl text-center mb-[1vh]">
           Begin here!
         </div>
-        {/* <div className="text-bwdblue font-semibold text-2xl text-center mb-[1vh]">
-          HEY {user?.result?.given_name}
-        </div> */}
 
         {/* Session Buttons */}
         <div className="flex flex-col md:flex-row justify-center items-center mt-[4vh] md:mt-[3vh] gap-[16pt] md:gap-[16pt] mb-[4vh] md:mb-[5vh]">
@@ -301,18 +232,6 @@ const BeginHere = () => {
           </div>
         </div>
 
-        {/* Temporary logout button */}
-        {/* <div className="flex flex-col justify-center align-middle items-center mb-4 text-orange900">
-          {user ? <div>User logged in</div> : <div>user not logged in</div>}
-
-          <div
-            className="text-base rounded-xl cursor-pointer hover:bg-orange300 hover:text-white border-orange500 hover:border-orange300 text-orange500 font-semibold border-[1.5px] md:border-[1.54px] py-[12px] sm:py-[15px] w-[175px] md:w-[170px]"
-            onClick={logout}
-          >
-            Logout
-          </div>
-        </div> */}
-
         {/* Mobile Scroll box */}
         <div className="flex flex-col mx-0 mb-5 md:mx-[20vw] md:hidden">
           <div className="font-semibold text-2xl text-left mt-[5vh] md:mt-[7vh] mx-[6vw] md:mx-0 text-orange900">
@@ -323,9 +242,17 @@ const BeginHere = () => {
             ref={scrollContainerRefMobile}
           >
             <div className="flex space-x-4 px-4 hide-scrollbar">
-              {mockdata.map((item, index) => (
-                <GridItem key={index} title={item.title} date={item.date} />
-              ))}
+              {savedRooms.map((item, index) => {
+                return (
+                  <GridItem
+                    key={index}
+                    title={item.title}
+                    date={item.date}
+                    id={item.id}
+                    onClick={navigateToBoard}
+                  />
+                );
+              })}
             </div>
           </div>
           <div className="w-[320px] mx-auto">
@@ -360,8 +287,14 @@ const BeginHere = () => {
               ref={scrollContainerRefDesktop}
             >
               <div className="flex items-center content-center gap-[20px] justify-start slide-track">
-                {mockdata.map((item, index) => (
-                  <GridItem key={index} title={item.title} date={item.date} />
+                {savedRooms.map((item, index) => (
+                  <GridItem
+                    key={index}
+                    title={item.title}
+                    date={item.date}
+                    id={item.id}
+                    onClick={navigateToBoard}
+                  />
                 ))}
               </div>
             </div>

@@ -66,12 +66,14 @@ const VotingCard = ({ idea, onVote, colorScheme = "green", selectedValue }) => {
               key={value}
               onClick={() => handleVote(value)}
               className={`w-8 h-8 rounded-full border border-graybrown400 flex items-center justify-center
-                            ${value <= selectedValue
-                  ? `${colors.button} text-white`
-                  : "bg-white text-graybrown400 hover:text-white"
-                }
-                            ${colors.hover} focus:outline-none focus:ring-2 ${colors.focus
-                }`}
+                            ${
+                              value <= selectedValue
+                                ? `${colors.button} text-white`
+                                : "bg-white text-graybrown400 hover:text-white"
+                            }
+                            ${colors.hover} focus:outline-none focus:ring-2 ${
+                colors.focus
+              }`}
             >
               {value}
             </button>
@@ -145,11 +147,12 @@ const VotingRandomSampling = () => {
     }
     setUserId(user?.result._id);
     socket.on("userSubmittedVotes", (data) => {
-      setSubmissionCount(data.submissionCount);
-      console.log("New submmission count: ", submissionCount);
+      if (data.socketRoomCode == roomCode) {
+        setSubmissionCount(data.submissionCount);
+      }
     });
-    socket.on("voteComplete", () => {
-      navigate("/savedboard");
+    socket.on("voteComplete", ({ socketRoomCode }) => {
+      socketRoomCode == roomCode && navigate("/savedboard");
     });
 
     // socket.onAny((eventName, ...args) => {
@@ -345,10 +348,11 @@ const VotingRandomSampling = () => {
           <button
             onClick={goToPreviousPage}
             disabled={currentPage === 0}
-            className={`p-1 rounded-full focus:outline-none focus:ring-2 focus:ring-orange200 ${currentPage === 0
-              ? "opacity-50 cursor-not-allowed"
-              : "hover:bg-orange100"
-              }`}
+            className={`p-1 rounded-full focus:outline-none focus:ring-2 focus:ring-orange200 ${
+              currentPage === 0
+                ? "opacity-50 cursor-not-allowed"
+                : "hover:bg-orange100"
+            }`}
           >
             <img
               src="https://brainwrite-assets.s3.amazonaws.com/leftarrowrandomsampling.svg"
@@ -361,18 +365,20 @@ const VotingRandomSampling = () => {
             {[...Array(pageCount)].map((_, index) => (
               <div
                 key={index}
-                className={`w-4 h-4 rounded-full border border-graybrown200 ${index === currentPage ? "bg-graybrown200" : "bg-transparent"
-                  }`}
+                className={`w-4 h-4 rounded-full border border-graybrown200 ${
+                  index === currentPage ? "bg-graybrown200" : "bg-transparent"
+                }`}
               ></div>
             ))}
           </div>
           <button
             onClick={goToNextPage}
             disabled={currentPage === pageCount - 1}
-            className={`p-1 rounded-full focus:outline-none focus:ring-2 focus:ring-orange200 ${currentPage === pageCount - 1
-              ? "opacity-50 cursor-not-allowed"
-              : "hover:bg-orange100"
-              }`}
+            className={`p-1 rounded-full focus:outline-none focus:ring-2 focus:ring-orange200 ${
+              currentPage === pageCount - 1
+                ? "opacity-50 cursor-not-allowed"
+                : "hover:bg-orange100"
+            }`}
           >
             <img
               src="https://brainwrite-assets.s3.amazonaws.com/rightarrowrandomsampling.svg"
