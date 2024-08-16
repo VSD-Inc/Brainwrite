@@ -1,39 +1,45 @@
 /** @format */
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, memo, useCallback } from "react";
+import { LazyLoadImage } from 'react-lazy-load-image-component';
+import 'react-lazy-load-image-component/src/effects/blur.css';
 import BottomBar from "../components/BottomBar.jsx";
+
+const StepItem = memo(({ number, title, content, isOpen, onClick }) => (
+    <div
+        className={`w-full md:max-w-[400px] px-4 py-3 rounded-3xl mb-2 md:mb-4 hover:cursor-pointer ${isOpen
+            ? "bg-orange100 hover:bg-opacity-90"
+            : "bg-orange900 border border-orange100 hover:ring-2 hover:ring-orange100"
+            }`}
+        onClick={onClick}
+    >
+        <h3 className={`font-poppins4 font-semibold text-md md:text-xl ${isOpen ? "text-orange900" : "text-orange100"}`}>
+            {number}. {title}
+        </h3>
+        {isOpen && <p className="text-orange900 font-light mx-4 text-xs md:text-sm lg:text-base">{content}</p>}
+    </div>
+));
 
 const LandingMain = () => {
     const [openStep, setOpenStep] = useState(1);
     const [activeButton, setActiveButton] = useState('Equal Ideation');
 
-    const toggleStep = (stepNumber) => {
+    const toggleStep = useCallback((stepNumber) => {
         setOpenStep(stepNumber);
-    };
+    }, []);
+
+    const handleButtonClick = useCallback((buttonText) => {
+        setActiveButton(buttonText);
+    }, []);
 
     const stepImageUrls = [
-        'https://example.com/path/to/svg1.svg',
-        'https://example.com/path/to/svg2.svg',
-        'https://example.com/path/to/svg3.svg',
-        'https://example.com/path/to/svg4.svg',
-        'https://example.com/path/to/svg5.svg',
-        'https://example.com/path/to/svg6.svg'
+        'https://brainwrite-assets.s3.amazonaws.com/Launch-a-Session.webp',
+        'https://brainwrite-assets.s3.amazonaws.com/Customize-Parameters.webp',
+        'https://brainwrite-assets.s3.amazonaws.com/Generate-Your-Ideas.webp',
+        'https://brainwrite-assets.s3.amazonaws.com/Build-on-Ideas.webp',
+        'https://brainwrite-assets.s3.amazonaws.com/Vote-and-Organize.webp',
+        'https://brainwrite-assets.s3.amazonaws.com/Save-the-Results.webp'
     ];
-
-    const StepItem = ({ number, title, content, isOpen, onClick }) => (
-        <div
-            className={`w-full md:w-[350px] px-4 py-3 rounded-2xl mb-2 md:mb-4 hover:cursor-pointer transition-all duration-100 ${isOpen
-                ? "bg-orange100 hover:bg-opacity-90"
-                : "bg-orange900 border border-orange100 hover:ring-2 hover:ring-orange100"
-                }`}
-            onClick={onClick}
-        >
-            <h3 className={`font-poppins4 font-semibold text-md md:text-xl xl:text-2xl ${isOpen ? "text-orange900" : "text-orange100"}`}>
-                {number}. {title}
-            </h3>
-            {isOpen && <p className="text-orange900 font-light mx-4 text-xs md:text-base ">{content}</p>}
-        </div>
-    );
 
     const brainwritingContent = {
         'Equal Ideation': {
@@ -61,6 +67,7 @@ const LandingMain = () => {
     const AnimatedStatistic = () => {
         const [height, setHeight] = useState(0);
         const statRef = useRef(null);
+        const rafRef = useRef(null);
 
         useEffect(() => {
             const handleScroll = () => {
@@ -72,18 +79,25 @@ const LandingMain = () => {
 
                     if (elementTop < windowHeight && elementTop > -elementHeight) {
                         const scrollPercentage = (windowHeight - elementTop) / (windowHeight + elementHeight);
-                        setHeight(Math.min(scrollPercentage * 140, 100));
+                        rafRef.current = requestAnimationFrame(() => {
+                            setHeight(Math.min(scrollPercentage * 140, 100));
+                        });
                     }
                 }
             };
 
             window.addEventListener("scroll", handleScroll);
-            handleScroll(); // Check visibility on mount
+            handleScroll();
 
-            return () => window.removeEventListener("scroll", handleScroll);
+            return () => {
+                window.removeEventListener("scroll", handleScroll);
+                if (rafRef.current) {
+                    cancelAnimationFrame(rafRef.current);
+                }
+            };
         }, []);
 
-        const wavePosition = 95 - height;
+        const wavePosition = 100 - height;
         const wavePath = `
   M0,${wavePosition}
   C20,${wavePosition + 12} -30,${wavePosition - 20} 30,${wavePosition - 8}
@@ -93,8 +107,8 @@ const LandingMain = () => {
 `;
 
         return (
-            <div ref={statRef} className="flex flex-col items-start lg:items-end md:flex-row w-full h-full py-12">
-                <div className="w-full h-full max-w-[480px]">
+            <div ref={statRef} className="flex flex-col items-start md:items-center xl:items-end md:flex-row w-full h-full py-0 md:py-10 -mt-5 md:mt-0 lg:max-w-[90%]">
+                <div className="w-full h-full max-w-[480px] -mx-[13vw] md:mx-auto min-w-[400px]">
                     <svg viewBox="0 0 200 100" className="w-full h-auto">
                         <defs>
                             <clipPath id="textClip">
@@ -103,7 +117,7 @@ const LandingMain = () => {
                                     y="50%"
                                     textAnchor="middle"
                                     alignmentBaseline="central"
-                                    className="font-poppins4 font-ultrabold text-8xl"
+                                    className="font-poppins4 font-ultrabold text-7xl md:text-8xl text-left"
                                 >
                                     42%
                                 </text>
@@ -115,7 +129,7 @@ const LandingMain = () => {
                             textAnchor="middle"
                             alignmentBaseline="central"
                             fill="#140800"
-                            className="font-poppins4 font-ultrabold text-8xl"
+                            className="font-poppins4 font-ultrabold text-7xl md:text-8xl"
                         >
                             42%
                         </text>
@@ -126,9 +140,9 @@ const LandingMain = () => {
                         />
                     </svg>
                 </div>
-                <div>
-                    <h3 className="font-poppins4 text-5xl lg:text-7xl font-semibold text-orange900 mt-0">
-                        More <br></br><span className="text-orange500 font-poppins4">Original</span> Ideas.
+                <div className="">
+                    <h3 className="font-poppins4 text-4xl sm:text-5xl xl:text-7xl font-semibold text-orange900 -mt-10 md:mt-0">
+                        More <br></br><span className="text-orange500 font-poppins4">Original&nbsp;</span>Ideas.
                     </h3>
                     <p className="mt-4 text-orange900 max-w-2xl text-base">
                         Research has shown that brainwriting generates 42% more original ideas than traditional brainstorming methods.
@@ -155,7 +169,7 @@ const LandingMain = () => {
                         </button>
                     </div>
                     <div className="flex">
-                        <img src="https://brainwrite-assets.s3.amazonaws.com/product-example.svg" alt="example product screenshots" className="h-[335px] lg:h-full w-full mt-0 lg:-mt-12" />
+                        <img src="https://brainwrite-assets.s3.amazonaws.com/Brainwriting-Example.webp" alt="example product screenshots" className="h-[335px] lg:h-full w-full mt-0 lg:-mt-12" />
                     </div>
                 </div>
             </div>
@@ -163,7 +177,7 @@ const LandingMain = () => {
             {/* Innovate quietly, collaborate powerfully */}
             <div className="w-full min-h-screen bg-orange900 flex-col items-center justify-center pb-10 pt-10">
                 <div className="pt-14 md:pt-8 lg:pt-12 xl:pt-8 mx-5 md:mx-10 max-w-[80%] mb-5 md:mb-10">
-                    <h2 className="font-poppins4 text-3xl md:text-4xl font-normal text-white mb-2">Innovate Quietly, Collaborate <span className="font-semibold font-poppins4">Powerfully.</span></h2>
+                    <h2 className="font-poppins4 text-3xl md:text-4xl font-normal text-white mb-2 -mt-10 md:-mt-5">Innovate Quietly, Collaborate <span className="font-semibold font-poppins4">Powerfully.</span></h2>
                     <h3 className="leading-7 mb-5 text-white text-base md:text-lg">See how Brainwrite.io works, step-by-step</h3>
                 </div>
                 {/* steps to launch a session */}
@@ -186,39 +200,39 @@ const LandingMain = () => {
                         <StepItem
                             number={3}
                             title="Generate Your Ideas"
-                            content="Start brainstorming and input your initial ideas."
+                            content="Begin by writing down ideas independently. This approach reduces the influence of dominant voices and encourages diverse thinking."
                             isOpen={openStep === 3}
                             onClick={() => toggleStep(3)}
                         />
                         <StepItem
                             number={4}
                             title="Build on Teammates' Ideas"
-                            content="Collaborate and expand on ideas from your team members."
+                            content="Ideas rotate between teammates to be built upon or inspire new thoughts."
                             isOpen={openStep === 4}
                             onClick={() => toggleStep(4)}
                         />
                         <StepItem
                             number={5}
-                            title="Vote and Organize"
-                            content="Evaluate and prioritize the generated ideas."
+                            title="Iterate and Analyze"
+                            content="Systematically vote, evaluate, and prioritize the best concepts."
                             isOpen={openStep === 5}
                             onClick={() => toggleStep(5)}
                         />
                         <StepItem
                             number={6}
                             title="Save the Results"
-                            content="Store and share the outcomes of your brainstorming session."
+                            content="Categorize your best ideas and revisit them at any time."
                             isOpen={openStep === 6}
                             onClick={() => toggleStep(6)}
                         />
                     </div>
-                    <div className="flex-col items-center justify-center w-full space-y-2">
+                    <div className="h-full w-full flex flex-col items-start justify-center space-y-2 md:flex max-h-[80vh]">
                         {openStep && (
-                            <div className="h-[335px] md:h-[90%] w-full rounded-3xl bg-white flex items-center justify-center">
+                            <div className="min-h-[335px] rounded-3xl bg-white flex items-center justify-center overflow-hidden h-full w-full">
                                 <img
                                     src={stepImageUrls[openStep - 1]}
                                     alt={`Step ${openStep} illustration`}
-                                    className="object-cover text-3xl"
+                                    className="object-contain"
                                 />
                             </div>
 
@@ -233,15 +247,15 @@ const LandingMain = () => {
             </div>
 
             <div className="w-full min-h-screen bg-orange100 flex items-center justify-center">
-                <div className=" flex-col w-full h-full mx-5 md:mx-10">
-                    <h2 className="text-orange900 text-3xl font-poppins4 font-semibold">What is Brainwriting?</h2>
-                    <div className="flex-row bg-white py-6 px-4 rounded-3xl text-xs md:mt-5">
+                <div className="flex-col w-full h-full mx-5 md:mx-10">
+                    <h2 className="text-orange900 text-3xl md:text-4xl font-poppins4 font-semibold mb-4">What is <br></br>Brainwriting?</h2>
+                    <div className="flex-row bg-white py-6 px-3 rounded-3xl text-xs md:mt-5 space-y-5 min-h-[300px] sm:min-h-0">
                         <div className="flex flex-wrap justify-center md:justify-start lg:space-x-4">
                             {Object.keys(brainwritingContent).map((buttonText) => (
                                 <div className="">
                                     <button
                                         key={buttonText}
-                                        className={`rounded-full w-[152px] h-[42px] m-1 text-sm lg:text-base font-semibold whitespace-nowrap ${activeButton === buttonText ? 'bg-orange200' : 'bg-graybrown150'
+                                        className={`rounded-full w-[152px] h-[42px] m-1 text-sm lg:text-base font-medium whitespace-nowrap ${activeButton === buttonText ? 'bg-orange200' : 'bg-graybrown150'
                                             }`}
                                         onClick={() => setActiveButton(buttonText)}
                                     >
@@ -251,33 +265,41 @@ const LandingMain = () => {
                             ))}
                         </div>
                         {activeButton && (
-                            <div className="ml-10 mt-4  flex flex-row items-center">
-                                <img src={brainwritingContent[activeButton].image} alt={activeButton} className="w-[120px] h-[120px]" />
+                            <div className="ml-10 mt-4  flex flex-row items-start md:items-center">
+                                <LazyLoadImage src={brainwritingContent[activeButton].image} alt={activeButton} className="w-[72px] h-[72px] md:w-[120px] md:h-[120px]" />
                                 <div className="ml-5">
-                                    <h3 className="font-poppins4 font-semibold text-2xl mb-1">{brainwritingContent[activeButton].header}</h3>
-                                    <p className="max-w-[550px] font-light text-sm lg:text-base">{brainwritingContent[activeButton].text}</p>
+                                    <h3 className="font-poppins4 font-semibold text-base lg:text-2xl mb-1">{brainwritingContent[activeButton].header}</h3>
+                                    <p className="max-w-[190px] sm:max-w-full lg:max-w-[550px] font-light text-xs lg:text-base">{brainwritingContent[activeButton].text}</p>
                                 </div>
                             </div>
                         )}
                     </div>
-                    <AnimatedStatistic />
+                    <div className="w-full flex justify-start md:justify-center">
+                        <AnimatedStatistic />
+                    </div>
                 </div>
             </div>
 
             {/* last screen */}
-            <div className="min-h-screen flex items-center justify-center bg-[url('https://brainwrite-assets.s3.amazonaws.com/bg-waves.svg')] bg-cover bg-center h-screen w-screen">
-                <div className="p-8 bg-orange100 items-center-justify-center mx-5 md:mx-10 rounded-2xl mb-64 md:sm-56">
-                    <h2 className="font-semibold text-xl text-center mb-4 font-poppins4">Start Innovating Distraction-Free</h2>
-                    <p className="text-center font-light max-w-[313px] mb-8">Sign up now for exclusive early access to our cutting-edge brainwriting tool. Enter your email below for updates.</p>
-                    <div className="flex bg-white rounded-full p-1">
+            <div className="min-h-screen flex items-center justify-center relative h-screen w-screen overflow-hidden">
+                <img
+                    src="https://brainwrite-assets.s3.amazonaws.com/bg-waves.svg"
+                    alt="Background waves"
+                    className="absolute inset-0 w-full h-full object-cover"
+                    loading="lazy"
+                />
+                <div className="p-8 bg-orange100 items-center-justify-center mx-5 md:mx-10 rounded-2xl mb-64 md:sm-56 relative z-10 max-w-[90%]">
+                    <h2 className="font-semibold text-base md:text-xl text-center mb-4 font-poppins4">Start Innovating Distraction-Free</h2>
+                    <p className="text-center font-light max-w-[313px] mb-8 text-xs md:text-base">Sign up now for exclusive early access to our cutting-edge brainwriting tool. Enter your email below for updates.</p>
+                    <div className="flex w-full bg-white rounded-full p-1 mx-0 overflow-hidden">
                         <input
                             type="email"
                             placeholder="Your Email Address"
-                            className="flex-grow px-4 py-4 rounded-full border-none focus:outline-none text-sm placeholder-graybrown400"
+                            className="flex-grow max-w-[70%] px-4 py-4 rounded-full border-none focus:outline-none text-xs md:text-sm placeholder-graybrown400"
 
                         />
                         <button
-                            className="px-6 py-2 bg-orange200 hover:opacity-80 active:bg-orange500 active:text-white text-orange900 rounded-full text-xs font-semibold tracking-widest"
+                            className="rounded-full min-w-[84px] sm:w-[112px] px-4 py-2 bg-orange200 hover:opacity-80 active:bg-orange500 active:text-white text-orange900 text-xs font-medium tracking-widest"
                         >
                             SUBMIT
                         </button>
