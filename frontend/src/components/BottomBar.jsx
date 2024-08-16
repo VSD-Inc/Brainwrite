@@ -23,7 +23,11 @@ function BottomBar() {
               />
             </a>
           </div>
-          <a href="" target="_blank" rel="noopener noreferrer">
+          <a
+            href="https://www.instagram.com/brainwrite.io/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             <img
               src="https://brainwrite-assets.s3.amazonaws.com/ig-icon.svg"
               alt="Instagram"
