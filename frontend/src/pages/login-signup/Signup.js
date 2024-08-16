@@ -1,6 +1,6 @@
 /** @format */
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import BottomBar from "../../components/BottomBar.jsx";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -11,7 +11,7 @@ import {
 } from "@react-oauth/google";
 import jwtDecode from "jwt-decode"; // Corrected import
 import { useDispatch } from "react-redux";
-import { signin, signup } from "../../actions/auth";
+import { signin, signup, checkUserAuth, googleAuth } from "../../actions/auth";
 import zxcvbn from "zxcvbn"; // Import zxcvbn
 import VerifyEmail from "./VerifyEmail.js";
 
@@ -135,12 +135,8 @@ const Signup = () => {
           }
         );
         const result = profile.data;
-        const response = await axios.post(`${serverUrl}/google-auth`, {
-          token,
-          profile: result,
-        });
-        dispatch({ type: "AUTH", data: response.data });
-        navigate("/beginHere");
+        console.log(result);
+        dispatch(googleAuth(token, result, navigate));
       } catch (error) {
         handleError("Google login failed. Please try again.");
       }
@@ -183,11 +179,29 @@ const Signup = () => {
         return "bg-gray-300";
     }
   };
+  useEffect(() => {
+    const checkAuthStatus = async () => {
+      try {
+        const user = JSON.parse(localStorage.getItem("profile"));
+        if (user && user.token) {
+          const isAuthenticated = await dispatch(checkUserAuth(user.token));
+          if (isAuthenticated) {
+            navigate("/beginHere");
+          }
+        }
+      } catch (error) {
+        console.error("Error checking user authentication", error);
+      }
+    };
+
+    checkAuthStatus();
+  }, [dispatch, navigate]);
+
   return (
     <div className="flex flex-col min-h-screen">
       <div className="flex flex-col items-center justify-center flex-1 bg-white">
         <div className="max-w-md w-full md:mt-10 sm:mt-5">
-          <h1 className="text-2xl font-bold text-center text-orange900 mb-10 mt-10 md:mt-20">
+          <h1 className="text-2xl font-semibold text-center text-orange900 mb-10 mt-10 md:mt-20">
             Sign Up
           </h1>
           <div className="flex flex-col align-middle justify-center items-center ">
@@ -275,13 +289,26 @@ const Signup = () => {
               <div
                 className={`h-2 rounded ${getPasswordStrengthColor(
                   passwordStrength
-                )}`}
+                )} ${formData.password && formData.password != ""
+                    ? "block"
+                    : "hidden"
+                  }`}
                 style={{ width: `${(passwordStrength + 1) * 20}%` }}
               ></div>
-              <p className="text-xs text-orange900 mt-1">
+              <p
+                className={`text-xs text-orange900 mt-1 ${formData.password && formData.password != ""
+                    ? "block"
+                    : "hidden"
+                  } `}
+              >
                 {getPasswordStrengthLabel(passwordStrength)}
               </p>
-              <ul className="text-xs text-orange900 mt-1">
+              <ul
+                className={`text-xs text-orange900 mt-1 ${formData.password && formData.password != ""
+                    ? "block"
+                    : "hidden"
+                  }`}
+              >
                 {!passwordRequirements.hasUpperCase && (
                   <li>At least one uppercase letter</li>
                 )}

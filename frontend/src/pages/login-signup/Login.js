@@ -11,7 +11,7 @@ import {
 } from "@react-oauth/google";
 import jwtDecode from "jwt-decode"; // Corrected import
 import { useDispatch } from "react-redux";
-import { signin, signup, googleAuth } from "../../actions/auth";
+import { signin, signup, googleAuth, checkUserAuth } from "../../actions/auth";
 
 const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
 const googleClientID = `${process.env.REACT_APP_GOOGLE_CLIENT_ID}`.trim();
@@ -90,6 +90,24 @@ const Login = () => {
       handleError("Google login failed. Please try again.");
     },
   });
+  useEffect(() => {
+    const checkAuthStatus = async () => {
+      try {
+        const user = JSON.parse(localStorage.getItem("profile"));
+        if (user && user.token) {
+          const isAuthenticated = await dispatch(checkUserAuth(user.token));
+          if (isAuthenticated) {
+            navigate("/beginHere");
+          }
+        }
+      } catch (error) {
+        console.error("Error checking user authentication", error);
+      }
+    };
+
+    checkAuthStatus();
+  }, [dispatch, navigate]);
+
   return (
     <div className="flex flex-col min-h-screen">
       <div className="flex flex-col items-center justify-center flex-1 bg-white">

@@ -1,8 +1,10 @@
 /** @format */
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import BottomBar from "../components/BottomBar.jsx";
 import { joinRoom } from "../actions/rooms.js";
+import { checkUserAuth } from "../actions/auth.js";
+
 import { useDispatch } from "react-redux";
 import { useNavigate, useLocation } from "react-router-dom";
 
@@ -12,6 +14,24 @@ const JoinSession = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
+  const checkAuthStatus = async () => {
+    console.log("Checking user auth");
+    const authenticated = await dispatch(checkUserAuth(user, navigate));
+    if (!authenticated) {
+      navigate("/login");
+    }
+  };
+
+  useEffect(() => {
+    if (!user) {
+      console.log(!user);
+      navigate("/login");
+    } else {
+      if (user) {
+        checkAuthStatus();
+      }
+    }
+  }, []);
 
   const joinClicked = () => {
     if (user) {
@@ -19,9 +39,9 @@ const JoinSession = () => {
         dispatch(joinRoom(user, roomCode, navigate));
       } else {
         if (roomCode == 0) {
-          console.log("Please enter 4 character session ID.");
+          console.log("Please enter 4 character session ID (Case Sensitive).");
         } else {
-          console.log("Session ID must be 4 characters.");
+          console.log("Session ID must be 4 characters (Case Sensitive).");
         }
       }
     }

@@ -57,7 +57,19 @@ const contributionDetailSchema = new mongoose.Schema({
     default: 0,
   },
 });
+const boardIdeaSchema = new mongoose.Schema({
+  text: { type: String, default: "" },
+  score: { type: String, default: 0 },
+});
 
+const categorySchema = new mongoose.Schema({
+  id: { type: String, default: "" },
+  title: { type: String, default: "" },
+  color: { type: String },
+  ideas: { type: Array, of: boardIdeaSchema, default: [] },
+});
+
+boardIdeaSchema;
 const activeSessionSchema = new mongoose.Schema({
   roomCode: { type: String, required: true },
   userIdeas: [userIdeasSchema],
@@ -89,7 +101,7 @@ const activeSessionSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ["active", "completed"],
+    enum: ["active", "leaderboard", "voting"],
     default: "active",
   },
   voterIdeas: {
@@ -98,6 +110,8 @@ const activeSessionSchema = new mongoose.Schema({
     default: {},
   },
   contributionDetails: [contributionDetailSchema],
+  ideaBoard: { type: Array, of: boardIdeaSchema, default: [] },
+  categories: { type: Array, of: categorySchema, default: [] },
 });
 
 const ActiveSession = mongoose.model("ActiveSession", activeSessionSchema);

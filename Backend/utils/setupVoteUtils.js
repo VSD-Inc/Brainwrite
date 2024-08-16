@@ -1,5 +1,9 @@
 /** @format */
+import SavedRoom from "../models/savedroom.js";
+import User from "../models/user.js";
+
 import ActiveSession from "../models/session.js";
+
 import { io, userSocketMap } from "../sockets/sessions.js"; // Import io and userSocketMap
 
 async function getAllContributions(session) {
@@ -122,6 +126,7 @@ async function setupVote(session) {
       if (socketId) {
         io.to(socketId).emit("assignedContributions", {
           ideas: assignedContributions,
+          socketRoomCode: session.roomCode,
         });
       }
 
@@ -222,13 +227,81 @@ const submitVote = async (roomCode, userId, contributionIds, votes) => {
     const submissionCount = session.submittedUsers.length;
 
     await session.save();
-    io.to(roomCode).emit("userSubmittedVotes", { submissionCount });
+    io.to(roomCode).emit("userSubmittedVotes", {
+      submissionCount,
+      socketRoomCode: roomCode,
+    });
+    const everyoneSubmitted = session.rotation.every((participantId) =>
+      session.submittedUsers.includes(participantId)
+    );
+    if (everyoneSubmitted) {
+      handleVoteEnd(roomCode);
+    }
 
     return { success: true, message: "Votes submitted successfully" };
   } catch (error) {
     console.error("Error submitting votes:", error);
     return { success: false, message: error.message };
   }
+};
+
+export const handleVoteEnd = async (roomCode) => {
+  //TODO:
+  //Session is done. We need to stop listening for submissions, and stop timer.
+  //The rest will be handled in setupVote.
+  const session = await ActiveSession.findOne({ roomCode });
+  const participants = Array.from(session.participants.values());
+  const participantIds = participants.map((p) => p.id);
+
+  console.log("Vote over");
+
+  // io.to(roomCode).emit("sessionOver");
+
+  // Update session status in the database
+  session.status = "leaderboard";
+  const contributionDetails = session.contributionDetails;
+
+  const ideaBoard = contributionDetails.map((d) => {
+    return { text: d.contribution.ideaText, score: d.score };
+  });
+  console.log("ideaBoard: ", ideaBoard);
+
+  const newSavedRoom = new SavedRoom({
+    roomCode,
+    ideaBoard,
+    categories: [
+      { id: "category1", title: "", color: "bg-graybrown150", ideas: [] },
+      { id: "category2", title: "", color: "bg-graybrown150", ideas: [] },
+      { id: "category3", title: "", color: "bg-graybrown150", ideas: [] },
+    ],
+  });
+  await newSavedRoom.save();
+
+  const newSavedRoomEntry = {
+    roomId: newSavedRoom._id,
+    alias: roomCode, // You can change this to whatever alias you want to use
+    date: new Date(),
+  };
+
+  for (const participantId of participantIds) {
+    try {
+      // Update the user's savedRooms array
+      const updatedUser = await User.findByIdAndUpdate(
+        participantId,
+        { $addToSet: { savedRooms: newSavedRoomEntry } },
+        { new: true }
+      );
+    } catch (error) {
+      console.error(`Error updating user ${participantId}:`, error);
+    }
+
+    const socketId = userSocketMap[participantId]; // Access socketId from userSocketMap
+    if (socketId) {
+      io.to(socketId).emit("voteComplete", { socketRoomCode: roomCode });
+    }
+  }
+
+  return { done: true };
 };
 
 export { setupVote, submitVote };

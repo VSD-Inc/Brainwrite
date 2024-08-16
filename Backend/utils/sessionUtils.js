@@ -89,7 +89,10 @@ export const submitIdeasUtil = async (
 
     const submissionCount = session.submittedUsers.length;
     // console.log("Sending users submission count: ", submissionCount);
-    io.to(roomCode).emit("userSubmitted", { submissionCount });
+    io.to(roomCode).emit("userSubmitted", {
+      submissionCount,
+      socketRoomCode: roomCode,
+    });
 
     // Check if all participants have submitted their ideas
     const allSubmitted = session.rotation.every((participantId) =>
@@ -223,7 +226,10 @@ export const addToExistingChainsUtil = async (
 
     const submissionCount = session.submittedUsers.length;
     // console.log("Sending users submission count: ", submissionCount);
-    io.to(roomCode).emit("userSubmitted", { submissionCount });
+    io.to(roomCode).emit("userSubmitted", {
+      submissionCount,
+      socketRoomCode: roomCode,
+    });
 
     // Check if all participants have submitted their ideas
     const allSubmitted = session.rotation.every((participantId) =>
@@ -494,7 +500,7 @@ export const rotateIdeasUtil = async (roomCode) => {
       // io.to(roomCode).emit("sessionOver");
 
       // Update session status in the database
-      session.status = "completed";
+      session.status = "voting";
       await session.save();
 
       await setupVote(session);
@@ -543,6 +549,7 @@ export const rotateIdeasUtil = async (roomCode) => {
           round: session.currentRound,
           ideaChains: userIdeas.ideaChains,
           endTime,
+          socketRoomCode: session.roomCode,
         });
       }
     });

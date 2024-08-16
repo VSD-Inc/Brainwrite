@@ -5,6 +5,7 @@ import {
   signin,
   signup,
   googleAuth,
+  getAllSavedRooms,
   //verifyEmail,
 } from "../controllers/users.js";
 import auth from "../middleware/auth.js";
@@ -22,5 +23,6 @@ router.get("/:id/", auth, (req, res) => {
     .json({ message: "User is authenticated", userId: req.userId });
 });
 //router.get("/verify-email", verifyEmail);
+router.get("/:id/getAllSavedRooms", auth, getAllSavedRooms);
 
 export default router;

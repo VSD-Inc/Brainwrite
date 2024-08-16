@@ -8,6 +8,7 @@ import { getSession } from "../../actions/sessions.js";
 import { useDispatch } from "react-redux";
 import VotingIntro from "./VotingIntro.js";
 import socket from "../../socket.js"; // Import the shared socket instance
+import { checkUserAuth } from "../../actions/auth.js";
 
 const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
 
@@ -38,6 +39,26 @@ const MainFlow = () => {
   const [submitted, setSubmitted] = useState(false);
   const [submissionCount, setSubmissionCount] = useState(0);
   const [lastSubmissionTime, setLastSubmissionTime] = useState(0);
+  const [authenticated, setAuthenticated] = useState(false);
+  const checkAuthStatus = async () => {
+    console.log("Checking user auth");
+    const authenticated = await dispatch(checkUserAuth(user, navigate));
+    setAuthenticated(authenticated);
+    if (!authenticated) {
+      navigate("/login");
+    }
+  };
+
+  useEffect(() => {
+    if (!user) {
+      console.log(!user);
+      navigate("/login");
+    } else {
+      if (user) {
+        checkAuthStatus();
+      }
+    }
+  }, []);
 
   useEffect(() => {
     console.log("displayedIdeas changed: ");
@@ -45,7 +66,7 @@ const MainFlow = () => {
   }, [displayedIdeas]);
   const getSessionInfo = async () => {
     const data = await dispatch(getSession(user, navigate));
-    if (data.found) {
+    if (data?.found) {
       const ids = data.ideaChains.map((chain) => chain._id);
       setChainIds(ids);
       const texts = data.ideaChains.map((chain) =>
@@ -57,14 +78,18 @@ const MainFlow = () => {
       }
       setSubmissionCount(data.submissionCount);
     }
-    setEndTime(new Date(data.endTime)); // Convert endTime to a Date object
-    setTeamQuestion(data.teamQuestion);
-    setCurrentRound(data.currentRound);
-    setTotalRounds(data.totalRounds);
-    setDataLoaded(true); // Set dataLoaded to true after data is processed
+    if (data) {
+      setEndTime(new Date(data.endTime)); // Convert endTime to a Date object
+      setTeamQuestion(data.teamQuestion);
+      setCurrentRound(data.currentRound);
+      setTotalRounds(data.totalRounds);
+      setDataLoaded(true); // Set dataLoaded to true after data is processed
+    }
   };
   useEffect(() => {
-    getSessionInfo();
+    if (user) {
+      getSessionInfo();
+    }
   }, []);
   const [roomCode, setRoomCode] = useState(
     JSON.parse(localStorage.getItem("room"))?.roomCode
@@ -88,13 +113,19 @@ const MainFlow = () => {
 
   useEffect(() => {
     // Fetch initial ideas when component mounts
-    if (!roomCode || !user) {
+    if (!user) {
+      navigate("/login");
+    } else if (!roomCode) {
+      checkAuthStatus();
+      console.log("Navihating to begin here");
       navigate("/beginHere");
     }
-    setUserId(user.result._id);
+    setUserId(user?.result._id);
     socket.emit("userDetails", { userId });
     socket.on("userSubmitted", (data) => {
-      setSubmissionCount(data.submissionCount);
+      if (data.socketRoomCode == roomCode) {
+        setSubmissionCount(data.submissionCount);
+      }
     });
     // socket.on("requestFinalSubmissions", (data) => {
     //   if (expandedCard) {
@@ -126,26 +157,25 @@ const MainFlow = () => {
     // });
 
     socket.on("ideasRotated", (data) => {
-      console.log("Rotated ideas received:");
-      console.log(data);
-      const ids = data.ideaChains.map((chain) => chain._id);
-      setChainIds(ids);
-      const texts = data.ideaChains.map((chain) =>
-        chain.contributions.map((contribution) => contribution.ideaText)
-      );
-      setChainText(texts);
-      console.log(chainIds);
-      console.log(chainText);
-      console.log(endTime);
-      setEndTime(data.endTime);
-      setCurrentRound(data.round);
-      setIdeas(["", "", ""]); // Reset input fields
-      setDisplayedIdeas(["", "", ""]);
-      setSubmittedIdeas([false, false, false]);
-      setCompletedIdeas([false, false, false]);
-      setExpandedCard(null);
-      setSubmitted(false);
-      setSubmissionCount(0);
+      if (data.socketRoomCode == roomCode) {
+        console.log("Rotated ideas received:");
+        console.log(data);
+        const ids = data.ideaChains.map((chain) => chain._id);
+        setChainIds(ids);
+        const texts = data.ideaChains.map((chain) =>
+          chain.contributions.map((contribution) => contribution.ideaText)
+        );
+        setChainText(texts);
+        setEndTime(data.endTime);
+        setCurrentRound(data.round);
+        setIdeas(["", "", ""]); // Reset input fields
+        setDisplayedIdeas(["", "", ""]);
+        setSubmittedIdeas([false, false, false]);
+        setCompletedIdeas([false, false, false]);
+        setExpandedCard(null);
+        setSubmitted(false);
+        setSubmissionCount(0);
+      }
     });
 
     return () => {
@@ -157,11 +187,13 @@ const MainFlow = () => {
   }, [navigate, roomCode, user, userId, displayedIdeas]);
 
   socket.on("assignedContributions", (data) => {
-    console.log(data);
-    const voterIdeas = data?.ideas;
-    // localStorage.setItem("voterIdeas", JSON.stringify({ voterIdeas }));
+    if (data.socketRoomCode == roomCode) {
+      console.log(data);
+      const voterIdeas = data?.ideas;
+      // localStorage.setItem("voterIdeas", JSON.stringify({ voterIdeas }));
 
-    navigate("/votingRandomSampling");
+      navigate("/votingRandomSampling");
+    }
   });
 
   const handleStackClick = () => {
@@ -551,19 +583,21 @@ const MainFlow = () => {
       </div>
 
       {/* build on your teammate's ideas rounds 2+ */}
-      <div
-        className={`transition-opacity duration-300 ease-in-out ${
-          isActive ? "opacity-0 invisible -mt-20" : "opacity-100"
-        }`}
-      >
-        <div className="flex justify-center mx-auto mb-10">
-          <div className="bg-bwxpgray w-auto py-3 px-12 rounded-md">
-            <p className="text-sm font-normal">
-              Build on your teammates' ideas
-            </p>
+      {currentRound > 1 && (
+        <div
+          className={`transition-opacity duration-300 ease-in-out ${
+            isActive ? "opacity-0 invisible -mt-20" : "opacity-100"
+          }`}
+        >
+          <div className="flex justify-center mx-auto mb-10">
+            <div className="bg-bwxpgray w-auto py-3 px-12 rounded-md">
+              <p className="text-sm font-normal">
+                Build on your teammates' ideas
+              </p>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Idea cards stack */}
       <div className="flex justify-center items-center">
@@ -643,14 +677,18 @@ const MainFlow = () => {
                           index
                         )} max-h-[170px] mb-3 overflow-y-auto`}
                       >
-                        <h2 className="text-left pt-1 text-sm font-semibold">
-                          Participant X
-                        </h2>
-                        <ul className="py-4 list-inside list-disc text-sm w-full text-left break-words">
-                          {chainText[index].map((text, i) => (
-                            <li key={i}>{text}</li>
-                          ))}
-                        </ul>
+                        {currentRound > 1 && (
+                          <>
+                            <h2 className="text-left pt-1 text-sm font-semibold">
+                              Participant X
+                            </h2>
+                            <ul className="py-4 list-inside list-disc text-sm w-full text-left break-words">
+                              {chainText[index].map((text, i) => (
+                                <li key={i}>{text}</li>
+                              ))}
+                            </ul>
+                          </>
+                        )}
                         <img
                           src="https://brainwrite-assets.s3.amazonaws.com/whitelineideadivider.svg"
                           className={`w-full ${

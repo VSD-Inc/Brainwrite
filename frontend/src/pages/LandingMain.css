@@ -1,0 +1,16 @@
+#percentage {
+    position: relative;
+    z-index: 1;
+}
+
+#percentageFill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    overflow: hidden;
+    -webkit-text-fill-color: transparent;
+    -webkit-background-clip: text;
+    background-clip: text;
+    background-image: linear-gradient(to bottom, #f97316, #7c2d12);
+}
