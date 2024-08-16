@@ -123,7 +123,9 @@ const MainFlow = () => {
     setUserId(user?.result._id);
     socket.emit("userDetails", { userId });
     socket.on("userSubmitted", (data) => {
-      setSubmissionCount(data.submissionCount);
+      if (data.socketRoomCode == roomCode) {
+        setSubmissionCount(data.submissionCount);
+      }
     });
     // socket.on("requestFinalSubmissions", (data) => {
     //   if (expandedCard) {
@@ -155,23 +157,25 @@ const MainFlow = () => {
     // });
 
     socket.on("ideasRotated", (data) => {
-      console.log("Rotated ideas received:");
-      console.log(data);
-      const ids = data.ideaChains.map((chain) => chain._id);
-      setChainIds(ids);
-      const texts = data.ideaChains.map((chain) =>
-        chain.contributions.map((contribution) => contribution.ideaText)
-      );
-      setChainText(texts);
-      setEndTime(data.endTime);
-      setCurrentRound(data.round);
-      setIdeas(["", "", ""]); // Reset input fields
-      setDisplayedIdeas(["", "", ""]);
-      setSubmittedIdeas([false, false, false]);
-      setCompletedIdeas([false, false, false]);
-      setExpandedCard(null);
-      setSubmitted(false);
-      setSubmissionCount(0);
+      if (data.socketRoomCode == roomCode) {
+        console.log("Rotated ideas received:");
+        console.log(data);
+        const ids = data.ideaChains.map((chain) => chain._id);
+        setChainIds(ids);
+        const texts = data.ideaChains.map((chain) =>
+          chain.contributions.map((contribution) => contribution.ideaText)
+        );
+        setChainText(texts);
+        setEndTime(data.endTime);
+        setCurrentRound(data.round);
+        setIdeas(["", "", ""]); // Reset input fields
+        setDisplayedIdeas(["", "", ""]);
+        setSubmittedIdeas([false, false, false]);
+        setCompletedIdeas([false, false, false]);
+        setExpandedCard(null);
+        setSubmitted(false);
+        setSubmissionCount(0);
+      }
     });
 
     return () => {
@@ -183,11 +187,13 @@ const MainFlow = () => {
   }, [navigate, roomCode, user, userId, displayedIdeas]);
 
   socket.on("assignedContributions", (data) => {
-    console.log(data);
-    const voterIdeas = data?.ideas;
-    // localStorage.setItem("voterIdeas", JSON.stringify({ voterIdeas }));
+    if (data.socketRoomCode == roomCode) {
+      console.log(data);
+      const voterIdeas = data?.ideas;
+      // localStorage.setItem("voterIdeas", JSON.stringify({ voterIdeas }));
 
-    navigate("/votingRandomSampling");
+      navigate("/votingRandomSampling");
+    }
   });
 
   const handleStackClick = () => {
@@ -579,8 +585,9 @@ const MainFlow = () => {
       {/* build on your teammate's ideas rounds 2+ */}
       {currentRound > 1 && (
         <div
-          className={`transition-opacity duration-300 ease-in-out ${isActive ? "opacity-0 invisible -mt-20" : "opacity-100"
-            }`}
+          className={`transition-opacity duration-300 ease-in-out ${
+            isActive ? "opacity-0 invisible -mt-20" : "opacity-100"
+          }`}
         >
           <div className="flex justify-center mx-auto mb-10">
             <div className="bg-bwxpgray w-auto py-3 px-12 rounded-md">
@@ -595,13 +602,15 @@ const MainFlow = () => {
       {/* Idea cards stack */}
       <div className="flex justify-center items-center">
         <div
-          className={`mb-20 px-5 ${isActive ? "w-full" : ""
-            } transition-all transform duration-300 ease-in-out`}
+          className={`mb-20 px-5 ${
+            isActive ? "w-full" : ""
+          } transition-all transform duration-300 ease-in-out`}
           onClick={handleStackClick}
         >
           <div
-            className={`relative w-full mr-5 ${isActive ? "flex flex-col items-center" : "group"
-              } transition-all duration-300 ease-in-out`}
+            className={`relative w-full mr-5 ${
+              isActive ? "flex flex-col items-center" : "group"
+            } transition-all duration-300 ease-in-out`}
           >
             {[0, 1, 2].map((index) => {
               const isEditing = editingIndex === index;
@@ -616,27 +625,30 @@ const MainFlow = () => {
                                     ${zIndexes[index]} ${getCardColor(
                     index
                   )} w-[320px] rounded-lg drop-shadow-custom transition-all duration-300 ease-in-out transform
-                                    ${isActive
-                      ? isExpanded
-                        ? "-mb-5 md:w-[400px] lg:w-[536px]"
-                        : expandedCard === null
-                          ? `mb-5 -translate-y-${index * 20}`
-                          : "hidden"
-                      : isStacking
-                        ? `absolute ${cardPositions[index]}`
-                        : index === 0
-                          ? "relative"
-                          : `absolute ${cardPositions[index]}`
-                    }
-                                        ${isActive
-                      ? `translate-x-0 ${index > 0 && !isExpanded
-                        ? `-translate-y-${index * 5}`
-                        : ""
-                      }`
-                      : isStacking
-                        ? `translate-y-${20 - index * 10}` // Modified this line
-                        : ""
-                    }
+                                    ${
+                                      isActive
+                                        ? isExpanded
+                                          ? "-mb-5 md:w-[400px] lg:w-[536px]"
+                                          : expandedCard === null
+                                          ? `mb-5 -translate-y-${index * 20}`
+                                          : "hidden"
+                                        : isStacking
+                                        ? `absolute ${cardPositions[index]}`
+                                        : index === 0
+                                        ? "relative"
+                                        : `absolute ${cardPositions[index]}`
+                                    }
+                                        ${
+                                          isActive
+                                            ? `translate-x-0 ${
+                                                index > 0 && !isExpanded
+                                                  ? `-translate-y-${index * 5}`
+                                                  : ""
+                                              }`
+                                            : isStacking
+                                            ? `translate-y-${20 - index * 10}` // Modified this line
+                                            : ""
+                                        }
                                       ${isExpanded ? "h-auto" : "h-60"}
                                       overflow-hidden
                                     `}
@@ -649,10 +661,11 @@ const MainFlow = () => {
                     )} p-3 transition-colors duration-300`}
                   >
                     <h2
-                      className={`w-full font-semibold text-base text-left ${expandedCard === index && isActive
-                        ? "text-white"
-                        : "text-black"
-                        }`}
+                      className={`w-full font-semibold text-base text-left ${
+                        expandedCard === index && isActive
+                          ? "text-white"
+                          : "text-black"
+                      }`}
                     >
                       Idea {index + 1}
                     </h2>
@@ -678,8 +691,9 @@ const MainFlow = () => {
                         )}
                         <img
                           src="https://brainwrite-assets.s3.amazonaws.com/whitelineideadivider.svg"
-                          className={`w-full ${submittedIdeas[index] ? "mb-2" : "md:mb-20"
-                            }`}
+                          className={`w-full ${
+                            submittedIdeas[index] ? "mb-2" : "md:mb-20"
+                          }`}
                           alt="divider"
                         />
                       </div>
@@ -725,8 +739,8 @@ const MainFlow = () => {
                           <button
                             className={`absolute top-1 right-1 p-1 bg-transparent rounded-full transition-all duration-300 ease-in-out
                                                         hover:ring-2 hover:ring-opacity-50 ${getHoverRingColor(
-                              index
-                            )}`}
+                                                          index
+                                                        )}`}
                             onClick={(e) => {
                               e.stopPropagation();
                               handleSubmit(index);
@@ -790,8 +804,9 @@ const MainFlow = () => {
                     </div>
                   ) : (
                     <p
-                      className={`text-sm text-left py-3 px-6 break-words ${submittedIdeas[index] ? "text-black" : "text-bwgray"
-                        }`}
+                      className={`text-sm text-left py-3 px-6 break-words ${
+                        submittedIdeas[index] ? "text-black" : "text-bwgray"
+                      }`}
                     >
                       {submittedIdeas[index]
                         ? displayedIdeas[index]
@@ -815,14 +830,14 @@ const MainFlow = () => {
                 index === 0
                   ? "border-bwgreen"
                   : index === 1
-                    ? "border-bwpink"
-                    : "border-newblue";
+                  ? "border-bwpink"
+                  : "border-newblue";
               const bgColor =
                 index === 0
                   ? "bg-bwgreen"
                   : index === 1
-                    ? "bg-bwpink"
-                    : "bg-newblue";
+                  ? "bg-bwpink"
+                  : "bg-newblue";
 
               return (
                 <div
@@ -843,14 +858,16 @@ const MainFlow = () => {
       {/* Submit button */}
       {expandedCard === null && (
         <div
-          className={`flex justify-center ${isActive ? "-mt-20 mb-10" : "-mt-4 mb-24"
-            }`}
+          className={`flex justify-center ${
+            isActive ? "-mt-20 mb-10" : "-mt-4 mb-24"
+          }`}
         >
           <button
-            className={`font-semibold text-sm py-2 px-8 rounded-full transition-colors duration-300 ${isDisabled
-              ? "bg-bwxpgray text-bwgray cursor-not-allowed"
-              : "bg-bwgray text-white hover:bg-bwpgray"
-              }`}
+            className={`font-semibold text-sm py-2 px-8 rounded-full transition-colors duration-300 ${
+              isDisabled
+                ? "bg-bwxpgray text-bwgray cursor-not-allowed"
+                : "bg-bwgray text-white hover:bg-bwpgray"
+            }`}
             onClick={handleReadyForNextRound}
             disabled={!readyForNextRound || expandedCard !== null}
           >

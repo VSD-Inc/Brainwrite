@@ -36,6 +36,22 @@ const userSchema = new mongoose.Schema({
     type: String,
     // required: true,
   },
+  savedRooms: {
+    type: [
+      {
+        roomId: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "SavedRoom",
+        },
+        alias: String,
+        date: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
+    default: [], // This sets the default value to an empty array
+  },
 });
 
 const User = mongoose.models.User || mongoose.model("User", userSchema);

@@ -83,7 +83,6 @@ export const startRoom = async (req, res) => {
     return res.json({ message: "Missing user info" });
   }
   const _id = req.userId;
-  console.log(req.body);
 
   try {
     const roomCode = req.body.roomCode;

@@ -11,6 +11,7 @@ import {
 import { submitVote } from "../utils/setupVoteUtils.js";
 
 import ActiveSession from "../models/session.js";
+import SavedRoom from "../models/savedroom.js";
 
 let io; // Declare io at the top
 let userSocketMap = {}; // Map to store user IDs and socket IDs
@@ -170,9 +171,17 @@ const setupSocket = (server) => {
 
     socket.on("updateState", (data) => {
       console.log("Received updated state:", data);
-
+      updateLeaderboardUtil(
+        data?.roomCode,
+        data?.ideas,
+        data?.categories,
+        data?.sessionName
+      );
       // Broadcast the updated state to all other connected clients
-      socket.broadcast.emit("updateState", data);
+      socket.broadcast.emit("updateState", {
+        ...data,
+        socketRoomCode: data?.roomCode,
+      });
     });
 
     socket.on("disconnect", () => {
@@ -216,6 +225,26 @@ const removeFromRoomUserMap = (room, socketId) => {
     if (roomUserMap[room].size === 0) {
       delete roomUserMap[room];
     }
+  }
+};
+
+const updateLeaderboardUtil = async (
+  roomCode,
+  ideas,
+  categories,
+  sessionName
+) => {
+  if (roomCode) {
+    const updateObj = {};
+    if (ideas) updateObj.ideaBoard = ideas;
+    if (categories) updateObj.categories = categories;
+    if (sessionName) updateObj.sessionName = sessionName;
+
+    await SavedRoom.findOneAndUpdate(
+      { roomCode },
+      { $set: updateObj },
+      { new: true, upsert: true }
+    );
   }
 };
 
