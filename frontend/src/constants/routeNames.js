@@ -9,4 +9,5 @@ export const create = "/create";
 export const session = "/session";
 export const vote = "/session/vote";
 export const leaderboard = "/session/leaderboard";
-export const savedboard = "/savedboard";
+export const savedboard = "/board";
+export const profile = "/profile";
