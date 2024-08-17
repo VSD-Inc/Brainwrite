@@ -38,8 +38,11 @@ const App = () => {
             path="/"
             element={<LandingPage readyToTransformRef={readyToTransformRef} />}
           /> */}
-          <Route path={routes.landingpage} element={<LandingMain />} />
+          {/* <Route path={routes.VotingIntro} element={<VotingIntro />} /> */}
+          {/* <Route path="/verify-email" element={<VerifyEmail />} /> */}
           {/* <Route path="/signup-successful" element={<SignUpSuccesful />} /> */}
+
+          <Route path={routes.landingpage} element={<LandingMain />} />
           <Route path={routes.profile} element={<Profile />} />
           <Route path={routes.beginHere} element={<BeginHere />} />
           <Route path={routes.login} element={<Login />} />
@@ -49,16 +52,41 @@ const App = () => {
           <Route path={routes.sessionSettings} element={<SessionSettings />} />
           <Route path={routes.waitingToStart} element={<WaitingToStart />} />
           <Route path={routes.session} element={<MainFlow />} />
-          {/* <Route path={routes.VotingIntro} element={<VotingIntro />} /> */}
           <Route
             path={routes.votingRandomSampling}
             element={<VotingRandomSampling />}
           />
           <Route path={routes.leaderboard} element={<Leaderboard />} />
           <Route path={`${routes.savedboard}/:id`} element={<SavedBoard />} />
-
-          {/* <Route path="/verify-email" element={<VerifyEmail />} /> */}
         </Routes>
+
+        {/* 
+   Dear John, 
+   
+   You may notice this page looks a little bit different. (Route paths no longer quote route names directly). 
+   Perhaps you are looking to make a new route, and now you are confused how to do it. 
+   The answer you seek likes in frontend/src/constants/routeNames.js. 
+   I now have route names all in one file, that way I can change it in one place 
+   and not have to go find every little button and function that uses the route and change it there too. 
+   If you need to make a route, go to that file, and just copy and paste a line. Call the const whatever you want. 
+   The name is imported automatically, so just import your file and do: 
+             <Route path={`${routes.newPage}`} element={<NewPage />} />
+   I also changed some of the names already (eg., Beginhere is now dashboard.)
+   We should probably go over these at some point and make sure were in agreement on
+   our route names, since users will see these. 
+   
+   Also, I am leaving you. I am taking the kids.
+   Except for John Junior, I am leaving him with you. 
+   I do not need a reminder of your affair. 
+   Do not contact me. 
+
+   Best,
+   Rob 
+
+
+
+
+*/}
       </div>
     </Router>
   );
