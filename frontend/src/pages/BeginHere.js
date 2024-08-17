@@ -76,8 +76,13 @@ const BeginHere = () => {
   };
 
   const updateSavedRooms = async () => {
-    const data = await dispatch(getAllSavedRooms(user, navigate));
-    if (data && Array.isArray(data)) {
+    const unsortedData = await dispatch(getAllSavedRooms(user, navigate));
+    console.log("Unsorted data: ", unsortedData);
+    if (unsortedData && Array.isArray(unsortedData)) {
+      const data = unsortedData.sort(
+        (a, b) => new Date(b.date) - new Date(a.date)
+      );
+      console.log("Sorted data: ", data);
       const formattedData = data.map((room) => {
         const jsDate = new Date(room.date);
         const formattedDate = `${

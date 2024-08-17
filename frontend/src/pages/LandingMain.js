@@ -138,6 +138,7 @@ const LandingMain = () => {
     const [height, setHeight] = useState(0);
     const statRef = useRef(null);
     const rafRef = useRef(null);
+    const [colorShift, setColorShift] = useState(1);
 
     useEffect(() => {
       const handleScroll = () => {
@@ -152,6 +153,7 @@ const LandingMain = () => {
               (windowHeight - elementTop) / (windowHeight + elementHeight);
             rafRef.current = requestAnimationFrame(() => {
               setHeight(Math.min(scrollPercentage * 140, 100));
+              setColorShift(400 * (0.7 - scrollPercentage));
             });
           }
         }
@@ -207,7 +209,12 @@ const LandingMain = () => {
             >
               42%
             </text>
-            <path d={wavePath} fill="#E0752D" clipPath="url(#textClip)" />
+            <path
+              d={wavePath}
+              // fill={`rgba(${colorShift}, 30, ${256 - colorShift})`}
+              fill="#E0752D"
+              clipPath="url(#textClip)"
+            />
           </svg>
         </div>
         <div className="">

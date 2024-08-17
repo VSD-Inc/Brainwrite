@@ -82,7 +82,7 @@ function TopBar() {
             {!auth && (
               <>
                 <div
-                  className={`w-32 px-6 py-2 rounded-lg border border-orange900 text-orange900 text-base font-normal hover:bg-orange900 hover:border-orange900 hover:text-white cursor-pointer ${
+                  className={`w-32 px-6 py-2 rounded-lg border text-center border-orange900 text-orange900 text-base font-normal hover:bg-orange900 hover:border-orange900 hover:text-white cursor-pointer ${
                     location.pathname === "/login" ? "hidden" : ""
                   }`}
                   onClick={signInClicked}
@@ -90,7 +90,7 @@ function TopBar() {
                   Sign in
                 </div>
                 <div
-                  className={`w-32 px-6 py-2 text-orange500 bg-orange100 rounded-lg hover:bg-orange500 hover:text-white cursor-pointer whitespace-nowrap text-base font-normal border border-orange100 hover:border-orange500 ${
+                  className={`w-32 px-6 py-2 text-orange500 bg-orange100 text-center rounded-lg hover:bg-orange500 hover:text-white cursor-pointer whitespace-nowrap text-base font-normal border border-orange100 hover:border-orange500 ${
                     location.pathname === "/signup" ? "hidden" : ""
                   }`}
                   onClick={signUpClicked}
@@ -102,7 +102,7 @@ function TopBar() {
             {auth && (
               <>
                 <div
-                  className={`w-32 px-6 py-2 text-orange500 bg-orange100 rounded-lg hover:bg-orange500 hover:text-white cursor-pointer whitespace-nowrap text-base font-normal border border-orange100 hover:border-orange500 ${
+                  className={`w-32 px-0 py-2 text-orange500 text-center bg-orange100 rounded-lg hover:bg-orange500 hover:text-white cursor-pointer whitespace-nowrap text-base font-normal border border-orange100 hover:border-orange500 ${
                     location.pathname === "/beginHere" ? "hidden" : ""
                   }`}
                   onClick={dashboardClicked}
@@ -118,7 +118,7 @@ function TopBar() {
                   Create Session
                 </div> */}
                 <div
-                  className="w-32 px-6 py-2 rounded-lg border border-orange900 text-orange900 text-base font-normal hover:bg-orange900 hover:border-orange900 hover:text-white cursor-pointer"
+                  className="w-32 px-6 py-2 rounded-lg border text-center border-orange900 text-orange900 text-base font-normal hover:bg-orange900 hover:border-orange900 hover:text-white cursor-pointer"
                   onClick={signOutClicked}
                 >
                   Sign Out
