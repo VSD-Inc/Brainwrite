@@ -6,6 +6,7 @@ import { getLeaderboard } from "../../actions/sessions.js";
 import { useNavigate } from "react-router-dom";
 import socket from "../../socket.js"; // Import the shared socket instance
 import { checkUserAuth } from "../../actions/auth.js";
+import * as routes from "../../constants/routeNames.js";
 
 // Custom hook for managing history
 // Custom hook for managing history
@@ -174,14 +175,14 @@ const Leaderboard = () => {
     console.log("Checking user auth");
     const authenticated = await disp(checkUserAuth(user, navigate));
     if (!authenticated) {
-      navigate("/login");
+      navigate(routes.login);
     }
   };
 
   useEffect(() => {
     if (!user) {
       console.log(!user);
-      navigate("/login");
+      navigate(routes.login);
     } else {
       if (user) {
         checkAuthStatus();
@@ -211,7 +212,7 @@ const Leaderboard = () => {
 
   useEffect(() => {
     if (!user) {
-      navigate("/login");
+      navigate(routes.login);
     }
     getLeaderboardDisp();
 
@@ -584,49 +585,50 @@ const Leaderboard = () => {
   return (
     <div
       ref={mainDivRef}
-      className={`mx-5 ${
+      className={`mx-5 flex flex-col ${
         isPaintBucketActive || isColorSelectActive ? "custom-cursor" : ""
       }`}
       style={{ cursor: "var(--custom-cursor, default)" }}
     >
-      {/* name your session mobile and small screens */}
-      <div className="flex-col md:flex md:flex-row md:justify-between md:gap-x-5 mt-32 w-full">
-        {/* Name your session */}
-        <div className="flex items-center justify-center gap-x-2">
-          {isEditing ? (
-            <form onSubmit={handleNameSubmit} className="flex items-center">
-              <input
-                type="text"
-                value={sessionName}
-                onChange={handleNameChange}
-                onBlur={handleBlur}
-                placeholder="Untitled."
-                className="font-normal text-md text-orange900 rounded-md border-graybrown400"
-                autoFocus
-              />
-              <button
-                type="submit"
-                className="ml-2 py-2 px-5 bg-orange100 rounded-full text-orange900 hover:text-orange500"
-              >
-                Save
-              </button>
-            </form>
-          ) : (
-            <div
-              className="flex items-center cursor-pointer"
-              onClick={handleEditClick}
+      <div className="flex items-center justify-center gap-x-2 mt-24">
+        {isEditing ? (
+          <form onSubmit={handleNameSubmit} className="flex items-center">
+            <input
+              type="text"
+              value={sessionName}
+              onChange={handleNameChange}
+              onBlur={handleBlur}
+              placeholder="Untitled"
+              className="font-normal text-md text-orange900 rounded-md border-graybrown400"
+              autoFocus
+            />
+            <button
+              type="submit"
+              className="ml-2 py-2 px-5 bg-orange100 rounded-full text-orange900 hover:text-orange500"
             >
-              <p className="font-normal text-2xl text-graybrown400 underline">
-                {sessionName}
-              </p>
-              <img
-                src="https://brainwrite-assets.s3.amazonaws.com/edit-icon-gb.svg"
-                alt="edit"
-                className="ml-2"
-              />
-            </div>
-          )}
-        </div>
+              Save
+            </button>
+          </form>
+        ) : (
+          <div
+            className="flex items-center cursor-pointer"
+            onClick={handleEditClick}
+          >
+            <p className="font-normal text-2xl text-graybrown400 underline">
+              {sessionName}
+            </p>
+            <img
+              src="https://brainwrite-assets.s3.amazonaws.com/edit-icon-gb.svg"
+              alt="edit"
+              className="ml-2"
+            />
+          </div>
+        )}
+      </div>
+
+      {/* name your session mobile and small screens */}
+      <div className="flex-col md:flex md:flex-row md:justify-between md:gap-x-5 mt-12 w-full">
+        {/* Name your session */}
 
         {/* Toolbar mobile and small screens*/}
         <div
@@ -796,30 +798,32 @@ const Leaderboard = () => {
                   />
                 </div>
               )}
-              {category.ideas.map((idea, index) => (
-                <div
-                  key={index}
-                  className={`group flex items-center gap-x-1 ${
-                    draggedItem?.idea === idea && !draggedItemVisible
-                      ? "hidden"
-                      : "block"
-                  }`}
-                >
+              {category.ideas
+                .filter((idea) => idea.text != "")
+                .map((idea, index) => (
                   <div
                     key={index}
-                    className={`w-full bg-white border border-blue700 p-3 rounded-xl group-hover:border-orange500 active:ring-1 active:ring-orange500 text-xs font-normal ml-1 mt-3 overflow-hidden hover:cursor-move active:cursor-move`}
-                    draggable
-                    onDragStart={(e) => handleDragStart(e, idea, category.id)}
-                    // onDrag={(e) => handleDrag(e)}
-                    onDragEnd={handleDragEnd}
+                    className={`group flex items-center gap-x-1 ${
+                      draggedItem?.idea === idea && !draggedItemVisible
+                        ? "hidden"
+                        : "block"
+                    }`}
                   >
-                    {idea.text}
+                    <div
+                      key={index}
+                      className={`w-full bg-white border border-blue700 p-3 rounded-xl group-hover:border-orange500 active:ring-1 active:ring-orange500 text-xs font-normal ml-1 mt-3 overflow-hidden hover:cursor-move active:cursor-move`}
+                      draggable
+                      onDragStart={(e) => handleDragStart(e, idea, category.id)}
+                      // onDrag={(e) => handleDrag(e)}
+                      onDragEnd={handleDragEnd}
+                    >
+                      {idea.text}
+                    </div>
+                    <div className="bg-white border border-blue700 group-hover:border-orange500  p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2 hover:cursor-move active:cursor-move">
+                      +{idea.score}
+                    </div>
                   </div>
-                  <div className="bg-white border border-blue700 group-hover:border-orange500  p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2 hover:cursor-move active:cursor-move">
-                    +{idea.score}
-                  </div>
-                </div>
-              ))}
+                ))}
             </div>
           ))}
         </div>
@@ -846,35 +850,37 @@ const Leaderboard = () => {
             <div className="w-full h-2 bg-orange100 drop-shadow-custom"></div>
           </div>
           <div className="flex-col bg-orange100  text-orange900 pb-12 max-h-[500px] overflow-y-auto scrollbar scrollbar-thumb-graybrown400  scrollbar-thumb-rounded-md scrollbar-w-[2px] w-full">
-            {ideas.map((idea, index) => (
-              <div
-                key={index}
-                className={`group flex items-center gap-x-1 ${
-                  draggedItem?.idea === idea &&
-                  draggedItem?.source === "ideas-list" &&
-                  !draggedItemVisible
-                    ? "hidden"
-                    : "block"
-                  //Change to opacity if you want the gap to be visible
-                }`}
-              >
-                <h3 className="text-orange900 group-hover:text-orange500 font-semibold text-base">
-                  {String(index + 1).padStart(2, "0")}
-                </h3>
+            {ideas
+              .filter((idea) => idea.text != "")
+              .map((idea, index) => (
                 <div
-                  className="w-full bg-white border border-blue700 group-hover:border-orange500 active:ring-1 active:ring-orange500 p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2 active:cursor-move hover:cursor-move"
-                  draggable
-                  onDragStart={(e) => handleDragStart(e, idea, "ideas-list")}
-                  // onDrag={(e) => handleDrag(e)}
-                  onDragEnd={handleDragEnd}
+                  key={index}
+                  className={`group flex items-center gap-x-1 ${
+                    draggedItem?.idea === idea &&
+                    draggedItem?.source === "ideas-list" &&
+                    !draggedItemVisible
+                      ? "hidden"
+                      : "block"
+                    //Change to opacity if you want the gap to be visible
+                  }`}
                 >
-                  {idea.text}
+                  <h3 className="text-orange900 group-hover:text-orange500 font-semibold text-base">
+                    {String(index + 1).padStart(2, "0")}
+                  </h3>
+                  <div
+                    className="w-full bg-white border border-blue700 group-hover:border-orange500 active:ring-1 active:ring-orange500 p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2 active:cursor-move hover:cursor-move"
+                    draggable
+                    onDragStart={(e) => handleDragStart(e, idea, "ideas-list")}
+                    // onDrag={(e) => handleDrag(e)}
+                    onDragEnd={handleDragEnd}
+                  >
+                    {idea.text}
+                  </div>
+                  <div className="bg-white border border-blue700 group-hover:border-orange500 active:ring-1 active:ring-orange500 p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2">
+                    +{idea.score}
+                  </div>
                 </div>
-                <div className="bg-white border border-blue700 group-hover:border-orange500 active:ring-1 active:ring-orange500 p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2">
-                  +{idea.score}
-                </div>
-              </div>
-            ))}
+              ))}
           </div>
         </div>
 
@@ -1063,30 +1069,34 @@ const Leaderboard = () => {
                     />
                   </div>
                 )}
-                {category.ideas.map((idea, index) => (
-                  <div
-                    key={index}
-                    className={`group flex items-center gap-x-1 ${
-                      draggedItem?.idea === idea && !draggedItemVisible
-                        ? "hidden"
-                        : "block"
-                    }`}
-                  >
+                {category.ideas
+                  .filter((idea) => idea.text != "")
+                  .map((idea, index) => (
                     <div
                       key={index}
-                      className={`w-full bg-white border border-blue700 p-3 rounded-xl group-hover:border-orange500 active:ring-1 active:ring-orange500 text-xs font-normal ml-1 mt-3 overflow-hidden hover:cursor-move active:cursor-move`}
-                      draggable
-                      onDragStart={(e) => handleDragStart(e, idea, category.id)}
-                      // onDrag={(e) => handleDrag(e)}
-                      onDragEnd={handleDragEnd}
+                      className={`group flex items-center gap-x-1 ${
+                        draggedItem?.idea === idea && !draggedItemVisible
+                          ? "hidden"
+                          : "block"
+                      }`}
                     >
-                      {idea.text}
+                      <div
+                        key={index}
+                        className={`w-full bg-white border border-blue700 p-3 rounded-xl group-hover:border-orange500 active:ring-1 active:ring-orange500 text-xs font-normal ml-1 mt-3 overflow-hidden hover:cursor-move active:cursor-move`}
+                        draggable
+                        onDragStart={(e) =>
+                          handleDragStart(e, idea, category.id)
+                        }
+                        // onDrag={(e) => handleDrag(e)}
+                        onDragEnd={handleDragEnd}
+                      >
+                        {idea.text}
+                      </div>
+                      <div className="bg-white border border-blue700 group-hover:border-orange500  p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2 hover:cursor-move active:cursor-move">
+                        +{idea.score}
+                      </div>
                     </div>
-                    <div className="bg-white border border-blue700 group-hover:border-orange500  p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2 hover:cursor-move active:cursor-move">
-                      +{idea.score}
-                    </div>
-                  </div>
-                ))}
+                  ))}
               </div>
             ))}
           </div>

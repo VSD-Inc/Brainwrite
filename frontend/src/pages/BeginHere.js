@@ -8,6 +8,7 @@ import "./BeginHere.css";
 import { LOGOUT } from "../constants/actionTypes.js";
 import { checkUserAuth } from "../actions/auth.js";
 import { getAllSavedRooms } from "../actions/savedRooms.js";
+import * as routes from "../constants/routeNames.js";
 
 // Updated savedRooms
 // Grid item component
@@ -35,7 +36,7 @@ const GridItem = ({ title, date, id, onClick }) => {
 
 const BeginHere = () => {
   const navigateToBoard = (id) => {
-    navigate(`/board/${id}`);
+    navigate(`${routes.savedboard}/${id}`);
   };
 
   const [savedRooms, setSavedRooms] = useState([
@@ -70,7 +71,7 @@ const BeginHere = () => {
   const checkAuthStatus = async () => {
     const authenticated = await dispatch(checkUserAuth(user, navigate));
     if (!authenticated) {
-      navigate("/login");
+      navigate(routes.login);
     }
   };
 
@@ -98,7 +99,7 @@ const BeginHere = () => {
   useEffect(() => {
     if (!user) {
       console.log(!user);
-      navigate("/login");
+      navigate(routes.login);
     } else {
       if (user) {
         checkAuthStatus();
@@ -108,11 +109,11 @@ const BeginHere = () => {
   }, []);
 
   const createSessionClicked = () => {
-    navigate("/createSession");
+    navigate(routes.createSession);
   };
 
   const joinSessionClicked = () => {
-    navigate("/joinSession");
+    navigate(routes.joinSession);
   };
 
   // Scroll effect for desktop

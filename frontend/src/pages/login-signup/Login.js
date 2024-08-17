@@ -12,6 +12,7 @@ import {
 import jwtDecode from "jwt-decode"; // Corrected import
 import { useDispatch } from "react-redux";
 import { signin, signup, googleAuth, checkUserAuth } from "../../actions/auth";
+import * as routes from "../../constants/routeNames.js";
 
 const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
 const googleClientID = `${process.env.REACT_APP_GOOGLE_CLIENT_ID}`.trim();
@@ -29,7 +30,7 @@ const Login = () => {
   };
 
   const handleSignUpClick = () => {
-    navigate("/signup");
+    navigate(routes.signup);
   };
 
   const handleSubmitClick = (e) => {
@@ -97,7 +98,7 @@ const Login = () => {
         if (user && user.token) {
           const isAuthenticated = await dispatch(checkUserAuth(user.token));
           if (isAuthenticated) {
-            navigate("/beginHere");
+            navigate(routes.beginHere);
           }
         }
       } catch (error) {

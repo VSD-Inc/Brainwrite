@@ -9,6 +9,7 @@ import { useNavigate } from "react-router-dom";
 //import io from "socket.io-client";
 import VotingIntro from "./VotingIntro.js";
 import socket from "../../socket.js"; // Import the shared socket instance
+import * as routes from "../../constants/routeNames.js";
 
 const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
 
@@ -119,14 +120,14 @@ const VotingRandomSampling = () => {
     const authenticated = await dispatch(checkUserAuth(user, navigate));
     if (!authenticated) {
       console.log("Not authenticated");
-      navigate("/login");
+      navigate(routes.login);
     }
   };
 
   useEffect(() => {
     if (!user) {
       console.log(!user);
-      navigate("/login");
+      navigate(routes.login);
     } else {
       if (user) {
         checkAuthStatus();
@@ -138,12 +139,12 @@ const VotingRandomSampling = () => {
     // Fetch initial ideas when component mounts
     if (!user) {
       console.log("Here 1");
-      navigate("/beginHere");
+      navigate(routes.beginHere);
     }
     if (!roomCode) {
       console.log("Here 2");
 
-      navigate("/beginHere");
+      navigate(routes.beginHere);
     }
     setUserId(user?.result._id);
     socket.on("userSubmittedVotes", (data) => {
@@ -152,7 +153,7 @@ const VotingRandomSampling = () => {
       }
     });
     socket.on("voteComplete", ({ socketRoomCode }) => {
-      socketRoomCode == roomCode && navigate("/savedboard");
+      socketRoomCode == roomCode && navigate(routes.leaderboard);
     });
 
     // socket.onAny((eventName, ...args) => {
@@ -173,7 +174,7 @@ const VotingRandomSampling = () => {
 
   useEffect(() => {
     if (!user) {
-      navigate("/login");
+      navigate(routes.login);
     }
     setUserId(user?.result._id);
   }, [user]);
@@ -204,7 +205,7 @@ const VotingRandomSampling = () => {
 
   useEffect(() => {
     if (!user) {
-      navigate("/login");
+      navigate(routes.login);
     }
     getVoterInfo();
   }, []);

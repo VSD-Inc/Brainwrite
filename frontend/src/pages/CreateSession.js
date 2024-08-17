@@ -9,6 +9,7 @@ import { useDispatch } from "react-redux";
 //import io from "socket.io-client";
 import { getParticipants } from "../actions/rooms.js";
 import socket from "../socket.js"; // Import the shared socket instance
+import * as routes from "../constants/routeNames.js";
 
 import _ from "lodash";
 const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
@@ -83,14 +84,14 @@ const CreateSession = () => {
     console.log("Checking user auth");
     const authenticated = await dispatch(checkUserAuth(user, navigate));
     if (!authenticated) {
-      navigate("/login");
+      navigate(routes.login);
     }
   };
 
   useEffect(() => {
     if (!user) {
       console.log(!user);
-      navigate("/login");
+      navigate(routes.login);
     } else {
       if (user) {
         checkAuthStatus();
@@ -123,10 +124,10 @@ const CreateSession = () => {
   };
 
   const backArrowPressed = () => {
-    navigate("/beginHere");
+    navigate(routes.beginHere);
   };
   const customizePressed = () => {
-    navigate("/sessionSettings", { state: { OnLoadData: roomSettings } });
+    navigate(routes.sessionSettings, { state: { OnLoadData: roomSettings } });
   };
 
   //IF YOU EVER GET AUTOMATICALLY REDIRECTED TO LOGIN (On this page or any page)
@@ -219,9 +220,13 @@ const CreateSession = () => {
       {/* closed quick bw mobile */}
       <div className="flex-col justify-center mt-14 md:hidden">
         <div
-          className={`hover:cursor-pointer flex justify-between mx-auto rounded-lg py-3.5 my-3 max-w-[335px] ${quickBIsOpen ? "hidden" : "block"
-            } ${presetSelection === 1 ? "bg-orange300 border-2 border-orange500" : "bg-white"
-            } drop-shadow-custom`}
+          className={`hover:cursor-pointer flex justify-between mx-auto rounded-lg py-3.5 my-3 max-w-[335px] ${
+            quickBIsOpen ? "hidden" : "block"
+          } ${
+            presetSelection === 1
+              ? "bg-orange300 border-2 border-orange500"
+              : "bg-white"
+          } drop-shadow-custom`}
           onClick={changeQuickBState}
         >
           <img
@@ -241,9 +246,13 @@ const CreateSession = () => {
 
         {/* open quick brainwrite mobile */}
         <div
-          className={`hover:cursor-pointer mx-auto rounded-lg py-3 my-3 max-w-[335px] ${!quickBIsOpen ? "hidden" : "block"
-            } ${presetSelection === 1 ? "bg-orange300 border-2 border-orange500" : "bg-white"
-            } drop-shadow-custom`}
+          className={`hover:cursor-pointer mx-auto rounded-lg py-3 my-3 max-w-[335px] ${
+            !quickBIsOpen ? "hidden" : "block"
+          } ${
+            presetSelection === 1
+              ? "bg-orange300 border-2 border-orange500"
+              : "bg-white"
+          } drop-shadow-custom`}
           onClick={changeQuickBState}
         >
           <div className="flex justify-between">
@@ -271,8 +280,9 @@ const CreateSession = () => {
               <li>Dot voting</li>
             </ul>
             <div
-              className={`border-2 border-orange500 bg-${presetSelection === 1 ? "white" : "blue300"
-                }/50  rounded-full h-4 w-4 mx-40`}
+              className={`border-2 border-orange500 bg-${
+                presetSelection === 1 ? "white" : "blue300"
+              }/50  rounded-full h-4 w-4 mx-40`}
               id="quickBSelector"
               name="quickBSelector"
               onClick={(e) => {
@@ -285,9 +295,13 @@ const CreateSession = () => {
 
         {/* closed deep brainwrite mobile */}
         <div
-          className={`hover:cursor-pointer flex justify-between mx-auto rounded-lg py-3 my-3 max-w-[335px] ${deepBIsOpen ? "hidden" : "block"
-            } ${presetSelection === 2 ? "bg-blue200 border-2 border-blue400" : "bg-white"
-            } drop-shadow-custom`}
+          className={`hover:cursor-pointer flex justify-between mx-auto rounded-lg py-3 my-3 max-w-[335px] ${
+            deepBIsOpen ? "hidden" : "block"
+          } ${
+            presetSelection === 2
+              ? "bg-blue200 border-2 border-blue400"
+              : "bg-white"
+          } drop-shadow-custom`}
           onClick={changeDeepBState}
         >
           <img
@@ -305,9 +319,13 @@ const CreateSession = () => {
 
         {/* open deep brainwrite mobile*/}
         <div
-          className={`hover:cursor-pointer mx-auto rounded-lg py-3 my-3 max-w-[335px] ${!deepBIsOpen ? "hidden" : "block"
-            } ${presetSelection === 2 ? "bg-blue200 border-2 border-blue400" : "bg-white"
-            } drop-shadow-custom`}
+          className={`hover:cursor-pointer mx-auto rounded-lg py-3 my-3 max-w-[335px] ${
+            !deepBIsOpen ? "hidden" : "block"
+          } ${
+            presetSelection === 2
+              ? "bg-blue200 border-2 border-blue400"
+              : "bg-white"
+          } drop-shadow-custom`}
           onClick={changeDeepBState}
         >
           <div className="flex justify-between">
@@ -316,9 +334,7 @@ const CreateSession = () => {
               alt="comprehensive"
               className="ml-4 px-1"
             />
-            <p className="text-sm font-semibold mr-auto ml-4">
-              Comprehensive
-            </p>
+            <p className="text-sm font-semibold mr-auto ml-4">Comprehensive</p>
             <img
               src="https://brainwrite-assets.s3.amazonaws.com/dropdownarrow.svg"
               alt="dropdown arrow"
@@ -335,8 +351,9 @@ const CreateSession = () => {
               <li>Random sampling voting</li>
             </ul>
             <div
-              className={`border-2 border-blue500 bg-${presetSelection === 2 ? "white" : "bwpblue"
-                }/50 rounded-full h-4 w-4 mx-40`}
+              className={`border-2 border-blue500 bg-${
+                presetSelection === 2 ? "white" : "bwpblue"
+              }/50 rounded-full h-4 w-4 mx-40`}
               id="deepBSelector"
               name="deepBSelector"
               onClick={(e) => {
@@ -351,8 +368,9 @@ const CreateSession = () => {
       {/* medium screen deep/quick descriptions */}
       <div className="mt-8 hidden md:flex justify-center">
         <div
-          className={`rounded-lg bg-${presetSelection === 1 ? "orange200 ring-2 ring-orange500" : "white"
-            } hover:bg-orange200 py-3 my-3 w-64 drop-shadow-custom justify-center mx-3 hover:cursor-pointer`}
+          className={`rounded-lg bg-${
+            presetSelection === 1 ? "orange200 ring-2 ring-orange500" : "white"
+          } hover:bg-orange200 py-3 my-3 w-64 drop-shadow-custom justify-center mx-3 hover:cursor-pointer`}
           onClick={() => handlePresetSelection(1)}
         >
           <div className="flex justify-between">
@@ -376,8 +394,11 @@ const CreateSession = () => {
         </div>
 
         <div
-          className={`rounded-lg py-3 my-3 w-64 justify-center mx-3 hover:cursor-pointer ${presetSelection === 2 ? "bg-blue200 ring-2 ring-blue400" : "bg-white hover:bg-blue200"
-            } drop-shadow-custom`}
+          className={`rounded-lg py-3 my-3 w-64 justify-center mx-3 hover:cursor-pointer ${
+            presetSelection === 2
+              ? "bg-blue200 ring-2 ring-blue400"
+              : "bg-white hover:bg-blue200"
+          } drop-shadow-custom`}
           onClick={() => handlePresetSelection(2)}
         >
           <div className="flex justify-between">
@@ -468,10 +489,10 @@ const CreateSession = () => {
         <ul>
           {users
             ? users.map((user, index) => (
-              <li key={index} className="text-base text-bwgray mt-3">
-                {user}
-              </li>
-            ))
+                <li key={index} className="text-base text-bwgray mt-3">
+                  {user}
+                </li>
+              ))
             : ""}
         </ul>
       </div>

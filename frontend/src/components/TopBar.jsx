@@ -18,19 +18,19 @@ function TopBar() {
   const location = useLocation();
 
   const createSessionClicked = () => {
-    navigate("/createSession");
+    navigate(routes.createSession);
   };
 
   const dashboardClicked = () => {
-    navigate("/beginHere");
+    navigate(routes.beginHere);
   };
 
   const signInClicked = () => {
-    navigate("/login");
+    navigate(routes.login);
   };
 
   const signUpClicked = () => {
-    navigate("/signup");
+    navigate(routes.signup);
   };
 
   const logoClicked = () => {
@@ -44,7 +44,7 @@ function TopBar() {
     setAuth(false);
     setUser(null);
     localStorage.removeItem("profile");
-    navigate("/login");
+    navigate(routes.login);
     setUser(null);
   };
 

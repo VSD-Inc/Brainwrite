@@ -14,6 +14,7 @@ import { useDispatch } from "react-redux";
 import { signin, signup, checkUserAuth, googleAuth } from "../../actions/auth";
 import zxcvbn from "zxcvbn"; // Import zxcvbn
 import VerifyEmail from "./VerifyEmail.js";
+import * as routes from "../../constants/routeNames.js";
 
 const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
 const googleClientID = process.env.REACT_APP_GOOGLE_CLIENT_ID.trim();
@@ -59,7 +60,7 @@ const Signup = () => {
   };
 
   const handleSignInClick = () => {
-    navigate("/login");
+    navigate(routes.login);
   };
 
   const handleSubmitClick = (e) => {
@@ -289,25 +290,28 @@ const Signup = () => {
               <div
                 className={`h-2 rounded ${getPasswordStrengthColor(
                   passwordStrength
-                )} ${formData.password && formData.password != ""
+                )} ${
+                  formData.password && formData.password != ""
                     ? "block"
                     : "hidden"
-                  }`}
+                }`}
                 style={{ width: `${(passwordStrength + 1) * 20}%` }}
               ></div>
               <p
-                className={`text-xs text-orange900 mt-1 ${formData.password && formData.password != ""
+                className={`text-xs text-orange900 mt-1 ${
+                  formData.password && formData.password != ""
                     ? "block"
                     : "hidden"
-                  } `}
+                } `}
               >
                 {getPasswordStrengthLabel(passwordStrength)}
               </p>
               <ul
-                className={`text-xs text-orange900 mt-1 ${formData.password && formData.password != ""
+                className={`text-xs text-orange900 mt-1 ${
+                  formData.password && formData.password != ""
                     ? "block"
                     : "hidden"
-                  }`}
+                }`}
               >
                 {!passwordRequirements.hasUpperCase && (
                   <li>At least one uppercase letter</li>

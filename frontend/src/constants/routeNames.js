@@ -1,13 +1,33 @@
 /** @format */
 
-export const dashboard = "/dashboard";
 export const landingpage = "/";
-export const signin = "/signin";
+export const login = "/signin";
 export const signup = "/signup";
-export const join = "/join";
-export const create = "/create";
+export const joinSession = "/join";
+export const createSession = "/create";
 export const session = "/session";
-export const vote = "/session/vote";
+export const votingRandomSampling = "/session/vote";
 export const leaderboard = "/session/leaderboard";
 export const savedboard = "/board";
 export const profile = "/profile";
+export const beginHere = "/dashboard";
+export const sessionSettings = "/session/settings";
+export const waitingToStart = "/waitingToStart";
+
+/*
+routes.landingpage
+routes.profile
+routes.beginHere
+routes.login
+routes.signup
+routes.landingpage
+routes.createSession
+routes.sessionSettings
+routes.waitingToStart
+routes.session
+routes.votingRandomSampling
+routes.leaderboard
+routes.savedboard
+
+
+          */
