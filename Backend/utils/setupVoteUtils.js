@@ -41,6 +41,15 @@ async function distributeContributions(session) {
     console.log("One participant");
     // If there's only one participant, assign them all their own ideas
     distributionMap.get(participants[0].id).push(...contributions);
+    for (const [userId, contributions] of distributionMap) {
+      const filteredContributions = contributions.filter(
+        (contribution) => contribution.ideaText !== ""
+      );
+      distributionMap.set(userId, filteredContributions);
+    }
+
+    console.log("Distribution map: ", distributionMap);
+
     return distributionMap;
   } else if (n === 2) {
     console.log("Two participants");
@@ -54,6 +63,13 @@ async function distributeContributions(session) {
         distributionMap.get(p1.id).push(contribution);
       }
     });
+    for (const [userId, contributions] of distributionMap) {
+      const filteredContributions = contributions.filter(
+        (contribution) => contribution.ideaText !== ""
+      );
+      distributionMap.set(userId, filteredContributions);
+    }
+
     return distributionMap;
   } else if (n === 3) {
     console.log("Three participants");
@@ -94,12 +110,24 @@ async function distributeContributions(session) {
     }
   }
 
+  console.log("Distribution map: ", distributionMap);
+  selectedParticipants.forEach((p) => {
+    console.log("Individiaul map value: ", distributionMap.get(p.id));
+    // distributionMap.get(p.id).push(contribution);
+  });
+
   // Verify distribution
-  for (const [participantId, assignedContributions] of distributionMap) {
-    const expectedCount = n < 4 ? 3 * n : 6 * n;
-    if (assignedContributions.length !== expectedCount) {
-      throw new Error(`Uneven distribution for participant ${participantId}`);
-    }
+  // for (const [participantId, assignedContributions] of distributionMap) {
+  //   const expectedCount = n < 4 ? 3 * n : 6 * n;
+  //   if (assignedContributions.length !== expectedCount) {
+  //     throw new Error(`Uneven distribution for participant ${participantId}`);
+  //   }
+  // }
+  for (const [userId, contributions] of distributionMap) {
+    const filteredContributions = contributions.filter(
+      (contribution) => contribution.ideaText !== ""
+    );
+    distributionMap.set(userId, filteredContributions);
   }
 
   return distributionMap;

@@ -7,6 +7,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import socket from "../../socket.js"; // Import the shared socket instance
 import { checkUserAuth } from "../../actions/auth.js";
 import { getSavedRoom } from "../../actions/savedRooms.js";
+import * as routes from "../../constants/routeNames.js";
 
 const SavedBoard = () => {
   const dispatch = useDispatch();
@@ -31,7 +32,7 @@ const SavedBoard = () => {
     console.log("Checking user auth");
     const authenticated = await dispatch(checkUserAuth(user, navigate));
     if (!authenticated) {
-      navigate("/login");
+      navigate(routes.login);
     }
   };
 
@@ -47,7 +48,7 @@ const SavedBoard = () => {
   useEffect(() => {
     if (!user) {
       console.log(!user);
-      navigate("/login");
+      navigate(routes.login);
     } else {
       if (user) {
         checkAuthStatus();
@@ -64,7 +65,7 @@ const SavedBoard = () => {
 
   useEffect(() => {
     if (!user) {
-      navigate("/login");
+      navigate(routes.login);
     }
     getLeaderboardDisp();
   }, []);
@@ -137,19 +138,24 @@ const SavedBoard = () => {
                     : category.title || "Untitled category"}
                 </h2>
               </div>
-              {category.ideas.map((idea, index) => (
-                <div key={index} className={`group flex items-center gap-x-1`}>
+              {category.ideas
+                .filter((idea) => idea.text != "")
+                .map((idea, index) => (
                   <div
                     key={index}
-                    className={`w-full bg-white border border-blue700 p-3 rounded-xl text-xs font-normal ml-1 mt-3 overflow-hidden`}
+                    className={`group flex items-center gap-x-1`}
                   >
-                    {idea.text}
+                    <div
+                      key={index}
+                      className={`w-full bg-white border border-blue700 p-3 rounded-xl text-xs font-normal ml-1 mt-3 overflow-hidden`}
+                    >
+                      {idea.text}
+                    </div>
+                    <div className="bg-white border border-blue700 p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2  ">
+                      +{idea.score}
+                    </div>
                   </div>
-                  <div className="bg-white border border-blue700 p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2  ">
-                    +{idea.score}
-                  </div>
-                </div>
-              ))}
+                ))}
             </div>
           ))}
         </div>
@@ -167,19 +173,21 @@ const SavedBoard = () => {
             <div className="w-full h-2 bg-orange100 drop-shadow-custom"></div>
           </div>
           <div className="flex-col bg-orange100 text-orange900 pb-12 max-h-[500px] overflow-y-auto scrollbar scrollbar-thumb-graybrown400 scrollbar-thumb-rounded-md scrollbar-w-[2px] w-full">
-            {ideas.map((idea, index) => (
-              <div key={index} className={`group flex items-center gap-x-1 `}>
-                <h3 className="text-orange900 font-semibold text-base">
-                  {String(index + 1).padStart(2, "0")}
-                </h3>
-                <div className="w-full bg-white border border-blue700 p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2">
-                  {idea.text}
+            {ideas
+              .filter((idea) => idea.text != "")
+              .map((idea, index) => (
+                <div key={index} className={`group flex items-center gap-x-1 `}>
+                  <h3 className="text-orange900 font-semibold text-base">
+                    {String(index + 1).padStart(2, "0")}
+                  </h3>
+                  <div className="w-full bg-white border border-blue700 p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2">
+                    {idea.text}
+                  </div>
+                  <div className="bg-white border border-blue700 p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2">
+                    +{idea.score}
+                  </div>
                 </div>
-                <div className="bg-white border border-blue700 p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2">
-                  +{idea.score}
-                </div>
-              </div>
-            ))}
+              ))}
           </div>
         </div>
 
@@ -207,19 +215,24 @@ const SavedBoard = () => {
                     : category.title || "Untitled category"}
                 </h2>
               </div>
-              {category.ideas.map((idea, index) => (
-                <div key={index} className={`group flex items-center gap-x-1 `}>
+              {category.ideas
+                .filter((idea) => idea.text != "")
+                .map((idea, index) => (
                   <div
                     key={index}
-                    className={`w-full bg-white border border-blue700 p-3 rounded-xl text-xs font-normal ml-1 mt-3 overflow-hidden`}
+                    className={`group flex items-center gap-x-1 `}
                   >
-                    {idea.text}
+                    <div
+                      key={index}
+                      className={`w-full bg-white border border-blue700 p-3 rounded-xl text-xs font-normal ml-1 mt-3 overflow-hidden`}
+                    >
+                      {idea.text}
+                    </div>
+                    <div className="bg-white border border-blue700 p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2 ">
+                      +{idea.score}
+                    </div>
                   </div>
-                  <div className="bg-white border border-blue700 p-3 rounded-xl text-xs font-normal ml-1 mt-3 mr-2 ">
-                    +{idea.score}
-                  </div>
-                </div>
-              ))}
+                ))}
             </div>
           ))}
         </div>

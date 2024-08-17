@@ -2,6 +2,7 @@
 
 //import { MAKEROOM, SAVESETTINGS } from "../constants/actionTypes";
 import * as api from "../api/index.js";
+import * as routes from "../constants/routeNames.js";
 
 export const getSession = (userInfo, navigate) => async (dispatch) => {
   console.log(userInfo);
@@ -18,7 +19,7 @@ export const getSession = (userInfo, navigate) => async (dispatch) => {
     return data;
     //dispatch({ type: MAKEROOM, data });
   } catch (error) {
-    navigate("/beginHere");
+    navigate(routes.beginHere);
     console.log("Error in joinRoom:", error);
   }
 };
@@ -38,7 +39,7 @@ export const getVoterIdeas = (userInfo, navigate) => async (dispatch) => {
     return data;
     //dispatch({ type: MAKEROOM, data });
   } catch (error) {
-    navigate("/beginHere");
+    navigate(routes.beginHere);
     console.log("Error in joinRoom:", error);
   }
 };
@@ -57,7 +58,7 @@ export const getLeaderboard = (userInfo, navigate) => async (dispatch) => {
     return data;
     //dispatch({ type: MAKEROOM, data });
   } catch (error) {
-    navigate("/beginHere");
+    navigate(routes.beginHere);
     console.log("Error in joinRoom:", error);
   }
 };

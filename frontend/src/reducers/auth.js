@@ -1,6 +1,7 @@
 /** @format */
 
 import { AUTH, LOGOUT, CHECKAUTH } from "../constants/actionTypes";
+import * as routes from "../constants/routeNames.js";
 
 const authReducer = (state = { authData: null }, action) => {
   // console.log("Here in auth reducer!");
