@@ -61,6 +61,7 @@ const App = () => {
         </Routes>
 
         {/* 
+
    Dear John, 
    
    You may notice this page looks a little bit different. (Route paths no longer quote route names directly). 
@@ -75,16 +76,12 @@ const App = () => {
    We should probably go over these at some point and make sure were in agreement on
    our route names, since users will see these. 
    
-   Also, I am leaving you. I am taking the kids.
-   Except for John Junior, I am leaving him with you. 
-   I do not need a reminder of your affair. 
-   Do not contact me. 
+   Also, I am leaving you. I am taking the kids - except for John Junior. 
+   I am leaving him with you, because I no longer love him. 
+   Do not ever contact me again. 
 
    Best,
    Rob 
-
-
-
 
 */}
       </div>
