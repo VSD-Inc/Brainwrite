@@ -19,7 +19,7 @@ import WaitingToStart from "./pages/WaitingToStart.js";
 import VerifyEmail from "./pages/login-signup/VerifyEmail.js";
 import VotingIntro from "./pages/productFlow/VotingIntro.js";
 import VotingRandomSampling from "./pages/productFlow/VotingRandomSampling.js";
-import Leaderboard from "./pages/productFlow/SavedBoard.js";
+import Leaderboard from "./pages/productFlow/Leaderboard.js";
 import SavedBoard from "./pages/productFlow/SavedBoard.js";
 
 import reducers from "./reducers/index.js";

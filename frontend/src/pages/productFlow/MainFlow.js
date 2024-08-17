@@ -172,7 +172,7 @@ const MainFlow = () => {
         setDisplayedIdeas(["", "", ""]);
         setSubmittedIdeas([false, false, false]);
         setCompletedIdeas([false, false, false]);
-        setExpandedCard(null);
+        setExpandedCard(0);
         setSubmitted(false);
         setSubmissionCount(0);
       }
@@ -683,9 +683,11 @@ const MainFlow = () => {
                               Participant X
                             </h2>
                             <ul className="py-4 list-inside list-disc text-sm w-full text-left break-words">
-                              {chainText[index].map((text, i) => (
-                                <li key={i}>{text}</li>
-                              ))}
+                              {chainText[index]
+                                .filter((text) => text != "")
+                                .map((text, i) => (
+                                  <li key={i}>{text}</li>
+                                ))}
                             </ul>
                           </>
                         )}
