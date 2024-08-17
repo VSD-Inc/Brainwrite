@@ -168,7 +168,7 @@ const Profile = () => {
                                     accept="image/*"
                                     style={{ display: 'none' }}
                                 />
-                                {selectedFile && <p className="text-xs mt-0 w-full md:max-w-[165px]">Selected: {selectedFile.name}</p>}
+                                {selectedFile && <p className="absolute text-xs mt-28 w-full md:max-w-[165px]">Selected: {selectedFile.name}</p>}
                             </div>
                             {/* signout and delete */}
                             <div className="flex flex-row md:flex-col justify-between items-end md:ml-20">
