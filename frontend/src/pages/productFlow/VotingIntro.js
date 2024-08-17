@@ -1,6 +1,7 @@
 /** @format */
 
 import React, { useEffect, useState } from "react";
+import * as routes from "../../constants/routeNames.js";
 
 const VotingIntro = ({ preVote, totalParticipants, submittedParticipants }) => {
   const votingMethods = {

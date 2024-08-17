@@ -22,6 +22,7 @@ import VotingIntro from "./pages/productFlow/VotingIntro.js";
 import VotingRandomSampling from "./pages/productFlow/VotingRandomSampling.js";
 import Leaderboard from "./pages/productFlow/Leaderboard.js";
 import SavedBoard from "./pages/productFlow/SavedBoard.js";
+import * as routes from "./constants/routeNames.js";
 
 import reducers from "./reducers/index.js";
 
@@ -37,26 +38,26 @@ const App = () => {
             path="/"
             element={<LandingPage readyToTransformRef={readyToTransformRef} />}
           /> */}
-          <Route path="/" element={<LandingMain />} />
-          <Route path="/signup-successful" element={<SignUpSuccesful />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/beginHere" element={<BeginHere />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
-          <Route path="/createSession" element={<CreateSession />} />
-          <Route path="/joinSession" element={<JoinSession />} />
-          <Route path="/sessionSettings" element={<SessionSettings />} />
-          <Route path="/waitingToStart" element={<WaitingToStart />} />
-          <Route path="/session" element={<MainFlow />} />
-          <Route path="/votingIntro" element={<VotingIntro />} />
+          <Route path={routes.landingpage} element={<LandingMain />} />
+          {/* <Route path="/signup-successful" element={<SignUpSuccesful />} /> */}
+          <Route path={routes.profile} element={<Profile />} />
+          <Route path={routes.beginHere} element={<BeginHere />} />
+          <Route path={routes.login} element={<Login />} />
+          <Route path={routes.signup} element={<Signup />} />
+          <Route path={routes.createSession} element={<CreateSession />} />
+          <Route path={routes.joinSession} element={<JoinSession />} />
+          <Route path={routes.sessionSettings} element={<SessionSettings />} />
+          <Route path={routes.waitingToStart} element={<WaitingToStart />} />
+          <Route path={routes.session} element={<MainFlow />} />
+          {/* <Route path={routes.VotingIntro} element={<VotingIntro />} /> */}
           <Route
-            path="/votingRandomSampling"
+            path={routes.votingRandomSampling}
             element={<VotingRandomSampling />}
           />
-          <Route path="/savedBoard" element={<Leaderboard />} />
-          <Route path="/board/:id" element={<SavedBoard />} />
+          <Route path={routes.leaderboard} element={<Leaderboard />} />
+          <Route path={`${routes.savedboard}/:id`} element={<SavedBoard />} />
 
-          <Route path="/verify-email" element={<VerifyEmail />} />
+          {/* <Route path="/verify-email" element={<VerifyEmail />} /> */}
         </Routes>
       </div>
     </Router>

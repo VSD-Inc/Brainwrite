@@ -9,6 +9,7 @@ import { useDispatch } from "react-redux";
 import { checkAuth } from "../api/index.js";
 import { getParticipants } from "../actions/rooms.js";
 import socket from "../socket.js"; // Import the shared socket instance
+import * as routes from "../constants/routeNames.js";
 
 const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
 
@@ -41,7 +42,7 @@ const WaitingToStart = () => {
 
     // Listen for roomStarted event and navigate to /session
     socket.on("roomStarted", () => {
-      navigate("/session");
+      navigate(routes.session);
     });
 
     // Cleanup on component unmount

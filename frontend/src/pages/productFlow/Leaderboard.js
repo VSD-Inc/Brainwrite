@@ -6,6 +6,7 @@ import { getLeaderboard } from "../../actions/sessions.js";
 import { useNavigate } from "react-router-dom";
 import socket from "../../socket.js"; // Import the shared socket instance
 import { checkUserAuth } from "../../actions/auth.js";
+import * as routes from "../../constants/routeNames.js";
 
 // Custom hook for managing history
 // Custom hook for managing history
@@ -174,14 +175,14 @@ const Leaderboard = () => {
     console.log("Checking user auth");
     const authenticated = await disp(checkUserAuth(user, navigate));
     if (!authenticated) {
-      navigate("/login");
+      navigate(routes.login);
     }
   };
 
   useEffect(() => {
     if (!user) {
       console.log(!user);
-      navigate("/login");
+      navigate(routes.login);
     } else {
       if (user) {
         checkAuthStatus();
@@ -211,7 +212,7 @@ const Leaderboard = () => {
 
   useEffect(() => {
     if (!user) {
-      navigate("/login");
+      navigate(routes.login);
     }
     getLeaderboardDisp();
 

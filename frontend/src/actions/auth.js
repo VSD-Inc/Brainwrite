@@ -2,6 +2,7 @@
 
 import { AUTH, LOGOUT } from "../constants/actionTypes";
 import * as api from "../api/index.js";
+import * as routes from "../constants/routeNames.js";
 
 export const signin = (formData, navigate) => async (dispatch) => {
   console.log("Signing in");
@@ -11,7 +12,7 @@ export const signin = (formData, navigate) => async (dispatch) => {
     const response = await api.signIn(formData);
     const data = response?.data;
     dispatch({ type: AUTH, data });
-    navigate("/beginHere");
+    navigate(routes.beginHere);
   } catch (error) {
     console.log("Error in signin:", error);
     const errorMessage = error.response?.data?.message || error.message;
@@ -24,7 +25,7 @@ export const signup = (formData, navigate) => async (dispatch) => {
     const response = await api.signUp(formData);
     const data = response?.data;
     dispatch({ type: AUTH, data });
-    navigate("/beginHere");
+    navigate(routes.beginHere);
   } catch (error) {
     console.log("Error in signup:", error);
     const errorMessage = error.response?.data?.message || error.message;
@@ -44,7 +45,7 @@ export const googleAuth =
       });
       const data = response?.data;
       dispatch({ type: AUTH, data });
-      navigate("/beginHere");
+      navigate(routes.beginHere);
     } catch (error) {
       // console.log("Error in Google Auth:", error);
     }
@@ -64,6 +65,6 @@ export const checkUserAuth = (userInfo, navigate) => async (dispatch) => {
     console.log("User no longer authenticated:", error);
     dispatch({ type: LOGOUT });
     return false;
-    // navigate("/login");
+    // navigate(routes.login);
   }
 };

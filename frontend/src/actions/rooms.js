@@ -1,6 +1,8 @@
 /** @format */
 
 import { MAKEROOM, SAVESETTINGS } from "../constants/actionTypes";
+import * as routes from "../constants/routeNames.js";
+
 import * as api from "../api/index.js";
 
 export const makeRoom = (userInfo, navigate) => async (dispatch) => {
@@ -17,9 +19,9 @@ export const makeRoom = (userInfo, navigate) => async (dispatch) => {
 
     const data = response?.data;
     dispatch({ type: MAKEROOM, data });
-    // navigate("/beginHere");
+    // navigate(routes.beginHere);
   } catch (error) {
-    navigate("/beginHere");
+    navigate(routes.beginHere);
     console.log("Error in makeRoom:", error);
   }
 };
@@ -43,7 +45,7 @@ export const startRoom =
       console.log("RESPONSE:");
       console.log(response);
       const data = response?.data;
-      navigate("/session");
+      navigate(routes.session);
     } catch (error) {
       console.log("Error in makeRoom:", error);
     }
@@ -64,7 +66,7 @@ export const joinRoom = (userInfo, roomCode, navigate) => async (dispatch) => {
     const data = response?.data?.data;
     dispatch({ type: MAKEROOM, data });
 
-    navigate("/waitingToStart");
+    navigate(routes.waitingToStart);
   } catch (error) {
     console.log("Error in joinRoom:", error);
   }

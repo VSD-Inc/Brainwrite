@@ -9,6 +9,7 @@ import { useDispatch } from "react-redux";
 import VotingIntro from "./VotingIntro.js";
 import socket from "../../socket.js"; // Import the shared socket instance
 import { checkUserAuth } from "../../actions/auth.js";
+import * as routes from "../../constants/routeNames.js";
 
 const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
 
@@ -45,14 +46,14 @@ const MainFlow = () => {
     const authenticated = await dispatch(checkUserAuth(user, navigate));
     setAuthenticated(authenticated);
     if (!authenticated) {
-      navigate("/login");
+      navigate(routes.login);
     }
   };
 
   useEffect(() => {
     if (!user) {
       console.log(!user);
-      navigate("/login");
+      navigate(routes.login);
     } else {
       if (user) {
         checkAuthStatus();
@@ -114,11 +115,11 @@ const MainFlow = () => {
   useEffect(() => {
     // Fetch initial ideas when component mounts
     if (!user) {
-      navigate("/login");
+      navigate(routes.login);
     } else if (!roomCode) {
       checkAuthStatus();
       console.log("Navihating to begin here");
-      navigate("/beginHere");
+      navigate(routes.beginHere);
     }
     setUserId(user?.result._id);
     socket.emit("userDetails", { userId });
@@ -192,7 +193,7 @@ const MainFlow = () => {
       const voterIdeas = data?.ideas;
       // localStorage.setItem("voterIdeas", JSON.stringify({ voterIdeas }));
 
-      navigate("/votingRandomSampling");
+      navigate(routes.votingRandomSampling);
     }
   });
 

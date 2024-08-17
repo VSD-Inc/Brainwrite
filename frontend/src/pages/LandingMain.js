@@ -6,6 +6,7 @@ import { LazyLoadImage } from "react-lazy-load-image-component";
 import "react-lazy-load-image-component/src/effects/blur.css";
 import BottomBar from "../components/BottomBar.jsx";
 import axios from "axios";
+import * as routes from "../constants/routeNames.js";
 
 const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
 
@@ -40,7 +41,7 @@ const LandingMain = () => {
   const [activeButton, setActiveButton] = useState("Equal Ideation");
 
   const handleGetStarted = () => {
-    navigate("/login");
+    navigate(routes.login);
   };
   const toggleStep = useCallback((stepNumber) => {
     setOpenStep(stepNumber);
@@ -65,7 +66,7 @@ const LandingMain = () => {
       );
       if (response.status === 201) {
         console.log("Email saved successfully");
-        navigate("/signup-successful");
+        // navigate("/signup-successful");
       } else {
         console.error("Failed to save email:", response.data);
         setError("Connection Error");

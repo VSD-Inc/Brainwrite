@@ -7,6 +7,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import socket from "../../socket.js"; // Import the shared socket instance
 import { checkUserAuth } from "../../actions/auth.js";
 import { getSavedRoom } from "../../actions/savedRooms.js";
+import * as routes from "../../constants/routeNames.js";
 
 const SavedBoard = () => {
   const dispatch = useDispatch();
@@ -31,7 +32,7 @@ const SavedBoard = () => {
     console.log("Checking user auth");
     const authenticated = await dispatch(checkUserAuth(user, navigate));
     if (!authenticated) {
-      navigate("/login");
+      navigate(routes.login);
     }
   };
 
@@ -47,7 +48,7 @@ const SavedBoard = () => {
   useEffect(() => {
     if (!user) {
       console.log(!user);
-      navigate("/login");
+      navigate(routes.login);
     } else {
       if (user) {
         checkAuthStatus();
@@ -64,7 +65,7 @@ const SavedBoard = () => {
 
   useEffect(() => {
     if (!user) {
-      navigate("/login");
+      navigate(routes.login);
     }
     getLeaderboardDisp();
   }, []);

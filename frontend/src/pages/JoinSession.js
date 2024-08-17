@@ -7,6 +7,7 @@ import { checkUserAuth } from "../actions/auth.js";
 
 import { useDispatch } from "react-redux";
 import { useNavigate, useLocation } from "react-router-dom";
+import * as routes from "../constants/routeNames.js";
 
 const JoinSession = () => {
   const [user, setUser] = useState(JSON.parse(localStorage.getItem("profile")));
@@ -18,14 +19,14 @@ const JoinSession = () => {
     console.log("Checking user auth");
     const authenticated = await dispatch(checkUserAuth(user, navigate));
     if (!authenticated) {
-      navigate("/login");
+      navigate(routes.login);
     }
   };
 
   useEffect(() => {
     if (!user) {
       console.log(!user);
-      navigate("/login");
+      navigate(routes.login);
     } else {
       if (user) {
         checkAuthStatus();
