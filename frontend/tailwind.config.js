@@ -58,6 +58,7 @@ module.exports = {
         graybrown700: "#523726",
         graybrown800: "#331C0C",
         graybrown900: "#140800",
+        profile: "#F6F4F3",
         green100: "#EBFFF8",
         green200: "#B7F7E2",
         green300: "#86F0CD",

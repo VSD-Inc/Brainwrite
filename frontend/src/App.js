@@ -8,6 +8,7 @@ import LandingPage from "./pages/emailList/LandingPage";
 import LandingMain from "./pages/LandingMain.js";
 import SignUpSuccesful from "./pages/emailList/SignUpSuccesful";
 import useScrollTo from "./hooks/useScrollTo";
+import Profile from "./pages/Profile.js";
 import BeginHere from "./pages/BeginHere";
 import JoinSession from "./pages/JoinSession";
 import Login from "./pages/login-signup/Login.js";
@@ -38,6 +39,7 @@ const App = () => {
           /> */}
           <Route path="/" element={<LandingMain />} />
           <Route path="/signup-successful" element={<SignUpSuccesful />} />
+          <Route path="/profile" element={<Profile />} />
           <Route path="/beginHere" element={<BeginHere />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
