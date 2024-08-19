@@ -12,17 +12,15 @@ const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
 
 const StepItem = memo(({ number, title, content, isOpen, onClick }) => (
   <div
-    className={`w-full md:max-w-[400px] px-4 py-3 rounded-3xl mb-2 md:mb-4 hover:cursor-pointer ${
-      isOpen
-        ? "bg-orange100 hover:bg-opacity-90"
-        : "bg-orange900 border border-orange100 hover:ring-2 hover:ring-orange100"
-    }`}
+    className={`w-full md:max-w-[400px] px-4 py-3 rounded-3xl mb-2 md:mb-4 hover:cursor-pointer ${isOpen
+      ? "bg-orange100 hover:bg-opacity-90"
+      : "bg-orange900 border border-orange100 hover:ring-2 hover:ring-orange100"
+      }`}
     onClick={onClick}
   >
     <h3
-      className={`font-poppins4 font-semibold text-md md:text-xl ${
-        isOpen ? "text-orange900" : "text-orange100"
-      }`}
+      className={`font-poppins4 font-semibold text-md md:text-xl ${isOpen ? "text-orange900" : "text-orange100"
+        }`}
     >
       {number}. {title}
     </h3>
@@ -120,7 +118,7 @@ const LandingMain = () => {
     "Less Bias": {
       image: "https://brainwrite-assets.s3.amazonaws.com/less-bias.svg",
       header: "Less Bias",
-      text: "Brainwriting reduces the influence of dominant voices and encourages diverse thinking.",
+      text: "Brainwriting is anonymous to reduce the influence of dominant voices and encourages diverse thinking.",
     },
     "6-3-5": {
       image: "https://brainwrite-assets.s3.amazonaws.com/more-ideas.svg",
@@ -252,11 +250,11 @@ const LandingMain = () => {
               </span>
             </button>
           </div>
-          <div className="flex">
+          <div className="flex mt-16 sm:mt-0 lg:-mt-12 xl:-mt-24 w-full md:w-[60%]">
             <img
               src="https://brainwrite-assets.s3.amazonaws.com/Brainwriting-Example.webp"
               alt="example product screenshots"
-              className="h-[335px] lg:h-full w-full mt-0 lg:-mt-12"
+              className="h-auto w-full object-contain mb-0 md:mb-4"
             />
           </div>
         </div>
@@ -278,8 +276,8 @@ const LandingMain = () => {
           <div className="flex-col md:mr-4">
             <StepItem
               number={1}
-              title="Launch a session"
-              content="Select a brainwriting preset, then enter the question you would like your team to answer during the session."
+              title="Start your session"
+              content="Select a preset, then enter the question you would like your team to answer."
               isOpen={openStep === 1}
               onClick={() => toggleStep(1)}
             />
@@ -348,8 +346,8 @@ const LandingMain = () => {
 
       <div className="w-full min-h-screen bg-orange100 flex items-center justify-center">
         <div className="flex-col w-full h-full mx-5 md:mx-10">
-          <h2 className="text-orange900 text-3xl md:text-4xl font-poppins4 font-semibold mb-4">
-            What is <br></br>Brainwriting?
+          <h2 className="text-orange900 text-3xl md:text-4xl font-poppins4 font-semibold mb-4 mt-0 md:mt-10">
+            What is Brainwriting?
           </h2>
           <div className="flex-row bg-white py-6 px-3 rounded-3xl text-xs md:mt-5 space-y-5 min-h-[300px] sm:min-h-0">
             <div className="flex flex-wrap justify-center md:justify-start lg:space-x-4">
@@ -357,11 +355,10 @@ const LandingMain = () => {
                 <div className="">
                   <button
                     key={buttonText}
-                    className={`rounded-full w-[152px] h-[42px] m-1 text-sm lg:text-base font-medium whitespace-nowrap ${
-                      activeButton === buttonText
-                        ? "bg-orange200"
-                        : "bg-graybrown150"
-                    }`}
+                    className={`rounded-full w-[152px] h-[42px] m-1 text-sm lg:text-base font-medium whitespace-nowrap ${activeButton === buttonText
+                      ? "bg-orange200"
+                      : "bg-graybrown150"
+                      }`}
                     onClick={() => setActiveButton(buttonText)}
                   >
                     {buttonText}
