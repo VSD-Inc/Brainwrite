@@ -215,12 +215,12 @@ const BeginHere = () => {
           <img
             src="https://brainwrite-assets.s3.amazonaws.com/logo-orange.svg"
             alt="Brainwrite Logo"
-            className="w-[80px] sm:w-[70px] mt-[14vh] md:mt-[12vh] mb-[32px] md:mb-[4vh]"
+            className="w-[80px] sm:w-[70px] mt-[14vh] md:mt-[14vh] mb-[32px] md:mb-[4vh]"
           />
         </div>
-        <div className="text-orange900 font-semibold text-2xl text-center mb-[1vh]">
+        {/* <div className="text-orange900 font-semibold text-2xl text-center mb-[1vh]">
           Begin here!
-        </div>
+        </div> */}
 
         {/* Session Buttons */}
         <div className="flex flex-col md:flex-row justify-center items-center mt-[4vh] md:mt-[3vh] gap-[16pt] md:gap-[16pt] mb-[4vh] md:mb-[5vh]">
