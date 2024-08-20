@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom"; // Import the useNavigate hook
-import BottomBar from "../components/BottomBar.jsx";
 import "flowbite";
 // import io from "socket.io-client";
 import { useDispatch } from "react-redux";
@@ -15,6 +14,41 @@ const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
 
 // Replace localhost:4000 with your server URL if needed
 // const socket = io(serverUrl);
+
+const colors = [
+  { light: 'EBFFF8', dark: '0C7A56' },
+  { light: 'F8EBFF', dark: '560C7A' },
+  { light: 'EBFFFF', dark: '0C437A' },
+];
+
+// const getInitials = (name) => {
+//   const names = name.split(' ');
+//   return names.map(n => n[0]).join('').toUpperCase();
+// };
+
+// const ParticipantAvatar = ({ user, size = 10 }) => {
+//   const colorIndex = Math.floor(Math.random() * colors.length);
+//   const { light, dark } = colors[colorIndex];
+//   const initials = getInitials(user.name);
+//   return (
+//     <div
+//       className={`w-10 h-10 rounded-full flex items-center justify-center relative`}
+//       style={{ backgroundColor: `#${light}`, border: `2px solid #${dark}` }}
+//     >
+//       {user.profilePhoto ? (
+//         <img
+//           src={user.profilePhoto}
+//           alt={user.name}
+//           className="w-full h-full rounded-full object-cover"
+//         />
+//       ) : (
+//         <span style={{ color: `#${dark}` }} className="text-sm font-semibold">
+//           {initials}
+//         </span>
+//       )}
+//     </div>
+//   );
+// };
 
 const WaitingToStart = () => {
   const dispatch = useDispatch();
@@ -67,65 +101,90 @@ const WaitingToStart = () => {
   }, []);
 
   return (
-    <div className="w-full">
-      <div className="relative flex-grow min-h-screen flex flex-col items-center justify-center">
-        <img
-          src="https://brainwrite-assets.s3.amazonaws.com/logo-orange.svg"
-          alt="loading graphic"
-          className="w-40 -mt-36"
-        />
-        <p className="text-3xl font-bold mt-8 text-orange900">
-          Waiting to start...
-        </p>
-        <p className="text-base text-graybrown400 mt-3">
-          Your ideas will be anonymous
-        </p>
-        <button
-          data-popover-target="popover-default"
-          type="button"
-          className="px-3 py-2 h-6"
-        >
-          <img
-            src="https://brainwrite-assets.s3.amazonaws.com/info-graybrown.svg"
-            alt="info icon"
-            className="mt-0 mb-20 hover:cursor-pointer"
-          />
-        </button>
-        <div
-          data-popover
-          id="popover-default"
-          role="tooltip"
-          className="absolute z-10 invisible inline-block w-64 text-sm text-gray-500 transition-opacity duration-300 bg-orange200 border border-gray-200 rounded-lg drop-shadow-custom opacity-0"
-        >
-          <div className="px-2 py-2 bg-orange500 border-b border-white rounded-t-lg">
-            <h3 className="font-semibold text-white">What is Brainwriting?</h3>
+    <div className="min-h-screen w-full overflow-x-hidden flex flex-col items-center justify-center">
+      <img
+        src="https://brainwrite-assets.s3.amazonaws.com/start-wav.svg"
+        alt="Background"
+        className="absolute inset-0 w-full h-full object-cover"
+        loading="lazy"
+      />
+      <div className="relative flex-grow h-full w-full flex flex-col items-center justify-around max-h-[90vh] md:max-h-[80vh]">
+        {/* participants box*/}
+        <div className="bg-profile drop-shadow-custom w-[240px] h-[95px] rounded-3xl flex flex-col items-center justify-center mt-12">
+          <div className="flex flex-row gap-1">
+            <img src="https://brainwrite-assets.s3.amazonaws.com/partic.svg" alt="participants icon" className="w-3 h-3"></img>
+            <h2 className="text-xs font-normal">Session Participants</h2>
           </div>
-          <div className="px-3 py-2 bg-orange200">
-            <p className="text-xs text-orange900">
-              Brainwriting is a method for <b>ideation</b> that is typically
-              done anonymously.
-              <br />
-              <br />A <b>question</b> or <b>problem</b> will be posed to your
-              team, and each participant will respond with their{" "}
-              <b>
-                initial idea<span class="inline-block">(s)</span>
-              </b>
-              .
-              <br />
-              <br />
-              Next, a series of one or more <b>passing rounds</b> allows
-              participants to respond to others' ideas by building on them,
-              adding to them, or being inspired by them.
-              <br />
-              <br />
-              Lastly, everyone can <b>vote</b> on the ideas, then come together
-              to discuss, <b>categorize</b>, and implement them.
-            </p>
+          <div className="flex justify-center items-center">
+            {users.map((user, index) => (
+              <div key={index} className={index !== 0 ? "-ml-2" : ""}>
+                {/* <ParticipantAvatar user={user} size={10} /> */}
+              </div>
+            ))}
           </div>
-          <div data-popper-arrow className="bg-orange200 pr-2"></div>
         </div>
-        <div className="absolute bottom-20">
-          <div className="min-w-[335px] max-w-[700px] bg-orange100 rounded drop-shadow-custom p-3 mx-10">
+
+        {/* logo, waiting, your ideas, tooltip */}
+        <div className="flex flex-col items-center justify-center">
+          <img
+            src="https://brainwrite-assets.s3.amazonaws.com/logo-orange.svg"
+            alt="loading graphic"
+            className="w-40"
+          />
+          <h1 className="text-3xl font-normal mt-6 text-orange900">
+            Waiting to start...
+          </h1>
+          <h2 className="text-base text-graybrown400 mt-3">
+            Your ideas will be anonymous
+          </h2>
+          <button
+            data-popover-target="popover-default"
+            type="button"
+            className="px-3 py-2 h-6"
+          >
+            <img
+              src="https://brainwrite-assets.s3.amazonaws.com/info-graybrown.svg"
+              alt="info icon"
+              className="mt-0 mb-20 hover:cursor-pointer"
+            />
+          </button>
+          <div
+            data-popover
+            id="popover-default"
+            role="tooltip"
+            className="absolute z-10 invisible inline-block w-64 text-sm text-gray-500 transition-opacity duration-300 bg-orange200 border border-gray-200 rounded-lg drop-shadow-custom opacity-0"
+          >
+            <div className="px-2 py-2 bg-orange500 border-b border-white rounded-t-lg">
+              <h3 className="font-semibold text-white">What is Brainwriting?</h3>
+            </div>
+            <div className="px-3 py-2 bg-orange200">
+              <p className="text-xs text-orange900">
+                Brainwriting is a method for <b>ideation</b> that is typically
+                done anonymously.
+                <br />
+                <br />A <b>question</b> or <b>problem</b> will be posed to your
+                team, and each participant will respond with their{" "}
+                <b>
+                  initial idea<span class="inline-block">(s)</span>
+                </b>
+                .
+                <br />
+                <br />
+                Next, a series of one or more <b>passing rounds</b> allows
+                participants to respond to others' ideas by building on them,
+                adding to them, or being inspired by them.
+                <br />
+                <br />
+                Lastly, everyone can <b>vote</b> on the ideas, then come together
+                to discuss, <b>categorize</b>, and implement them.
+              </p>
+            </div>
+            <div data-popper-arrow className="bg-orange200 pr-2"></div>
+          </div>
+        </div>
+
+        <div className="">
+          <div className="min-w-[335px] max-w-[700px] bg-white rounded-xl p-3 mx-10">
             <div className="flex mx-5">
               <img
                 src="https://brainwrite-assets.s3.amazonaws.com/tiplightbulb.svg"
@@ -133,22 +192,10 @@ const WaitingToStart = () => {
                 className="w-10 h-10 justify-center items-center"
               />
               <p className="text-left ml-3 text-sm">
-                Consider avoiding value judgments on others' ideas to foster a
-                more comfortable ideation environment where everyone feels free
-                to share.
+                Quality ideas come from quantity. Avoid placing value judments on ideas, allowing for others to feel comfortable sharing.
               </p>
             </div>
           </div>
-        </div>
-        <div className="mt-10">
-          <h3 className="text-lg font-bold text-orange900">Participants:</h3>
-          <ul>
-            {users.map((user, index) => (
-              <li key={index} className="text-base text-bwgray mt-3">
-                {user}
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
     </div>
