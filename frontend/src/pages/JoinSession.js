@@ -50,17 +50,17 @@ const JoinSession = () => {
 
   return (
     <div>
-      <div className="h-[100vh] w-[100vw] flex justify-center items-center">
+      <div className="h-[100vh] w-[100vw] flex justify-center items-center bg-profile">
         <div className="flex flex-col items-center">
           <img
-            className="w-[16vw] max-w-[80px] h-auto m-10"
+            className="w-[80px] h-auto m-10"
             src="https://brainwrite-assets.s3.amazonaws.com/logo-orange.svg"
             alt="Brainwrite B Logo"
           />
           <div className="mb-4">
             <div className="flex flex-col items-center">
               <input
-                className="appearance-none border border-graybrown400 rounded-lg w-[90vw] max-w-[335px] h-[50px] py-2 px-3 text-orange900 leading-tight focus:outline-none focus:shadow-outline font-medium placeholder-graybrown400"
+                className="appearance-none border-none rounded-lg w-[90vw] max-w-[400px] h-[50px] py-2 px-3 text-orange900 leading-tight font-medium placeholder-graybrown400"
                 id="roomCode"
                 type="text"
                 placeholder="Enter Session ID"
@@ -68,7 +68,7 @@ const JoinSession = () => {
                 onChange={(e) => setRoomCode(e.target.value)}
               />
               <button
-                className="items-center m-4 justify-center bg-orange500 hover:bg-orange400 text-white font-medium px-4 py-2 rounded-full w-[90vw] max-w-[335px] h-[50px]"
+                className="items-center m-4 justify-center bg-orange500 hover:bg-orange400 text-white font-medium rounded-full w-[90vw] max-w-[400px] h-[50px]"
                 onClick={joinClicked}
               >
                 Join

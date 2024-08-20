@@ -110,9 +110,9 @@ const Login = () => {
   }, [dispatch, navigate]);
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <div className="flex flex-col items-center justify-center flex-1 bg-white">
-        <div className="max-w-md w-full md:mt-10 sm:mt-5">
+    <div className="w-full min-h-screen flex flex-col items-center justify-center">
+      <div className="flex flex-col items-center justify-center flex-1 bg-white w-full max-w-md">
+        <div className="w-full md:mt-10 sm:mt-5">
           <h1 className="text-2xl font-semibold text-center text-orange900 mb-10">
             Sign In
           </h1>
@@ -236,7 +236,9 @@ const Login = () => {
           </div>
         </div>
       </div>
-      <BottomBar />
+      <div className="bottom-0 w-full">
+        <BottomBar />
+      </div>
     </div>
   );
 };
