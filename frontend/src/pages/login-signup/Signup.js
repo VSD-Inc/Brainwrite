@@ -201,11 +201,11 @@ const Signup = () => {
   return (
     <div className="flex flex-col min-h-screen">
       <div className="flex flex-col items-center justify-center flex-1 bg-white">
-        <div className="max-w-md w-full md:mt-10 sm:mt-5">
+        <div className="max-w-md w-full mt-14 md:mt-10">
           <h1 className="text-2xl font-semibold text-center text-orange900 mb-10 mt-10 md:mt-20">
             Sign Up
           </h1>
-          <div className="flex flex-col align-middle justify-center items-center ">
+          <div className="flex flex-col align-middle justify-center items-center">
             <GoogleOAuthProvider clientId={googleClientID}>
               <button
                 onClick={googleLogin}
@@ -290,28 +290,25 @@ const Signup = () => {
               <div
                 className={`h-2 rounded ${getPasswordStrengthColor(
                   passwordStrength
-                )} ${
-                  formData.password && formData.password != ""
-                    ? "block"
-                    : "hidden"
-                }`}
+                )} ${formData.password && formData.password != ""
+                  ? "block"
+                  : "hidden"
+                  }`}
                 style={{ width: `${(passwordStrength + 1) * 20}%` }}
               ></div>
               <p
-                className={`text-xs text-orange900 mt-1 ${
-                  formData.password && formData.password != ""
-                    ? "block"
-                    : "hidden"
-                } `}
+                className={`text-xs text-orange900 mt-1 ${formData.password && formData.password != ""
+                  ? "block"
+                  : "hidden"
+                  } `}
               >
                 {getPasswordStrengthLabel(passwordStrength)}
               </p>
               <ul
-                className={`text-xs text-orange900 mt-1 ${
-                  formData.password && formData.password != ""
-                    ? "block"
-                    : "hidden"
-                }`}
+                className={`text-xs text-orange900 mt-1 ${formData.password && formData.password != ""
+                  ? "block"
+                  : "hidden"
+                  }`}
               >
                 {!passwordRequirements.hasUpperCase && (
                   <li>At least one uppercase letter</li>
