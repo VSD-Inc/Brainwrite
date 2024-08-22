@@ -197,6 +197,7 @@ const MainFlow = () => {
     }
   });
 
+
   const handleStackClick = () => {
     if (isActive) {
       setIsStacking(true);
@@ -330,7 +331,6 @@ const MainFlow = () => {
     lastSubmissionTime,
   ]);
 
-  // done button
   const handleDone = () => {
     const currentTime = Date.now();
     if (currentTime - lastSubmissionTime < 5000) {
@@ -350,7 +350,7 @@ const MainFlow = () => {
       ideaText,
       chainId: chainIds[index] || "",
     }));
-
+    console.log("Idea submissions: ", ideaSubmissions)
     socket.emit("submitIdeas", {
       userId,
       roomCode,
@@ -359,13 +359,14 @@ const MainFlow = () => {
     setSubmitted(true);
     setLastSubmissionTime(currentTime);
   };
-
   const handleEdit = (index, e) => {
     if (e) e.stopPropagation(); // Prevent the card from closing
     console.log(`Editing idea ${index}`);
 
-    // Ensure the card stays expanded
-    setExpandedCard(index);
+    // Ensure the card stays expanded if not in round 1
+    if (currentRound > 1) {
+      setExpandedCard(index);
+    }
 
     // Set textarea value to the currently displayed idea
     const newIdeas = [...ideas];
@@ -377,6 +378,11 @@ const MainFlow = () => {
     const newCompletedIdeas = [...completedIdeas];
     newCompletedIdeas[index] = false;
     setCompletedIdeas(newCompletedIdeas);
+
+    // Mark the idea as not submitted to allow re-submission
+    const newSubmittedIdeas = [...submittedIdeas];
+    newSubmittedIdeas[index] = false;
+    setSubmittedIdeas(newSubmittedIdeas);
 
     console.log("Updated ideas:", newIdeas);
     console.log("Updated completedIdeas:", newCompletedIdeas);
@@ -395,13 +401,13 @@ const MainFlow = () => {
   const getCardColor = (index) => {
     switch (index) {
       case 0:
-        return "bg-bwgreen";
+        return "green100";
       case 1:
-        return "bg-bwpink";
+        return "purple100";
       case 2:
-        return "bg-newblue";
+        return "blue100";
       default:
-        return "bg-bwgreen";
+        return "[#EBFFF8]";
     }
   };
 
@@ -409,24 +415,24 @@ const MainFlow = () => {
     if (isExpanded) {
       switch (index) {
         case 0:
-          return "bg-bwdgreen";
+          return "bg-green700";
         case 1:
-          return "bg-bwdpink";
+          return "bg-purple700";
         case 2:
-          return "bg-newdblue";
+          return "bg-blue700";
         default:
-          return "bg-bwdgreen";
+          return "bg-green700";
       }
     } else {
       switch (index) {
         case 0:
-          return "bg-bwgreen";
+          return "bg-green700";
         case 1:
-          return "bg-bwpink";
+          return "bg-purple700";
         case 2:
-          return "bg-newblue";
+          return "bg-blue700";
         default:
-          return "bg-bwgreen";
+          return "bg-green700";
       }
     }
   };
@@ -532,10 +538,10 @@ const MainFlow = () => {
       submittedParticipants={submissionCount}
     />
   ) : (
-    <div className="">
+    <div className="bg-profile min-h-screen w-full flex flex-col overflow-x-hidden">
       {/* Session question mobile */}
-      <div className="md:hidden mt-14 mx-5 flex flex-col justify-center items-center">
-        <div className="flex-col items-center mx-auto w-full py-6 mb-4 bg-bwxpgray rounded-md drop-shadow-custom">
+      <div className="md:hidden mt-20 mx-5 flex flex-col justify-center items-center">
+        <div className="flex-col items-center mx-auto w-full py-6 mb-4 bg-white rounded-md drop-shadow-custom">
           <h1 className="font-semibold w-full text-base text-center">
             Session Question:
           </h1>
@@ -544,7 +550,7 @@ const MainFlow = () => {
       </div>
 
       {/* Round and timer mobile */}
-      <div className="md:hidden flex justify-between mx-5 mt-4 mb-2 text-base text-bwdgray font-semibold">
+      <div className="md:hidden flex justify-between mx-5 mt-4 mb-2 text-base text-orange900 font-normal">
         <p className="">
           Round {currentRound} of {totalRounds}
         </p>
@@ -558,7 +564,7 @@ const MainFlow = () => {
 
       {/* Round and timer medium screens */}
       <div className="mx-10">
-        <div className="hidden md:flex justify-between mx-auto mt-20 mb-4 text-base text-bwdgray font-semibold max-w-[800px]">
+        <div className="hidden md:flex justify-between mx-auto mt-24 text-base text-orange900 font-normal max-w-[800px]">
           <p className="">
             Round {currentRound} of {totalRounds}
           </p>
@@ -573,8 +579,8 @@ const MainFlow = () => {
 
       {/* Session question medium screens */}
       <div className="mx-10">
-        <div className="hidden md:flex mt-4 mx-auto flex-col justify-center items-center max-w-[800px]">
-          <div className="flex-col items-center mx-auto w-full py-6 mb-10 bg-bwxpgray rounded-md drop-shadow-custom">
+        <div className="hidden md:flex mt-4 mx-auto flex-col justify-center items-center max-w-[800px] max-h-[112px]">
+          <div className="flex-col items-center mx-auto w-full py-6 mb-5 bg-white rounded-md drop-shadow-custom">
             <h1 className="font-semibold w-full text-base text-center">
               Session Question:
             </h1>
@@ -583,167 +589,59 @@ const MainFlow = () => {
         </div>
       </div>
 
-      {/* build on your teammate's ideas rounds 2+ */}
-      {currentRound > 1 && (
-        <div
-          className={`transition-opacity duration-300 ease-in-out ${
-            isActive ? "opacity-0 invisible -mt-20" : "opacity-100"
-          }`}
-        >
-          <div className="flex justify-center mx-auto mb-10">
-            <div className="bg-bwxpgray w-auto py-3 px-12 rounded-md">
-              <p className="text-sm font-normal">
-                Build on your teammates' ideas
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Idea cards stack */}
-      <div className="flex justify-center items-center">
-        <div
-          className={`mb-20 px-5 ${
-            isActive ? "w-full" : ""
-          } transition-all transform duration-300 ease-in-out`}
-          onClick={handleStackClick}
-        >
-          <div
-            className={`relative w-full mr-5 ${
-              isActive ? "flex flex-col items-center" : "group"
-            } transition-all duration-300 ease-in-out`}
-          >
-            {[0, 1, 2].map((index) => {
-              const isEditing = editingIndex === index;
-              const isSubmitted = submittedIdeas[index];
-              const isExpanded = expandedCard === index;
-              const shouldRender = !expandedCard || isExpanded;
-
-              return shouldRender ? (
+      {/* round 1 */}
+      <div className="w-full h-full flex flex-col items-center px-5 md:px-10">
+        {currentRound === 1 && (
+          <div className="w-full h-full items-center justify-center">
+            <div className="flex flex-col items-center justify-center bg-white max-w-[600px] p-5 mx-auto rounded-xl mb-10 mt-5">
+              {[0, 1, 2].map((index) => (
                 <div
                   key={index}
-                  className={`
-                                    ${zIndexes[index]} ${getCardColor(
-                    index
-                  )} w-[320px] rounded-lg drop-shadow-custom transition-all duration-300 ease-in-out transform
-                                    ${
-                                      isActive
-                                        ? isExpanded
-                                          ? "-mb-5 md:w-[400px] lg:w-[536px]"
-                                          : expandedCard === null
-                                          ? `mb-5 -translate-y-${index * 20}`
-                                          : "hidden"
-                                        : isStacking
-                                        ? `absolute ${cardPositions[index]}`
-                                        : index === 0
-                                        ? "relative"
-                                        : `absolute ${cardPositions[index]}`
-                                    }
-                                        ${
-                                          isActive
-                                            ? `translate-x-0 ${
-                                                index > 0 && !isExpanded
-                                                  ? `-translate-y-${index * 5}`
-                                                  : ""
-                                              }`
-                                            : isStacking
-                                            ? `translate-y-${20 - index * 10}` // Modified this line
-                                            : ""
-                                        }
-                                      ${isExpanded ? "h-auto" : "h-60"}
-                                      overflow-hidden
-                                    `}
+                  className={`w-full h-full bg-${getCardColor(index)} px-4 py-6 rounded-xl mb-4 last:mb-0 flex flex-col`}
                   onClick={(e) => handleCardClick(index, e)}
                 >
-                  <div
-                    className={`${getHeaderColor(
-                      index,
-                      expandedCard === index
-                    )} p-3 transition-colors duration-300`}
-                  >
-                    <h2
-                      className={`w-full font-semibold text-base text-left ${
-                        expandedCard === index && isActive
-                          ? "text-white"
-                          : "text-black"
-                      }`}
-                    >
-                      Idea {index + 1}
-                    </h2>
-                  </div>
-                  {expandedCard === index && isActive ? (
-                    <div className="flex flex-col py-3 px-6 relative">
-                      <div
-                        className={`${getCardColor(
-                          index
-                        )} max-h-[170px] mb-3 overflow-y-auto`}
-                      >
-                        {currentRound > 1 && (
-                          <>
-                            <h2 className="text-left pt-1 text-sm font-semibold">
-                              Participant X
-                            </h2>
-                            <ul className="py-4 list-inside list-disc text-sm w-full text-left break-words">
-                              {chainText[index]
-                                .filter((text) => text != "")
-                                .map((text, i) => (
-                                  <li key={i}>{text}</li>
-                                ))}
-                            </ul>
-                          </>
-                        )}
-                        <img
-                          src="https://brainwrite-assets.s3.amazonaws.com/whitelineideadivider.svg"
-                          className={`w-full ${
-                            submittedIdeas[index] ? "mb-2" : "md:mb-20"
-                          }`}
-                          alt="divider"
-                        />
-                      </div>
+                  <h2 className="font-semibold mb-1">Idea {index + 1}</h2>
 
-                      {/* Display inputted text */}
-                      {isSubmitted && !isEditing ? (
-                        <div className="mb-20">
-                          <div
-                            id={`target-display-${index}`}
-                            className={`flex items-start p-2 text-sm text-left rounded-md bg-white bg-opacity-50 cursor-pointer ${getSubmittedIdeaColor(
-                              index
-                            )}`}
-                            onClick={(e) => handleEdit(index, e)}
-                          >
-                            <img
-                              src={getEditImage(index)}
-                              className="hover:cursor-pointer mr-2 flex-shrink-0 mt-1"
-                              alt="Edit"
-                              style={{ width: "18px", height: "18px" }}
-                            />
-                            <div className="flex-grow break-all overflow-wrap-anywhere">
-                              {displayedIdeas[index]}
-                            </div>
-                          </div>
+                  <div className="relative -mx-2 -mb-6 h-full">
+                    {submittedIdeas[index] ? (
+                      <div
+                        id={`target-display-${index}`}
+                        className={`flex items-center p-3 pb-6 text-sm text-left rounded-lg cursor-pointer}`}
+                        onClick={(e) => handleEdit(index, e)}
+                      >
+                        <img
+                          src={getEditImage(index)}
+                          className="hover:cursor-pointer mr-2 flex-shrink-0"
+                          alt="Edit"
+                          style={{ width: "24px", height: "24px" }}
+                        />
+                        <div className="flex-grow break-all overflow-wrap-anywhere">
+                          {displayedIdeas[index]}
                         </div>
-                      ) : (
-                        // Textarea
-                        <div className="relative drop-shadow-customup -mx-6 -mb-6 h-48">
-                          <textarea
-                            ref={textareaRefs[index]}
-                            id={`source-textarea-${index}`}
-                            className={`w-full h-full flex-grow border-none rounded-b-lg p-3 pr-14 default-value-bwgray text-black text-sm text-left ${getCardColor(
-                              index
-                            )}`}
-                            placeholder="Enter your idea here..."
-                            value={ideas[index]}
-                            onChange={(e) =>
-                              handleIdeaChange(index, e.target.value)
-                            }
-                            onKeyPress={(e) => handleKeyPress(e, index)}
-                            onClick={(e) => e.stopPropagation()}
-                          />
+                      </div>
+                    ) : (
+                      <>
+                        <textarea
+                          ref={textareaRefs[index]}
+                          id={`source-textarea-${index}`}
+                          className={`w-full h-full flex-grow border-none rounded-lg p-3 pb-0 pr-10 default-value-bwgray text-black text-sm text-left bg-${getCardColor(
+                            index
+                          )} outline-none focus:ring-[1.6px] ${index === 0
+                            ? "focus:ring-bwdgreen"
+                            : index === 1
+                              ? "focus:ring-bwdpink"
+                              : "focus:ring-newdblue"
+                            } focus:ring-opacity-100`}
+                          placeholder={`Enter your idea ${index + 1} here...`}
+                          value={ideas[index]}
+                          onChange={(e) => handleIdeaChange(index, e.target.value)}
+                          onKeyPress={(e) => handleKeyPress(e, index)}
+                          onClick={(e) => e.stopPropagation()}
+                        />
+                        {ideas[index].trim() !== '' && (
                           <button
                             className={`absolute top-1 right-1 p-1 bg-transparent rounded-full transition-all duration-300 ease-in-out
-                                                        hover:ring-2 hover:ring-opacity-50 ${getHoverRingColor(
-                                                          index
-                                                        )}`}
+            hover:ring-2 hover:ring-opacity-50 ${getHoverRingColor(index)}`}
                             onClick={(e) => {
                               e.stopPropagation();
                               handleSubmit(index);
@@ -752,136 +650,322 @@ const MainFlow = () => {
                             <img
                               src={getButtonImage(index)}
                               alt="Submit"
-                              className="w-6 h-6"
+                              className="w-6 h-6 transition duration-300 ease-in-out"
                             />
                           </button>
-                        </div>
-                      )}
-
-                      {/* next and done buttons, back arrow */}
-                      <div
-                        className={`fixed ${getCardColor(
-                          index
-                        )} w-full bottom-0 -mx-6 drop-shadow-customup`}
-                      >
-                        <div className="flex justify-between mt-3">
-                          {index > 0 ? (
-                            <img
-                              src={getBackArrowImage(index)}
-                              alt="back arrow"
-                              className="w-[16px] h-full ml-4 mt-3 cursor-pointer"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleBack(index);
-                              }}
-                            />
-                          ) : (
-                            <div className="w-[16px] h-full ml-4 mt-3"></div> // Placeholder to maintain layout
-                          )}
-                          {index < 2 ? (
-                            <button
-                              className={`bg-opacity-0 text-sm font-semibold text-black mt-2 mr-4 mb-3 ${getHeaderColor(
-                                index,
-                                true
-                              )}`}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleNext(index);
-                              }}
-                            >
-                              Next
-                            </button>
-                          ) : (
-                            <button
-                              className={`bg-opacity-0 text-sm text-black font-semibold mt-2 mr-4 mb-3 ${getHeaderColor(
-                                index,
-                                true
-                              )}`}
-                              onClick={handleDone}
-                            >
-                              Done
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <p
-                      className={`text-sm text-left py-3 px-6 break-words ${
-                        submittedIdeas[index] ? "text-black" : "text-bwgray"
-                      }`}
-                    >
-                      {submittedIdeas[index]
-                        ? displayedIdeas[index]
-                        : "Enter your idea here..."}
-                    </p>
-                  )}
+                        )}
+                      </>
+                    )}
+                  </div>
                 </div>
-              ) : null;
-            })}
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
-      {/* progress dots */}
-      {expandedCard !== null && (
-        <div className="w-20 mx-auto">
-          <div className="-mt-8 w-full h-full flex justify-between">
-            {[0, 1, 2].map((index) => {
-              const isExpanded = expandedCard === index;
-              const borderColor =
-                index === 0
-                  ? "border-bwgreen"
-                  : index === 1
-                  ? "border-bwpink"
-                  : "border-newblue";
-              const bgColor =
-                index === 0
-                  ? "bg-bwgreen"
-                  : index === 1
-                  ? "bg-bwpink"
-                  : "bg-newblue";
 
-              return (
-                <div
-                  key={index}
-                  className={`
-                                                    border-4 rounded w-4 h-4 cursor-pointer hover:opacity-80
-                                                    ${borderColor}
-                                                    ${isExpanded ? bgColor : ""}
-                                                `}
-                  onClick={() => handleDotClick(index)}
-                ></div>
-              );
-            })}
+      {/* build on your teammate's ideas rounds 2+ */}
+      {
+        currentRound > 1 && (
+          <div
+            className={`transition-opacity duration-300 ease-in-out ${isActive ? "opacity-0 invisible -mt-20" : "opacity-100"
+              }`}
+          >
+            <div className="flex justify-center mx-auto mb-10">
+              <div className="bg-bwxpgray w-auto py-3 px-12 rounded-md">
+                <p className="text-sm font-normal">
+                  Build on your teammates' ideas
+                </p>
+              </div>
+            </div>
           </div>
-        </div>
-      )}
+        )
+      }
+
+      {/* round 2 and beyond */}
+      {
+        currentRound > 1 && (
+          <div className="flex justify-center items-center">
+            <div
+              className={`mb-20 px-5 ${isActive ? "w-full" : ""
+                } transition-all transform duration-300 ease-in-out`}
+              onClick={handleStackClick}
+            >
+              <div
+                className={`relative w-full mr-5 ${isActive ? "flex flex-col items-center" : "group"
+                  } transition-all duration-300 ease-in-out`}
+              >
+                {[0, 1, 2].map((index) => {
+                  const isEditing = editingIndex === index;
+                  const isSubmitted = submittedIdeas[index];
+                  const isExpanded = expandedCard === index;
+                  const shouldRender = !expandedCard || isExpanded;
+
+                  return shouldRender ? (
+                    <div
+                      key={index}
+                      className={`
+                                    ${zIndexes[index]} bg-${getCardColor(
+                        index
+                      )} w-[320px] h-[367px] md:h-[448px] rounded-lg drop-shadow-custom transition-all duration-300 ease-in-out transform
+                           ${isActive
+                          ? isExpanded
+                            ? "-mb-5 md:w-[400px] lg:w-[536px] max-h-[360px]"
+                            : expandedCard === null
+                              ? `mb-5 -translate-y-${index * 20}`
+                              : "hidden"
+                          : isStacking
+                            ? `absolute ${cardPositions[index]}`
+                            : index === 0
+                              ? "relative"
+                              : `absolute ${cardPositions[index]}`
+                        }
+                           ${isActive
+                          ? `translate-x-0 ${index > 0 && !isExpanded
+                            ? `-translate-y-${index * 5}`
+                            : ""
+                          }`
+                          : isStacking
+                            ? `translate-y-${20 - index * 10}` // Modified this line
+                            : ""
+                        }
+                         ${isExpanded ? "h-auto" : "h-60"}
+                                      overflow-hidden
+                                    `}
+                      onClick={(e) => handleCardClick(index, e)}
+                    >
+
+                      {expandedCard === index && isActive ? (
+                        <div className="flex flex-col py-3 px-6 relative bg-white">
+                          {currentRound > 1 && (
+                            <>
+                              <div
+                                className={`${getHeaderColor(
+                                  index,
+                                  expandedCard === index
+                                )} p-3 transition-colors duration-300 -mt-3 -mx-6 mb-2`}
+                              >
+                                <h2
+                                  className={`w-full font-semibold text-base text-left ${expandedCard === index && isActive
+                                    ? "text-white"
+                                    : "text-black"
+                                    }`}
+                                >
+                                  Idea {index + 1}
+                                </h2>
+                              </div>
+                              {/* scroll area */}
+                              <div className="w-full h-full rounded-lg pb-36 md:pb-52 max-h-[367px] md:max-h-[448px] overflow-y-auto">
+                                <div
+                                  className={`bg-${getCardColor(
+                                    index
+                                  )} mb-3 rounded-lg p-4`}
+                                >
+                                  <h2 className="text-left pt-1 text-md md:text-base font-semibold">
+                                    Participant X
+                                  </h2>
+                                  <ul className="py-4 list-inside list-disc text-sm md:text-base w-full text-left break-normal">
+                                    {chainText[index]
+                                      .filter((text) => text != "")
+                                      .map((text, i) => (
+                                        <li key={i}>{text}</li>
+                                      ))}
+                                  </ul>
+                                </div>
+                                {/* Display inputted text */}
+                                {isSubmitted && !isEditing && (
+                                  <div
+                                    className={`bg-${getCardColor(
+                                      index
+                                    )} mb-3 rounded-lg p-4`}
+                                  >
+                                    <h3 className="text-left pt-1 text-md md:text-base font-semibold">Your idea</h3>
+                                    <div
+                                      id={`target-display-${index}`}
+                                      className={`flex items-start p-2 text-sm md:text-base text-left rounded-md bg-opacity-50 cursor-pointer`}
+                                      onClick={(e) => handleEdit(index, e)}
+                                    >
+                                      <img
+                                        src={getEditImage(index)}
+                                        className="hover:cursor-pointer mr-2 flex-shrink-0"
+                                        alt="Edit"
+                                        style={{ width: "24px", height: "24px" }}
+                                      />
+                                      <div className="flex-grow break-normal">
+                                        {displayedIdeas[index]}
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                )}
+                              </div>
+                            </>
+                          )}
+
+                          {!(isSubmitted && !isEditing) && (
+                            // Textarea
+                            <div className="fixed py-2 drop-shadow-customup flex flex-row w-full h-auto bg-white left-0 bottom-0">
+                              <textarea
+                                ref={textareaRefs[index]}
+                                id={`source-textarea-${index}`}
+                                className={`h-[40px] w-full mx-2 flex-grow border-none rounded-full pr-14 default-value-bwgray text-black text-base text-left bg-${getCardColor(
+                                  index
+                                )}`}
+                                placeholder="Enter your idea here..."
+                                value={ideas[index]}
+                                onChange={(e) =>
+                                  handleIdeaChange(index, e.target.value)
+                                }
+                                onKeyPress={(e) => handleKeyPress(e, index)}
+                                onClick={(e) => e.stopPropagation()}
+                              />
+                              <button
+                                className={`absolute top-3 right-3 p-1 bg-transparent rounded-full transition-all duration-300 ease-in-out
+                                hover:ring-2 hover:ring-opacity-50 ${getHoverRingColor(
+                                  index
+                                )}`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleSubmit(index);
+                                }}
+                              >
+                                <img
+                                  src={getButtonImage(index)}
+                                  alt="Submit"
+                                  className="w-6 h-6"
+                                />
+                              </button>
+                            </div>
+                          )}
+
+                          {/* next and done buttons, back arrow */}
+                          <div
+                            className={`fixed bg-white w-full bottom-0 -mx-6 drop-shadow-customup ${submittedIdeas[index] ? "" : "hidden"
+                              }`}
+                          >
+                            <div className="flex justify-center mt-3">
+                              {index > 0 ? (
+                                <img
+                                  src={getBackArrowImage(index)}
+                                  alt="back arrow"
+                                  className="w-[16px] h-full ml-4 mt-3 cursor-pointer"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleBack(index);
+                                  }}
+                                />
+                              ) : (
+                                <div className="w-[16px] h-full ml-4 mt-3"></div> // Placeholder to maintain layout
+                              )}
+                              {index < 2 ? (
+                                <button
+                                  className={`bg-opacity-0 text-sm font-semibold text-black mt-2 mr-8 mb-3 ${getHeaderColor(
+                                    index,
+                                    true
+                                  )}`}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleNext(index);
+                                  }}
+                                >
+                                  Next
+                                </button>
+                              ) : (
+                                <button
+                                  className={`bg-opacity-0 text-sm text-black font-semibold mt-2 mr-8 mb-3 ${getHeaderColor(
+                                    index,
+                                    true
+                                  )}`}
+                                  onClick={handleDone}
+                                >
+                                  Done
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <p
+                          className={`text-sm text-left py-3 px-6 break-words ${submittedIdeas[index] ? "text-black" : "text-graybrown400"
+                            }`}
+                        >
+                          {submittedIdeas[index]
+                            ? displayedIdeas[index]
+                            : "Enter your idea here..."}
+                        </p>
+                      )
+                      }
+                    </div>
+                  ) : null;
+                })}
+              </div>
+            </div>
+          </div>
+        )
+      }
+
+      {/* progress dots */}
+      {
+        expandedCard !== null && (
+          <div className="w-20 mx-auto">
+            <div className="-mt-8 w-full h-full flex justify-between">
+              {[0, 1, 2].map((index) => {
+                const isExpanded = expandedCard === index;
+                const borderColor =
+                  index === 0
+                    ? "border-bwgreen"
+                    : index === 1
+                      ? "border-bwpink"
+                      : "border-newblue";
+                const bgColor =
+                  index === 0
+                    ? "bg-bwgreen"
+                    : index === 1
+                      ? "bg-bwpink"
+                      : "bg-newblue";
+
+                return (
+                  <div
+                    key={index}
+                    className={`
+                    border-4 rounded w-4 h-4 cursor-pointer hover:opacity-80
+                    ${borderColor}
+                    ${isExpanded ? bgColor : ""}
+                   `}
+                    onClick={() => handleDotClick(index)}
+                  ></div>
+                );
+              })}
+            </div>
+          </div>
+        )
+      }
 
       {/* Submit button */}
-      {expandedCard === null && (
-        <div
-          className={`flex justify-center ${
-            isActive ? "-mt-20 mb-10" : "-mt-4 mb-24"
-          }`}
-        >
-          <button
-            className={`font-semibold text-sm py-2 px-8 rounded-full transition-colors duration-300 ${
-              isDisabled
-                ? "bg-bwxpgray text-bwgray cursor-not-allowed"
-                : "bg-bwgray text-white hover:bg-bwpgray"
-            }`}
-            onClick={handleReadyForNextRound}
-            disabled={!readyForNextRound || expandedCard !== null}
+      {
+        expandedCard === null && (
+          <div
+            className={`flex justify-center ${isActive ? "-mt-20 mb-10" : "-mt-4 mb-24"
+              }`}
           >
-            {isReady ? "Ready" : "Submit"}
-          </button>
-        </div>
-      )}
+            <button
+              className={`font-semibold text-sm w-[140px] h-[40px] rounded-full ${isDisabled
+                ? "border border-graybrown400 text-graybrown400 cursor-not-allowed"
+                : " bg-white text-orange900 hover:text-orange500 active:ring-[1.6px] active:ring-white"
+                }`}
+              onClick={handleDone}
+              disabled={!readyForNextRound || expandedCard !== null}
+            >
+              {isReady ? "Ready" : "Submit"}
+            </button>
+          </div>
+        )
+      }
       <div className="mb-20">
         {/* Scrolling was clunky so i added this div */}
       </div>
-    </div>
+    </div >
   );
 };
 
