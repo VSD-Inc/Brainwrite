@@ -66,7 +66,7 @@ const SessionSettings = () => {
 
   const applyPressed = () => {
     console.log(settings);
-    navigate(routes.sessionSettings, { state: { OnLoadData: settings } });
+    navigate(routes.createSession, { state: { OnLoadData: settings } });
   };
 
   const sliderStyle = {
