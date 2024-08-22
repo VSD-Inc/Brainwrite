@@ -16,9 +16,9 @@ const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
 // const socket = io(serverUrl);
 
 const colors = [
-  { light: 'EBFFF8', dark: '0C7A56' },
-  { light: 'F8EBFF', dark: '560C7A' },
-  { light: 'EBFFFF', dark: '0C437A' },
+  { light: "EBFFF8", dark: "0C7A56" },
+  { light: "F8EBFF", dark: "560C7A" },
+  { light: "EBFFFF", dark: "0C437A" },
 ];
 
 // const getInitials = (name) => {
@@ -29,7 +29,7 @@ const colors = [
 // const ParticipantAvatar = ({ user, size = 10 }) => {
 //   const colorIndex = Math.floor(Math.random() * colors.length);
 //   const { light, dark } = colors[colorIndex];
-//   const initials = getInitials(user.name);
+//   const initials = getInitials(user.fullName);
 //   return (
 //     <div
 //       className={`w-10 h-10 rounded-full flex items-center justify-center relative`}
@@ -112,7 +112,11 @@ const WaitingToStart = () => {
         {/* participants box*/}
         <div className="bg-profile drop-shadow-custom w-[240px] h-[95px] rounded-3xl flex flex-col items-center justify-center mt-12">
           <div className="flex flex-row gap-1">
-            <img src="https://brainwrite-assets.s3.amazonaws.com/partic.svg" alt="participants icon" className="w-3 h-3"></img>
+            <img
+              src="https://brainwrite-assets.s3.amazonaws.com/partic.svg"
+              alt="participants icon"
+              className="w-3 h-3"
+            ></img>
             <h2 className="text-xs font-normal">Session Participants</h2>
           </div>
           <div className="flex justify-center items-center">
@@ -155,7 +159,9 @@ const WaitingToStart = () => {
             className="absolute z-10 invisible inline-block w-64 text-sm text-gray-500 transition-opacity duration-300 bg-orange200 border border-gray-200 rounded-lg drop-shadow-custom opacity-0"
           >
             <div className="px-2 py-2 bg-orange500 border-b border-white rounded-t-lg">
-              <h3 className="font-semibold text-white">What is Brainwriting?</h3>
+              <h3 className="font-semibold text-white">
+                What is Brainwriting?
+              </h3>
             </div>
             <div className="px-3 py-2 bg-orange200">
               <p className="text-xs text-orange900">
@@ -175,8 +181,8 @@ const WaitingToStart = () => {
                 adding to them, or being inspired by them.
                 <br />
                 <br />
-                Lastly, everyone can <b>vote</b> on the ideas, then come together
-                to discuss, <b>categorize</b>, and implement them.
+                Lastly, everyone can <b>vote</b> on the ideas, then come
+                together to discuss, <b>categorize</b>, and implement them.
               </p>
             </div>
             <div data-popper-arrow className="bg-orange200 pr-2"></div>
@@ -192,7 +198,8 @@ const WaitingToStart = () => {
                 className="w-10 h-10 justify-center items-center"
               />
               <p className="text-left ml-3 text-sm">
-                Quality ideas come from quantity. Avoid placing value judments on ideas, allowing for others to feel comfortable sharing.
+                Quality ideas come from quantity. Avoid placing value judments
+                on ideas, allowing for others to feel comfortable sharing.
               </p>
             </div>
           </div>

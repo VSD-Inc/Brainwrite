@@ -6,6 +6,10 @@ import jwt from "jsonwebtoken";
 import User from "../models/user.js";
 import ActiveSession from "../models/session.js";
 import SavedRoom from "../models/savedroom.js";
+import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import { Upload } from "@aws-sdk/lib-storage";
+import multer from "multer";
+import multerS3 from "multer-s3";
 
 dotenv.config();
 
@@ -226,7 +230,6 @@ export const getAllSavedRooms = async (req, res) => {
     const roomData = await Promise.all(
       savedRooms.map(async (room) => {
         const sessionName = await getRoomName(room.roomId);
-        console.log("Receiving session name: ", sessionName);
         return { sessionName, date: room.date, id: room.roomId.toString() };
       })
     );
@@ -239,6 +242,63 @@ export const getAllSavedRooms = async (req, res) => {
 
 const getRoomName = async (id) => {
   const savedRoom = await SavedRoom.findOne({ _id: id });
-  console.log("Sending session name: ", savedRoom.sessionName);
   return savedRoom.sessionName;
 };
+const s3Client = new S3Client({
+  region: process.env.AWS_REGION,
+  credentials: {
+    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+  },
+});
+
+const upload = multer({
+  storage: multerS3({
+    s3: s3Client,
+    bucket: process.env.AWS_S3_BUCKET_NAME,
+    metadata: function (req, file, cb) {
+      cb(null, { fieldName: file.fieldname });
+    },
+    key: function (req, file, cb) {
+      cb(null, `profilePhotos/${Date.now().toString()}_${file.originalname}`);
+    },
+  }),
+});
+
+export const updateProfile = async (req, res) => {
+  console.log("Updating profile");
+  if (!req.userId) {
+    return res.status(400).json({ message: "Missing user info" });
+  }
+  const { profilePhoto, companyName, fullName, password } = req.body;
+
+  try {
+    const user = await User.findById(req.userId);
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    let profilePhotoUrl;
+    if (req.file) {
+      profilePhotoUrl = req.file.location;
+      user.profilePhoto = profilePhotoUrl;
+    }
+
+    if (companyName) user.companyName = companyName;
+    if (fullName) user.fullName = fullName;
+    if (password) user.password = await bcrypt.hash(password, 12);
+
+    const updatedUser = await user.save();
+
+    res.status(200).json({
+      message: "Profile updated successfully",
+      result: updatedUser,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+export const uploadProfilePhoto = upload.single("profileImage");

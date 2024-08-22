@@ -41,7 +41,7 @@ const corsOptions = {
     "https://www.brainwrite.io",
     "https://brainwrite.io",
   ],
-  methods: ["GET", "POST", "PUT", "DELETE"],
+  methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
   allowedHeaders: ["Content-Type", "Authorization"],
   credentials: true, // Allow credentials (cookies, authorization headers, etc.)
 };

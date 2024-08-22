@@ -1,18 +1,58 @@
 /** @format */
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import "flowbite";
 import BottomBar from "../components/BottomBar.jsx";
 import * as routes from "../constants/routeNames.js";
+import { LOGOUT } from "../constants/actionTypes.js";
+
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { updateProfile } from "../actions/user.js";
+import { checkUserAuth } from "../actions/auth.js";
 
 const Profile = () => {
+  const dispatch = useDispatch();
+
+  const navigate = useNavigate();
+  const [user, setUser] = useState(JSON.parse(localStorage.getItem("profile")));
   const fileInputRef = useRef(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(
-    "https://brainwrite-assets.s3.amazonaws.com/upload-img.svg"
+    user?.profilePhoto ||
+      "https://brainwrite-assets.s3.amazonaws.com/upload-img.svg"
   );
   const [showPassword, setShowPassword] = useState(false);
   const [hasCustomImage, setHasCustomImage] = useState(false);
+  const [fullName, setFullName] = useState(""); // State for full name
+  const [companyName, setCompanyName] = useState(""); // State for company name
+  const [email, setEmail] = useState(""); // State for email
+
+  const checkAuthStatus = async () => {
+    console.log("Checking user auth");
+    const authenticated = await dispatch(checkUserAuth(user, navigate));
+    if (!authenticated) {
+      navigate(routes.login);
+    }
+  };
+
+  useEffect(() => {
+    if (!user) {
+      console.log(!user);
+      navigate(routes.login);
+    } else {
+      if (user) {
+        checkAuthStatus();
+      }
+      setFullName(user.result.fullName);
+      setCompanyName(user.result.companyName);
+      setEmail(user.result.email); // Initialize email from user profile
+      setPreviewUrl(
+        user.result.profilePhoto ||
+          "https://brainwrite-assets.s3.amazonaws.com/upload-img.svg"
+      );
+    }
+  }, [user, navigate]);
 
   const handleUploadClick = () => {
     fileInputRef.current.click();
@@ -20,6 +60,7 @@ const Profile = () => {
 
   const handleFileChange = (event) => {
     const file = event.target.files[0];
+    console.log("File ", file);
     if (file) {
       setSelectedFile(file);
       setHasCustomImage(true);
@@ -31,6 +72,13 @@ const Profile = () => {
       console.log("Selected file:", file.name);
     }
   };
+
+  const signOutClicked = useCallback(() => {
+    dispatch({ type: LOGOUT });
+    setUser(null);
+    localStorage.removeItem("profile");
+    navigate(routes.login);
+  }, [dispatch, navigate]);
 
   const handleRemove = () => {
     const isConfirmed = window.confirm(
@@ -48,9 +96,20 @@ const Profile = () => {
     }
   };
 
-  // show password
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
+  };
+
+  const handleProfileSave = async () => {
+    const formData = new FormData();
+    if (selectedFile) {
+      formData.append("profileImage", selectedFile);
+    }
+    formData.append("fullName", fullName);
+    formData.append("companyName", companyName);
+    formData.append("email", email);
+
+    await dispatch(updateProfile(user, formData, navigate));
   };
 
   return (
@@ -65,58 +124,63 @@ const Profile = () => {
             </div>
             <div className="flex flex-col md:flex-row gap-6 md:items-between md:justify-start">
               <div>
-                {/* full name */}
+                {/* Full name */}
                 <div className="mt-10 md:mt-5 w-[75%] md:w-[224px]">
                   <label
-                    class="block text-orange900 text-xs font-normal mb-1"
-                    for="username"
+                    className="block text-orange900 text-xs font-normal mb-1"
+                    htmlFor="full-name"
                   >
                     Full name
                   </label>
                   <input
-                    class="appearance-none border border-graybrown400 rounded w-full py-2 px-3 text-orange900 text-xs placeholder-graybrown400 leading-tight focus:outline-none mt-1 mb-5"
-                    id="username
-                            e"
+                    className="appearance-none border border-graybrown400 rounded w-full py-2 px-3 text-orange900 text-xs placeholder-graybrown400 leading-tight focus:outline-none mt-1 mb-5"
+                    id="full-name"
                     type="text"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
                     placeholder=""
                   />
                 </div>
 
-                {/* company name */}
+                {/* Company name */}
                 <div className="w-[75%] md:w-full">
                   <label
-                    class="block text-orange900 text-xs font-normal mb-2"
-                    for="username"
+                    className="block text-orange900 text-xs font-normal mb-2"
+                    htmlFor="company-name"
                   >
                     Company name
                   </label>
                   <input
-                    class="appearance-none border border-graybrown400 rounded w-full py-2 px-3 text-orange900 text-xs placeholder-graybrown400 leading-tight focus:outline-none"
+                    className="appearance-none border border-graybrown400 rounded w-full py-2 px-3 text-orange900 text-xs placeholder-graybrown400 leading-tight focus:outline-none"
                     id="company-name"
                     type="text"
+                    value={companyName}
+                    onChange={(e) => setCompanyName(e.target.value)}
                     placeholder=""
                   />
                 </div>
               </div>
 
               <div className="mt-0 md:mt-5 md:w-[224px]">
-                {/* email address */}
+                {/* Email address */}
                 <div className="w-[75%] md:w-full">
                   <label
-                    class="block text-orange900 text-xs font-normal mb-2"
-                    for="username"
+                    className="block text-orange900 text-xs font-normal mb-2"
+                    htmlFor="email-address"
                   >
                     Email address
                   </label>
                   <input
-                    class="appearance-none border border-graybrown400 rounded w-full py-2 px-3 text-orange900 text-xs placeholder-graybrown400 leading-tight focus:outline-none mb-5"
+                    className="appearance-none border border-graybrown400 rounded w-full py-2 px-3 text-orange900 text-xs placeholder-graybrown400 leading-tight focus:outline-none mb-5"
                     id="email-address"
                     type="text"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     placeholder=""
                   />
                 </div>
 
-                {/* current password */}
+                {/* Current password */}
                 <div className="w-[75%] md:w-full relative">
                   <label
                     htmlFor="password"
@@ -158,7 +222,7 @@ const Profile = () => {
             <hr className="w-[full] -mx-5 h-[1px] -mb-[1px] bg-profile border-0"></hr>
 
             <div className="flex flex-col md:flex-row md:items-end">
-              {/* your photo */}
+              {/* Your photo */}
               <div className="flex flex-col gap-2 mb-8 mt-6">
                 <h2 className="text-orange900 text-base">Your Photo</h2>
                 <div className="flex flex-row gap-4 relative">
@@ -168,55 +232,42 @@ const Profile = () => {
                     onClick={handleUploadClick}
                     alt="Upload"
                   />
-                  {hasCustomImage && (
+                  {/* {hasCustomImage && (
                     <div className="absolute w-[72px] h-[72px] inset-0 flex items-center justify-start opacity-0 hover:opacity-30 transition-opacity duration-300">
                       <img
-                        src="https://brainwrite-assets.s3.amazonaws.com/upload-img.svg"
-                        className="w-[72px] h-[72px] object-cover rounded hover:cursor-pointer"
-                        alt="Upload hover"
-                        onClick={handleUploadClick}
+                        src="https://brainwrite-assets.s3.amazonaws.com/remove-icon.svg"
+                        alt="Remove"
+                        className="w-[15px] cursor-pointer"
+                        onClick={handleRemove}
                       />
                     </div>
-                  )}
-                  <div className="flex flex-col items-center justify-between">
-                    <button
-                      className="bg-profile w-[80px] h-[32px] rounded hover:brightness-95"
-                      onClick={handleUploadClick}
-                    >
-                      Upload
-                    </button>
-                    <button
-                      className="w-[80px] h-[32px] rounded hover:text-graybrown500"
-                      onClick={handleRemove}
-                    >
-                      Remove
-                    </button>
-                  </div>
+                  )} */}
                 </div>
                 <input
                   type="file"
+                  id="file-input"
                   ref={fileInputRef}
                   onChange={handleFileChange}
                   accept="image/*"
                   style={{ display: "none" }}
                 />
-                {selectedFile && (
-                  <p className="absolute text-xs mt-28 w-full md:max-w-[165px]">
-                    Selected: {selectedFile.name}
-                  </p>
-                )}
               </div>
-              {/* signout and delete */}
               <div className="flex flex-row md:flex-col justify-between items-end md:ml-20">
                 <div className="flex flex-col items-start gap-4 mb-0 md:mb-1">
-                  <button className="rounded hover:brightness-95 text-orange500 hover:text-orange400 font-semibold">
+                  <button
+                    className="rounded hover:brightness-95 text-orange500 hover:text-orange400 font-semibold"
+                    onClick={signOutClicked}
+                  >
                     Sign Out
                   </button>
                   <button className="rounded whitespace-nowrap hover:text-graybrown500 mb-8">
                     Delete My Profile
                   </button>
                 </div>
-                <button className="bg-orange500 hover:bg-orange400 w-auto px-6 py-2 text-white rounded-full absolute left-8 md:left-auto md:right-8 bottom-6 text-sm font-semibold mt-0">
+                <button
+                  className="bg-orange500 hover:bg-orange400 w-auto px-6 py-2 text-white rounded-full absolute left-8 md:left-auto md:right-8 bottom-6 text-sm font-semibold mt-0"
+                  onClick={handleProfileSave}
+                >
                   Save
                 </button>
               </div>
