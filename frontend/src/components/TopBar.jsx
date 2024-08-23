@@ -175,9 +175,7 @@ function TopBar() {
               <>
                 <button
                   className={`px-6 py-2 text-orange500 bg-orange100 rounded-lg hover:bg-orange500 hover:text-white whitespace-nowrap text-base font-normal border border-orange100 hover:border-orange500 ${
-                    location.pathname === routes.landingpage ||
-                    location.pathname === routes.login ||
-                    location.pathname === routes.signup
+                    location.pathname === routes.beginHere || !auth
                       ? "hidden"
                       : ""
                   }`}

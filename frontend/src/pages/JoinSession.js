@@ -34,6 +34,10 @@ const JoinSession = () => {
     }
   }, []);
 
+  const backArrowPressed = () => {
+    navigate(routes.beginHere);
+  };
+
   const joinClicked = () => {
     if (user) {
       if (roomCode.length == 4) {
@@ -49,8 +53,18 @@ const JoinSession = () => {
   };
 
   return (
-    <div>
-      <div className="h-[100vh] w-[100vw] flex justify-center items-center bg-profile">
+    <div className="bg-profile">
+      <div className="flex flex-col">
+        <div className="flex mt-28 mb-[-7rem] ml-5 md:ml-10 h-[20px] mb-0 hover:cursor-pointer">
+          <img
+            src="https://brainwrite-assets.s3.amazonaws.com/back-arrow-createsession.svg"
+            alt="back"
+            onClick={backArrowPressed}
+          />
+        </div>
+      </div>
+
+      <div className="h-[100vh] w-[100vw] flex justify-center items-center ">
         <div className="flex flex-col items-center">
           <img
             className="w-[80px] h-auto m-10"
