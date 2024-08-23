@@ -27,6 +27,8 @@ const Profile = () => {
   const [fullName, setFullName] = useState(""); // State for full name
   const [companyName, setCompanyName] = useState(""); // State for company name
   const [email, setEmail] = useState(""); // State for email
+  const [successMessage, setSuccessMessage] = useState(""); // State for success message
+  const [errorMessage, setErrorMessage] = useState(""); // State for error message
 
   const checkAuthStatus = async () => {
     console.log("Checking user auth");
@@ -101,6 +103,9 @@ const Profile = () => {
   };
 
   const handleProfileSave = async () => {
+    setSuccessMessage(""); // Reset success message
+    setErrorMessage(""); // Reset error message
+
     const formData = new FormData();
     if (selectedFile) {
       formData.append("profileImage", selectedFile);
@@ -109,7 +114,13 @@ const Profile = () => {
     formData.append("companyName", companyName);
     formData.append("email", email);
 
-    await dispatch(updateProfile(user, formData, navigate));
+    const response = await dispatch(updateProfile(user, formData, navigate));
+
+    if (response.success) {
+      setSuccessMessage("Profile saved successfully!");
+    } else {
+      setErrorMessage(response.error || "Failed to save profile.");
+    }
   };
 
   return (
@@ -272,6 +283,15 @@ const Profile = () => {
                 </button>
               </div>
             </div>
+            {/* Conditionally render success or error messages */}
+            {successMessage && (
+              <div className="text-green-500 text-xs mt-4">
+                {successMessage}
+              </div>
+            )}
+            {errorMessage && (
+              <div className="text-red-500 text-xs mt-4">{errorMessage}</div>
+            )}
           </div>
         </div>
       </div>

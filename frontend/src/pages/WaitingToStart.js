@@ -9,6 +9,7 @@ import { checkAuth } from "../api/index.js";
 import { getParticipants } from "../actions/rooms.js";
 import socket from "../socket.js"; // Import the shared socket instance
 import * as routes from "../constants/routeNames.js";
+import ParticipantsBox from "../components/ParticipantsBox.jsx";
 
 const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
 
@@ -21,34 +22,37 @@ const colors = [
   { light: "EBFFFF", dark: "0C437A" },
 ];
 
-// const getInitials = (name) => {
-//   const names = name.split(' ');
-//   return names.map(n => n[0]).join('').toUpperCase();
-// };
+const getInitials = (name) => {
+  const names = name.split(" ");
+  return names
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase();
+};
 
-// const ParticipantAvatar = ({ user, size = 10 }) => {
-//   const colorIndex = Math.floor(Math.random() * colors.length);
-//   const { light, dark } = colors[colorIndex];
-//   const initials = getInitials(user.fullName);
-//   return (
-//     <div
-//       className={`w-10 h-10 rounded-full flex items-center justify-center relative`}
-//       style={{ backgroundColor: `#${light}`, border: `2px solid #${dark}` }}
-//     >
-//       {user.profilePhoto ? (
-//         <img
-//           src={user.profilePhoto}
-//           alt={user.name}
-//           className="w-full h-full rounded-full object-cover"
-//         />
-//       ) : (
-//         <span style={{ color: `#${dark}` }} className="text-sm font-semibold">
-//           {initials}
-//         </span>
-//       )}
-//     </div>
-//   );
-// };
+const ParticipantAvatar = ({ user, size = 10 }) => {
+  const colorIndex = Math.floor(Math.random() * colors.length);
+  const { light, dark } = colors[colorIndex];
+  const initials = getInitials(user.fullName);
+  return (
+    <div
+      className={`w-10 h-10 rounded-full flex items-center justify-center relative`}
+      style={{ backgroundColor: `#${light}`, border: `2px solid #${dark}` }}
+    >
+      {user.profilePhoto ? (
+        <img
+          src={user.profilePhoto}
+          alt={user.fullName}
+          className="w-full h-full rounded-full object-cover"
+        />
+      ) : (
+        <span style={{ color: `#${dark}` }} className="text-sm font-semibold">
+          {initials}
+        </span>
+      )}
+    </div>
+  );
+};
 
 const WaitingToStart = () => {
   const dispatch = useDispatch();
@@ -110,23 +114,7 @@ const WaitingToStart = () => {
       />
       <div className="relative flex-grow h-full w-full flex flex-col items-center justify-around max-h-[90vh] md:max-h-[80vh]">
         {/* participants box*/}
-        <div className="bg-profile drop-shadow-custom w-[240px] h-[95px] rounded-3xl flex flex-col items-center justify-center mt-12">
-          <div className="flex flex-row gap-1">
-            <img
-              src="https://brainwrite-assets.s3.amazonaws.com/partic.svg"
-              alt="participants icon"
-              className="w-3 h-3"
-            ></img>
-            <h2 className="text-xs font-normal">Session Participants</h2>
-          </div>
-          <div className="flex justify-center items-center">
-            {users.map((user, index) => (
-              <div key={index} className={index !== 0 ? "-ml-2" : ""}>
-                {/* <ParticipantAvatar user={user} size={10} /> */}
-              </div>
-            ))}
-          </div>
-        </div>
+        <ParticipantsBox participants={users} />
 
         {/* logo, waiting, your ideas, tooltip */}
         <div className="flex flex-col items-center justify-center">

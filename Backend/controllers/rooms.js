@@ -34,6 +34,7 @@ export const openRoom = async (req, res) => {
     const userInfo = await User.findOne({ _id });
     const email = userInfo.email;
     const fullName = userInfo.fullName;
+    const profilePhoto = userInfo.profilePhoto;
 
     let roomCode;
     let roomExists = true;
@@ -52,6 +53,8 @@ export const openRoom = async (req, res) => {
         id: req.userId,
         email,
         fullName,
+        profilePhoto,
+        colorIndex: 0,
         timeJoined: new Date(),
       },
       participants: {
@@ -59,6 +62,8 @@ export const openRoom = async (req, res) => {
           id: req.userId,
           email,
           fullName,
+          profilePhoto,
+          colorIndex: 0,
           timeJoined: new Date(),
         },
       },
@@ -155,11 +160,15 @@ export const joinRoom = async (req, res) => {
       return res.status(404).json({ message: "Room not found" });
     }
 
+    const colorIndex = room.participants.size;
+
     if (!room.participants.has(_id)) {
       room.participants.set(_id, {
         id: _id,
         email: userInfo.email,
         fullName: userInfo.fullName,
+        profilePhoto: userInfo.profilePhoto,
+        colorIndex, // Assign the calculated colorIndex
         timeJoined: new Date(),
       });
       await room.save();
@@ -201,8 +210,15 @@ export const getParticipants = async (req, res) => {
       return res.status(403).json({ message: "Not authorized" });
     }
 
-    const participantEmails = participantsArray.map((user) => user.email);
-    res.status(200).json(participantEmails);
+    const participantData = participantsArray.map((user) => {
+      return {
+        email: user.email,
+        fullName: user.fullName,
+        profilePhoto: user.profilePhoto,
+        colorIndex: user.colorIndex,
+      };
+    });
+    res.status(200).json(participantData);
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: error });
