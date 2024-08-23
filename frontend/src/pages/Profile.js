@@ -112,7 +112,7 @@ const Profile = () => {
     }
     formData.append("fullName", fullName);
     formData.append("companyName", companyName);
-    formData.append("email", email);
+    //formData.append("email", email);
 
     const response = await dispatch(updateProfile(user, formData, navigate));
 
@@ -182,12 +182,13 @@ const Profile = () => {
                     Email address
                   </label>
                   <input
-                    className="appearance-none border border-graybrown400 rounded w-full py-2 px-3 text-orange900 text-xs placeholder-graybrown400 leading-tight focus:outline-none mb-5"
+                    className="appearance-none border bg-graybrown300 border-graybrown400 rounded w-full py-2 px-3 text-orange900 text-xs placeholder-graybrown400 leading-tight focus:outline-none mb-5 cursor-no-drop"
                     id="email-address"
                     type="text"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder=""
+                    disabled="true"
                   />
                 </div>
 
@@ -211,7 +212,8 @@ const Profile = () => {
                     name="password"
                     type={showPassword ? "text" : "password"}
                     placeholder="••••••••••••"
-                    className="appearance-none border border-graybrown400 rounded w-full py-2 px-6 text-orange900 text-xs placeholder-graybrown400 leading-tight focus:outline-none mb-5"
+                    className="appearance-none border border-graybrown400 rounded w-full py-2 px-6 text-orange900 text-xs placeholder-graybrown400 leading-tight focus:outline-none mb-5 cursor-no-drop"
+                    disabled="true"
                   />
                   <div
                     className="absolute mt-1 -inset-y-16 right-0 pr-1 flex items-center cursor-pointer"

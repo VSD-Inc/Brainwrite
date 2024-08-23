@@ -270,7 +270,7 @@ export const updateProfile = async (req, res) => {
   if (!req.userId) {
     return res.status(400).json({ message: "Missing user info" });
   }
-  const { profilePhoto, companyName, fullName, password } = req.body;
+  const { profilePhoto, companyName, fullName } = req.body;
 
   try {
     const user = await User.findById(req.userId);
@@ -287,7 +287,7 @@ export const updateProfile = async (req, res) => {
 
     if (companyName) user.companyName = companyName;
     if (fullName) user.fullName = fullName;
-    if (password) user.password = await bcrypt.hash(password, 12);
+    // if (password) user.password = await bcrypt.hash(password, 12);
 
     const updatedUser = await user.save();
 
