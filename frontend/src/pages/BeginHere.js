@@ -20,7 +20,9 @@ const GridItem = ({ title, date, id, onClick }) => {
       onClick={() => onClick(id)}
     >
       <div className="flex flex-col h-full mx-[2vw] md:mx-[24px]">
-        <div className="text-orange900 font-semibold mt-4 mb-1 text-base">{title}</div>
+        <div className="text-orange900 font-semibold mt-4 mb-1 text-base">
+          {title}
+        </div>
         <img
           src="https://brainwrite-assets.s3.amazonaws.com/beginherelines.svg"
           alt="divider"
@@ -76,12 +78,18 @@ const BeginHere = () => {
   };
 
   const updateSavedRooms = async () => {
-    const data = await dispatch(getAllSavedRooms(user, navigate));
-    if (data && Array.isArray(data)) {
+    const unsortedData = await dispatch(getAllSavedRooms(user, navigate));
+    console.log("Unsorted data: ", unsortedData);
+    if (unsortedData && Array.isArray(unsortedData)) {
+      const data = unsortedData.sort(
+        (a, b) => new Date(b.date) - new Date(a.date)
+      );
+      console.log("Sorted data: ", data);
       const formattedData = data.map((room) => {
         const jsDate = new Date(room.date);
-        const formattedDate = `${jsDate.getMonth() + 1
-          }/${jsDate.getDate()}/${jsDate.getFullYear()}`;
+        const formattedDate = `${
+          jsDate.getMonth() + 1
+        }/${jsDate.getDate()}/${jsDate.getFullYear()}`;
         return {
           title: room.sessionName,
           date: formattedDate,
@@ -215,7 +223,7 @@ const BeginHere = () => {
           <img
             src="https://brainwrite-assets.s3.amazonaws.com/logo-orange.svg"
             alt="Brainwrite Logo"
-            className="w-[80px] sm:w-[70px] mt-[14vh] md:mt-[12vh] mb-[32px] md:mb-[4vh]"
+            className="w-[80px] sm:w-[70px] mt-[14vh] md:mt-[14vh] mb-[32px] md:mb-[4vh]"
           />
         </div>
 

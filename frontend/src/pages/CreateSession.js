@@ -10,6 +10,7 @@ import { useDispatch } from "react-redux";
 import { getParticipants } from "../actions/rooms.js";
 import socket from "../socket.js"; // Import the shared socket instance
 import * as routes from "../constants/routeNames.js";
+import ParticipantsBox from "../components/ParticipantsBox.jsx";
 
 import _ from "lodash";
 const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
@@ -195,6 +196,10 @@ const CreateSession = () => {
               onClick={backArrowPressed}
             />
           </div>
+          <div className="mt-4">
+            <ParticipantsBox participants={users} />
+          </div>
+
           <div className="mr-5 md:mr-10 mt-28 hover:cursor-pointer">
             <img
               src="https://brainwrite-assets.s3.amazonaws.com/settings-icon-gray-createsession.svg"
@@ -222,8 +227,11 @@ const CreateSession = () => {
         {/* agile */}
         <div className="mt-8 flex flex-col md:flex-row items-center justify-center">
           <div
-            className={`flex flex-col items-center justify-center rounded-lg w-[293px] h-[100px] bg-${presetSelection === 1 ? "white ring-[1.6px] ring-orange500" : "white"
-              } hover:ring-[1.6px] active:ring-[2.4px] hover:ring-orange500 drop-shadow-custom hover:cursor-pointer`}
+            className={`flex flex-col items-center justify-center rounded-lg w-[293px] h-[100px] bg-${
+              presetSelection === 1
+                ? "white ring-[1.6px] ring-orange500"
+                : "white"
+            } hover:ring-[1.6px] active:ring-[2.4px] hover:ring-orange500 drop-shadow-custom hover:cursor-pointer`}
             onClick={() => handlePresetSelection(1)}
           >
             <div className="flex items-center justify-center space-x-2">
@@ -235,15 +243,19 @@ const CreateSession = () => {
               <p className="text-2xl font-medium ml-4">Agile</p>
             </div>
             <div className="flex-col justify-center items-center">
-              <p className="text-base font-medium mt-2 text-graybrown400">2 minutes per round</p>
+              <p className="text-base font-medium mt-2 text-graybrown400">
+                2 minutes per round
+              </p>
             </div>
           </div>
 
           {/* comprehensive */}
           <div
-            className={`mt-4 md:mt-0 flex flex-col items-center justify-center rounded-lg hover:cursor-pointer w-[293px] h-[100px] ${presetSelection === 2
-              ? "bg-white ring-[1.6px] ring-orange500" : "bg-white"
-              } hover:ring-[1.6px] active:ring-[2.4px] hover:ring-orange500 drop-shadow-custom mx-3 hover:cursor-pointer`}
+            className={`mt-4 md:mt-0 flex flex-col items-center justify-center rounded-lg hover:cursor-pointer w-[293px] h-[100px] ${
+              presetSelection === 2
+                ? "bg-white ring-[1.6px] ring-orange500"
+                : "bg-white"
+            } hover:ring-[1.6px] active:ring-[2.4px] hover:ring-orange500 drop-shadow-custom mx-3 hover:cursor-pointer`}
             onClick={() => handlePresetSelection(2)}
           >
             <div className="flex items-center justify-center space-x-2">
@@ -255,7 +267,9 @@ const CreateSession = () => {
               <p className="text-2xl font-medium ml-4">Comprehensive</p>
             </div>
             <div className="flex-col justify-center items-center">
-              <p className="text-base font-medium mt-2 text-graybrown400">5 minutes per round</p>
+              <p className="text-base font-medium mt-2 text-graybrown400">
+                5 minutes per round
+              </p>
             </div>
           </div>
         </div>
@@ -295,7 +309,11 @@ const CreateSession = () => {
                 className="group bg-orange500 mt-5 rounded-full text-orange800 font-medium px-5 py-3 max-w-[80px] hover:cursor-pointer"
                 onClick={startPressed}
               >
-                <img src="https://brainwrite-assets.s3.amazonaws.com/white-arrow.svg" alt="enter" className="w-[23px] transition duration-300 group-hover:translate-x-2" />
+                <img
+                  src="https://brainwrite-assets.s3.amazonaws.com/white-arrow.svg"
+                  alt="enter"
+                  className="w-[23px] transition duration-300 group-hover:translate-x-2"
+                />
               </button>
             </div>
           </div>
@@ -321,28 +339,20 @@ const CreateSession = () => {
                 className="bg-orange500 rounded-full text-orange800 font-medium px-5 py-3 hover:cursor-pointer"
                 onClick={startPressed}
               >
-                <img src="https://brainwrite-assets.s3.amazonaws.com/white-arrow.svg" alt="enter" className="w-[23px]  transition duration-300 group-hover:translate-x-2" />
+                <img
+                  src="https://brainwrite-assets.s3.amazonaws.com/white-arrow.svg"
+                  alt="enter"
+                  className="w-[23px]  transition duration-300 group-hover:translate-x-2"
+                />
               </button>
             </div>
           </div>
         </div>
       </div>
-      <div className="mt-5 mb-10">
-        <h3 className="text-lg font-bold text-orange900">Participants:</h3>
-        <ul>
-          {users
-            ? users.map((user, index) => (
-              <li key={index} className="text-base text-bwgray mt-3">
-                {user}
-              </li>
-            ))
-            : ""}
-        </ul>
-      </div>
       <div className="mt-auto w-full bottom-0">
         <BottomBar />
       </div>
-    </div >
+    </div>
   );
 };
 

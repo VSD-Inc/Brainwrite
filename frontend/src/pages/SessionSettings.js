@@ -7,7 +7,7 @@ import Slider from "rc-slider";
 import "rc-slider/assets/index.css";
 import { useNavigate, useLocation } from "react-router-dom";
 import * as routes from "../constants/routeNames.js";
-import { isDragActive } from "framer-motion";
+// import { isDragActive } from "framer-motion";
 
 const SessionSettings = () => {
   const navigate = useNavigate();
@@ -28,12 +28,12 @@ const SessionSettings = () => {
     OnLoadData
       ? OnLoadData
       : {
-        selectedVotingMethod: "Dot voting",
-        numberOfRounds: 7,
-        ideasPerRound: 3,
-        timePerRound: 5,
-        anonymity: false,
-      }
+          selectedVotingMethod: "Dot voting",
+          numberOfRounds: 7,
+          ideasPerRound: 3,
+          timePerRound: 5,
+          anonymity: false,
+        }
   );
 
   // useEffect(() => {
@@ -124,8 +124,9 @@ const SessionSettings = () => {
           </div>
 
           <div
-            className={`hover:cursor-pointer flex justify-between items-center border-2 rounded-2xl py-3 mx-auto max-w-[400px] mb-6 ${!votingMethodIsOpen ? "block" : "hidden"
-              }`}
+            className={`hover:cursor-pointer flex justify-between items-center border-2 rounded-2xl py-3 mx-auto max-w-[400px] mb-6 ${
+              !votingMethodIsOpen ? "block" : "hidden"
+            }`}
             onClick={changeVotingMethodState}
           >
             <p className="ml-5 font-medium text-base text-orange900">
@@ -139,8 +140,9 @@ const SessionSettings = () => {
           </div>
 
           <div
-            className={`hover:cursor-pointer flex-col border-2 rounded-2xl py-3 mx-auto max-w-[400px] mb-6 ${!votingMethodIsOpen ? "hidden" : "block"
-              }`}
+            className={`hover:cursor-pointer flex-col border-2 rounded-2xl py-3 mx-auto max-w-[400px] mb-6 ${
+              !votingMethodIsOpen ? "hidden" : "block"
+            }`}
             onClick={changeVotingMethodState}
           >
             <div className="flex justify-between items-center">
@@ -291,8 +293,9 @@ const SessionSettings = () => {
               </div>
 
               <div
-                className={`hover:cursor-pointer flex justify-between items-center border-2 rounded-2xl py-3 mx-auto w-full mb-6 ${!votingMethodIsOpen ? "block" : "hidden"
-                  }`}
+                className={`hover:cursor-pointer flex justify-between items-center border-2 rounded-2xl py-3 mx-auto w-full mb-6 ${
+                  !votingMethodIsOpen ? "block" : "hidden"
+                }`}
                 onClick={changeVotingMethodState}
               >
                 <p className="ml-5 font-medium text-base text-orange900">
@@ -306,8 +309,9 @@ const SessionSettings = () => {
               </div>
 
               <div
-                className={`hover:cursor-pointer flex-col border-2 rounded-2xl py-3 mx-auto w-full mb-6 ${!votingMethodIsOpen ? "hidden" : "block"
-                  }`}
+                className={`hover:cursor-pointer flex-col border-2 rounded-2xl py-3 mx-auto w-full mb-6 ${
+                  !votingMethodIsOpen ? "hidden" : "block"
+                }`}
                 onClick={changeVotingMethodState}
               >
                 <div className="flex justify-between items-center">

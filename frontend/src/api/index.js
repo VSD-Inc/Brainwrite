@@ -73,3 +73,6 @@ export const getAllSavedRooms = (id) => {
 export const getSavedRoom = (id, roomId) => {
   return API.get(`session/${id}/${roomId}/getSavedRoom`);
 };
+export const updateProfile = (id, formData) => {
+  return API.patch(`user/${id}/updateProfile`, formData);
+};

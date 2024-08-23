@@ -39,6 +39,13 @@ export const participantSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  profilePhoto: {
+    type: String,
+  },
+  colorIndex: {
+    type: Number,
+    required: true,
+  },
   timeJoined: {
     type: Date,
     default: new Date(),
