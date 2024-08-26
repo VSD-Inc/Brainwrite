@@ -18,6 +18,6 @@ export const updateProfile =
     } catch (error) {
       //   navigate(routes.beginHere);
 
-      return { success: false, error: error };
+      return { success: false, error };
     }
   };
