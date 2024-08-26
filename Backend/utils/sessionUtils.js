@@ -14,7 +14,6 @@ const submitCooldown = 5000;
  * @returns {Object} - Object containing whether all users have submitted and the current round number.
  * @throws {Error} - Throws an error if the session is not found or any other error occurs.
  */
-
 export const submitIdeasUtil = async (
   userId,
   roomCode,
@@ -586,11 +585,11 @@ const getUserChains = (session) => {
       );
       const userChainIDs = sentIdeaChains.ideaChains
         ? sentIdeaChains.ideaChains.map((c) => {
-            const c_id = c._id.toString();
-            // Return only the last two characters of c_id
-            return c_id.slice(-2);
-            // const c_u_id = session.
-          })
+          const c_id = c._id.toString();
+          // Return only the last two characters of c_id
+          return c_id.slice(-2);
+          // const c_u_id = session.
+        })
         : "";
       return { email, userChainIDs };
     });
