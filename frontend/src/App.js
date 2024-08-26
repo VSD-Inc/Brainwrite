@@ -23,6 +23,8 @@ import VotingRandomSampling from "./pages/productFlow/VotingRandomSampling.js";
 import Leaderboard from "./pages/productFlow/Leaderboard.js";
 import SavedBoard from "./pages/productFlow/SavedBoard.js";
 import BuildOn from "./pages/BuildOn.js";
+import DotVoting from "./pages/productFlow/DotVoting.js";
+
 import * as routes from "./constants/routeNames.js";
 
 import reducers from "./reducers/index.js";
@@ -53,10 +55,12 @@ const App = () => {
           <Route path={routes.sessionSettings} element={<SessionSettings />} />
           <Route path={routes.waitingToStart} element={<WaitingToStart />} />
           <Route path={routes.session} element={<MainFlow />} />
-          <Route
+          {/* <Route
             path={routes.votingRandomSampling}
             element={<VotingRandomSampling />}
-          />
+          /> */}
+          <Route path={routes.votingRandomSampling} element={<DotVoting />} />
+
           <Route path={routes.leaderboard} element={<Leaderboard />} />
           <Route path={`${routes.savedboard}/:id`} element={<SavedBoard />} />
           <Route path={routes.buildOn} element={<BuildOn />} />
