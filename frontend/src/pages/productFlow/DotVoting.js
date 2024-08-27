@@ -1,12 +1,23 @@
 /** @format */
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { Stage, Layer, Group, Rect, Text, Image, Line } from "react-konva";
+import { Stage, Layer, Group, Rect, Text, Image, Line, Circle } from "react-konva";
 import { useDispatch } from "react-redux";
 import { checkUserAuth } from "../../actions/auth.js";
 import { useNavigate } from "react-router-dom";
 import * as routes from "../../constants/routeNames.js";
 import "./MainFlow.css";
+
+const getBoundary = (scale, screenWidth, screenHeight) => {
+  const expansionFactor = 0.3; // This controls how much the boundaries expand
+  return {
+    LEFT: -screenWidth * (0.5 + scale * expansionFactor),
+    RIGHT: screenWidth * (2.5 + scale * expansionFactor),
+    TOP: -screenHeight * (0.5 + scale * expansionFactor),
+    BOTTOM: screenHeight * (2.5 + scale * expansionFactor)
+  };
+};
+
 const DotVoting = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -14,8 +25,8 @@ const DotVoting = () => {
   const [allIdeas, setAllIdeas] = useState([
     [
       { text: "idea a 0", liked: false, id: 1 },
-      { text: "idea a 1", liked: false, id: 2 },
-      { text: "idea a 2", liked: false, id: 3 },
+      { text: "idea a 1 idea a 1 idea a 1 idea a 1 idea a 1 idea a 1 idea a 1 idea a 1 idea a 1 idea a 1 idea a 1 idea a 1 idea a 1 idea a 1 idea a 1 idea a 1", liked: false, id: 2 },
+      { text: "idea a 2 idea a 1 idea a 1 idea a 1 idea a 1 idea a 1 idea a 1 idea a 1 idea a 1 idea a 1 idea a 1 idea a 1 idea a 1 idea a 1 idea a 1 idea a 1 idea a 1", liked: false, id: 3 },
       { text: "idea a 3", liked: false, id: 4 },
       { text: "idea a 4", liked: false, id: 5 },
     ],
@@ -39,7 +50,7 @@ const DotVoting = () => {
       { text: "idea f 5", liked: false, id: 16 },
       { text: "idea f 6", liked: false, id: 17 },
       { text: "idea f 7", liked: false, id: 18 },
-      { text: "idea f 8", liked: false, id: 19 },
+      { text: "idea f 8 idea f 8 idea f 8 idea f 8 idea f 8 idea f 8 idea f 8 idea f 8 idea f 8 idea f 8 idea f 8 idea f 8 idea f 8 idea f 8 idea f 8 idea f 8 idea f 8 idea f 8 idea f 8 idea f 8 idea f 8 idea f 8 idea f 8 idea f 8", liked: false, id: 19 },
     ],
     [{ text: "idea g 0", liked: false, id: 20 }],
     [{ text: "idea h 0", liked: false, id: 21 }],
@@ -56,6 +67,12 @@ const DotVoting = () => {
       { text: "idea m 5", liked: false, id: 31 },
     ],
   ]);
+
+  const [screenDimensions, setScreenDimensions] = useState({
+    width: window.innerWidth,
+    height: window.innerHeight
+  });
+
   const [currentIndex, setCurrentIndex] = useState(0);
   const ideasPerPage = 5;
   const [ideas, setIdeas] = useState(allIdeas.slice(0, ideasPerPage));
@@ -69,17 +86,25 @@ const DotVoting = () => {
     [allIdeas]
   );
 
+  // track pages for previous and next page buttons
+  const [isFirstPage, setIsFirstPage] = useState(true);
+  const [isLastPage, setIsLastPage] = useState(false);
+
   const next = useCallback(() => {
     if ((currentIndex + 1) * ideasPerPage < allIdeas.length) {
       setCurrentIndex((prevIndex) => prevIndex + 1);
       updateIdeas(currentIndex + 1);
+      setIsFirstPage(false);
     }
+    setIsLastPage((currentIndex + 2) * ideasPerPage >= allIdeas.length);
   }, [allIdeas, currentIndex, updateIdeas]);
 
   const previous = useCallback(() => {
     if (currentIndex > 0) {
       setCurrentIndex((prevIndex) => prevIndex - 1);
       updateIdeas(currentIndex - 1);
+      setIsLastPage(false);
+      setIsFirstPage(currentIndex === 1);
     }
   }, [currentIndex, updateIdeas]);
 
@@ -88,6 +113,21 @@ const DotVoting = () => {
   }, [updateIdeas, currentIndex]);
   useEffect(() => {
     updateIdeas(currentIndex);
+  }, []);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setScreenDimensions({
+        width: window.innerWidth,
+        height: window.innerHeight
+      });
+    };
+
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
   }, []);
 
   const [remainingLikes, setRemainingLikes] = useState(10);
@@ -118,7 +158,7 @@ const DotVoting = () => {
       e.preventDefault();
       let startX = e.pageX - position.x;
       let startY = e.pageY - position.y;
-      let gestureStartRotation = 0; // Assuming you have a rotation state
+      let gestureStartRotation = 0;
       let gestureStartScale = scale;
     };
 
@@ -126,17 +166,17 @@ const DotVoting = () => {
       e.preventDefault();
       let startX = e.pageX - position.x;
       let startY = e.pageY - position.y;
-      let gestureStartRotation = 0; // Assuming you have a rotation state
+      let gestureStartRotation = 0;
       let gestureStartScale = scale;
 
       // Inverted Pinch-to-Zoom
       const invertedScale = gestureStartScale / e.scale;
-      setScale(invertedScale);
+      setScale(Math.max(MIN_SCALE, Math.min(invertedScale, MAX_SCALE)));
 
-      const newPos = {
+      const newPos = enforceViewportBoundaries({
         x: e.pageX - startX,
         y: e.pageY - startY,
-      };
+      });
       setPosition(newPos);
     };
 
@@ -149,17 +189,17 @@ const DotVoting = () => {
     window.addEventListener("gestureend", handleGestureEnd);
 
     return () => {
-      // Cleanup event listeners on component unmount
       window.removeEventListener("gesturestart", handleGestureStart);
       window.removeEventListener("gesturechange", handleGestureChange);
       window.removeEventListener("gestureend", handleGestureEnd);
     };
-  }, [scale, position]); // Dependencies to ensure correct state values
+  }, [scale, position]);
 
   const PAN_LIMIT_X = 300; // Maximum X boundary
   const PAN_LIMIT_Y = 300; // Maximum Y boundary
   const MIN_SCALE = 0.3;
   const MAX_SCALE = 2;
+
   const handleWheel = (e) => {
     e.evt.preventDefault();
     const stage = stageRef.current;
@@ -170,8 +210,8 @@ const DotVoting = () => {
       const oldScale = stage.scaleX();
       const pointer = stage.getPointerPosition();
       const mousePointTo = {
-        x: pointer.x / oldScale - stage.x() / oldScale,
-        y: pointer.y / oldScale - stage.y() / oldScale,
+        x: (pointer.x - stage.x()) / oldScale,
+        y: (pointer.y - stage.y()) / oldScale,
       };
 
       let newScale = e.evt.deltaY > 0 ? oldScale / scaleBy : oldScale * scaleBy;
@@ -179,20 +219,40 @@ const DotVoting = () => {
       // Enforce zoom limits
       newScale = Math.max(MIN_SCALE, Math.min(newScale, MAX_SCALE));
 
+      const newPos = {
+        x: pointer.x - mousePointTo.x * newScale,
+        y: pointer.y - mousePointTo.y * newScale,
+      };
+
       setScale(newScale);
-      setPosition({
-        x: -(mousePointTo.x - pointer.x / newScale) * newScale,
-        y: -(mousePointTo.y - pointer.y / newScale) * newScale,
-      });
+      setPosition(enforceViewportBoundaries(newPos));
     } else {
       // Handle panning
-
-      setPosition({
+      const newPos = {
         x: position.x - e.evt.deltaX,
         y: position.y - e.evt.deltaY,
-      });
+      };
+      setPosition(enforceViewportBoundaries(newPos));
     }
   };
+
+  const enforceViewportBoundaries = (pos) => {
+    const stage = stageRef.current;
+    const scale = stage.scaleX();
+    const { LEFT, RIGHT, TOP, BOTTOM } = getBoundary(scale, screenDimensions.width, screenDimensions.height);
+
+    return {
+      x: Math.min(Math.max(pos.x, LEFT * scale), RIGHT * scale),
+      y: Math.min(Math.max(pos.y, TOP * scale), BOTTOM * scale),
+    };
+  };
+
+  const resetView = useCallback(() => {
+    const { LEFT, RIGHT, TOP, BOTTOM } = getBoundary(1, screenDimensions.width, screenDimensions.height);
+    setPosition(enforceViewportBoundaries({ x: screenDimensions.width / 2, y: screenDimensions.height / 2 }));
+    setScale(1);
+  }, [screenDimensions]);
+
   const [emptyHeartImage, setEmptyHeartImage] = useState(null);
   const [fullHeartImage, setFullHeartImage] = useState(null);
 
@@ -254,7 +314,7 @@ const DotVoting = () => {
   const NODE_HEIGHT = 112;
   const SOLO_NODES_PER_ROW = 4;
   const CHILD_NODES_PER_ROW = 3;
-  const ROW_SPACING = 166;
+  const ROW_SPACING = 156;
   const ARROW_L_WIDTH = 56;
   const ARROW_L_HEIGHT = 56;
   const ARROW_STRAIGHT_WIDTH = 32;
@@ -342,6 +402,21 @@ const DotVoting = () => {
           shadowOffsetX={0}
           shadowOffsetY={1}
           shadowOpacity={0.2}
+        />
+        <Circle
+          x={NODE_WIDTH - WHITE_PART_WIDTH * 1.5 - 16 / 2}
+          y={NODE_HEIGHT / 2 - 16 / 2}
+          radius={12}
+          fill="gray"
+          opacity={0}
+          ref={(node) => {
+            if (node) {
+              node.to({
+                opacity: 0,
+                duration: 0.2,
+              });
+            }
+          }}
         />
         <Image
           x={NODE_WIDTH - WHITE_PART_WIDTH * 1.5 - 16 / 2}
@@ -432,9 +507,9 @@ const DotVoting = () => {
                 key={`line2-${x}-${y}`}
                 points={[
                   0,
-                  y - NODE_HEIGHT / 2 + (ROW_SPACING - 110) / 2 + 2,
+                  y - NODE_HEIGHT / 2 + (ROW_SPACING - 90) / 2 + 2,
                   (NODE_WIDTH + X_GAP) * 4 - 65,
-                  y - NODE_HEIGHT / 2 + (ROW_SPACING - 110) / 2 + 2,
+                  y - NODE_HEIGHT / 2 + (ROW_SPACING - 90) / 2 + 2,
                 ]} // Define the points for the second line
                 stroke="#ABA5A1"
                 strokeWidth={1} // Set line width
@@ -467,9 +542,9 @@ const DotVoting = () => {
                   x={
                     isFlipped
                       ? 0.8 * CHILD_OFFSET +
-                        3 * NODE_WIDTH +
-                        BETWEEN_ARROW_DISTANCE +
-                        2
+                      3 * NODE_WIDTH +
+                      BETWEEN_ARROW_DISTANCE +
+                      2
                       : CHILD_OFFSET - BETWEEN_ARROW_DISTANCE
                   } // Alternate side
                   y={y - ARROW_BETWEEN_HEIGHT / 2}
@@ -504,14 +579,14 @@ const DotVoting = () => {
                   x={
                     isFlipped
                       ? CHILD_OFFSET +
-                        (NODE_WIDTH + X_GAP) * (index % CHILD_NODES_PER_ROW) +
-                        NODE_WIDTH -
-                        40
+                      (NODE_WIDTH + X_GAP) * (index % CHILD_NODES_PER_ROW) +
+                      NODE_WIDTH -
+                      40
                       : x -
-                        NODE_WIDTH -
-                        (NODE_WIDTH + X_GAP) * (index % CHILD_NODES_PER_ROW) +
-                        NODE_WIDTH -
-                        20
+                      NODE_WIDTH -
+                      (NODE_WIDTH + X_GAP) * (index % CHILD_NODES_PER_ROW) +
+                      NODE_WIDTH -
+                      20
                   }
                   y={y + NODE_HEIGHT / 2 - ARROW_STRAIGHT_HEIGHT / 2}
                   width={ARROW_STRAIGHT_WIDTH}
@@ -547,58 +622,275 @@ const DotVoting = () => {
     }
   };
   const BG_SIZE = 20000;
-  return (
-    <div className="relative">
-      <header className="absolute top-10 left-0 w-full z-10 font-poppins">
-        <div className="h-[56px] mt-16 flex items-center px-4 flex-row align-middle justify-center gap-2">
-          {/* Left Div */}
-          <div className="px-4 h-full bg-white shadow-sm border-graybrown400 border-[1px] rounded-xl flex-row flex items-center gap-2">
-            <img
-              className="h-4 w-4"
-              alt=""
-              src="https://brainwrite-assets.s3.amazonaws.com/full-heart-image.svg"
-            />
-            {remainingLikes} Votes Remaining
-          </div>
 
-          {/* Right Div */}
-          <div className="px-2 h-full bg-white shadow-sm border-graybrown400 border-[1px] rounded-xl items-center flex-row align-middle justify-center flex gap-2">
-            <div
-              className="bg-gray-500 hover:bg-black h-[80%] w-[40px] rounded-xl cursor-pointer"
-              onClick={previous}
-            ></div>
-            <div
-              className="bg-red-500 hover:bg-red-950 h-[80%] w-[40px] rounded-xl cursor-pointer"
-              onClick={next}
-            ></div>
+  const CustomArrow = ({ height, mt }) => (
+    <svg width="48" height={height} viewBox={`0 0 48 ${height}`} fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path
+        d={`M12 0 V${height - 20} Q12 ${height - 12} 20 ${height - 12} H36`}
+        stroke="#0C7A56"
+        strokeWidth="2"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d={`M30 ${height - 18} L36 ${height - 12} L30 ${height - 6}`}
+        stroke="#0C7A56"
+        strokeWidth="2"
+        strokeLinecap="round"
+        fill="none"
+      />
+    </svg>
+  );
+
+
+  const [ideaHeights, setIdeaHeights] = useState({});
+  const ideaRefs = useRef({});
+
+  const ChainSeparator = ({ isFirstOnPage, isHidden }) => (
+    <div className={`w-full h-px bg-graybrown400 ${isFirstOnPage || isHidden ? 'hidden' : 'mt-6 mb-6'}`} />
+  );
+
+  useEffect(() => {
+    const newHeights = {};
+    Object.keys(ideaRefs.current).forEach(key => {
+      if (ideaRefs.current[key]) {
+        newHeights[key] = ideaRefs.current[key].offsetHeight;
+      }
+    });
+    setIdeaHeights(newHeights);
+  }, [ideas]);
+
+  const renderMobileIdeas = () => {
+    return (
+      <div className="flex flex-col p-4">
+        <div className="">
+          {ideas.map((chain, chainIndex) => {
+            const isFirstChain = chainIndex === 0;
+            const isPreviousChainSingle = chainIndex > 0 && ideas[chainIndex - 1].length === 1;
+            const isCurrentChainSingle = chain.length === 1;
+            const isPreviousChainMulti = chainIndex > 0 && ideas[chainIndex - 1].length > 1;
+
+            // Determine if this separator should be hidden
+            const shouldHideSeparator = isFirstChain ||
+              (isPreviousChainSingle && isCurrentChainSingle) ||
+              (isPreviousChainMulti && isCurrentChainSingle) ||
+              isPreviousChainMulti;  // Hide separator after multi-idea chains
+            return (
+              <React.Fragment key={chainIndex}>
+                <ChainSeparator isFirstOnPage={isFirstChain} isHidden={shouldHideSeparator} />
+                <div key={chainIndex} className="flex flex-col items-start h-full relative">
+                  {/* line */}
+                  {chain.map((idea, ideaIndex) => (
+                    <div key={ideaIndex}>
+                      {ideaIndex > 1 && (
+                        <svg
+                          width="2"
+                          height="90%"
+                          viewBox="0 0 2 100"
+                          preserveAspectRatio="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="absolute -bottom-10 left-[15px] z-10"
+                        >
+                          <line
+                            x1="1"
+                            y1="0"
+                            x2="1"
+                            y2="65%"
+                            stroke="#0C7A56"
+                            strokeWidth="2"
+                          />
+                        </svg>
+                      )}
+                    </div>
+                  ))}
+                  {chain.map((idea, ideaIndex) => (
+                    <div key={ideaIndex} className="relative max-w-[80vw] text-left mb-2">
+                      <div className="flex items-start">
+                        {ideaIndex > 0 && (
+                          <div className="mr-2">
+                            <div className="relative left-1 h-full">
+                              {ideaIndex === 1 ? (
+                                <div className="relative">
+                                  <div className="relative mt-2">
+                                    <CustomArrow height={30} />
+                                  </div>
+                                </div>
+                              ) : (
+                                <div className="mb-16 relative">
+                                  <div className="relative -my-12">
+                                    <CustomArrow height={86} />
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                        <div ref={el => ideaRefs.current[`${chainIndex}-${ideaIndex}`] = el} className="flex justify-between w-full rounded-lg shadow-md overflow-hidden">
+                          <div className="w-full p-4 pr-6 bg-green100 z-20">
+                            <p className="text-sm text-graybrown900">{idea.text}</p>
+                          </div>
+                          <div className="w-10 right bg-white flex items-center justify-center">
+                            <button
+                              onClick={() => handleHeartClick(idea)}
+                              className="w-8 h-8 flex items-center justify-center rounded-full"
+                            >
+                              <img
+                                src={idea.liked ? "https://brainwrite-assets.s3.amazonaws.com/full-heart-image.svg" : "https://brainwrite-assets.s3.amazonaws.com/empty-heart-image.svg"}
+                                alt="heart"
+                                className="w-[14px] h-[14px]"
+                              />
+                              {/* {idea.liked && (
+                            <div className=" text-orange900 px-1 py-1 rounded-tr-xl rounded-bl-xl">
+                              <span className="text-sm font-normal">{idea.id}</span>
+                            </div>
+                          )} */}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                    </div>
+                  ))}
+                </div>
+                {chain.length > 1 && <ChainSeparator isFirstOnPage={false} isHidden={false} />}
+              </React.Fragment>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    // desktop medium screens view
+    <div>
+      <div className="relative">
+        <div className="hidden md:block">
+          <header className="absolute top-10 left-0 w-full z-10 font-poppins">
+            <div className="h-[56px] mt-16 flex items-center px-4 flex-row align-middle justify-center gap-2">
+              {/* Left Div desktop */}
+              <div className="px-4 bg-white shadow-sm border-graybrown400 border-[1px] rounded-xl flex-row flex items-center gap-2 h-[38px] md:h-full">
+                <img
+                  className="h-4 w-4"
+                  alt=""
+                  src="https://brainwrite-assets.s3.amazonaws.com/full-heart-image.svg"
+                />
+                {remainingLikes} Votes Remaining
+              </div>
+
+              {/* Right Div desktop */}
+              <div className="px-2 h-[38px] md:h-full bg-white shadow-sm border-graybrown400 border-[1px] rounded-xl items-center flex-row align-middle justify-center flex gap-2">
+                <div
+                  className={`${isFirstPage ? 'bg-profile cursor-default' : 'bg-orange500 hover:bg-orange400 cursor-pointer'
+                    } h-[27px] w-[27px] md:h-[40px] md:w-[40px] rounded-md md:rounded-xl  flex items-center justify-center`}
+                  onClick={previous}
+                >
+                  <img
+                    src={isFirstPage ? "https://brainwrite-assets.s3.amazonaws.com/gray-arrow.svg" : "https://brainwrite-assets.s3.amazonaws.com/wht-arrow.svg"}
+                    alt="previous page"
+                    className={`${isFirstPage ? 'h-[11px] md:h-[16px]' : 'h-[11px] md:h-[16px] rotate-180'} select-none`}
+                  />
+                </div>
+                <div
+                  className={`${isLastPage ? 'bg-profile cursor-default' : 'bg-orange500 hover:bg-orange400 cursor-pointer'
+                    } h-[27px] w-[27px] md:h-[40px] md:w-[40px] rounded-md md:rounded-xl  flex items-center justify-center`}
+                  onClick={next}
+                >
+                  <img
+                    src={isLastPage ? "https://brainwrite-assets.s3.amazonaws.com/gray-arrow.svg" : "https://brainwrite-assets.s3.amazonaws.com/wht-arrow.svg"}
+                    alt="next page"
+                    className={`${isLastPage ? 'h-[11px] md:h-[16px] rotate-180' : 'h-[11px] md:h-[16px]'} select-none`}
+                  />
+                </div>
+              </div>
+            </div>
+          </header>
+          <Stage
+            ref={stageRef}
+            width={window.innerWidth}
+            height={window.innerHeight}
+            scaleX={scale}
+            scaleY={scale}
+            x={position.x}
+            y={position.y}
+            draggable
+            onWheel={handleWheel}
+          >
+            <Layer>
+              {/* Background Rect */}
+              <Rect
+                x={-BG_SIZE} // adjust to cover the entire canvas
+                y={-BG_SIZE} // adjust to cover the entire canvas
+                width={2 * BG_SIZE} // cover the entire view with buffer
+                height={2 * BG_SIZE} // cover the entire view with buffer
+                fill="#F6F4F3"
+              />
+              {renderChains()}
+            </Layer>
+          </Stage>
+
+          <div className="absolute bottom-4 right-4 z-10">
+            <button
+              onClick={resetView}
+              className="bg-white hover:bg-profile text-orange900 font-semibold py-2 px-4 border border-gray-400 text-xs md:text-sm rounded drop-shadow-custom"
+            >
+              Reset View
+            </button>
           </div>
         </div>
-      </header>
-      <Stage
-        ref={stageRef}
-        width={window.innerWidth}
-        height={window.innerHeight}
-        scaleX={scale}
-        scaleY={scale}
-        x={position.x}
-        y={position.y}
-        draggable
-        onWheel={handleWheel}
-      >
-        <Layer>
-          {/* Background Rect */}
-          <Rect
-            x={-BG_SIZE} // adjust to cover the entire canvas
-            y={-BG_SIZE} // adjust to cover the entire canvas
-            width={2 * BG_SIZE} // cover the entire view with buffer
-            height={2 * BG_SIZE} // cover the entire view with buffer
-            fill="#F6F4F3"
-          />
-          {renderChains()}
-        </Layer>
-      </Stage>
+      </div>
+
+      {/* mobile */}
+      <div className="pt-36 relative md:hidden min-h-screen w-full bg-profile">
+        <header className="fixed top-0 left-0 w-full z-50 font-poppins">
+          <div className="h-[64px] mt-20 flex items-center px-4 flex-row align-middle justify-center gap-2">
+            {/* votes remaining div */}
+            <div className="px-4 bg-white shadow-sm border-graybrown400 border-[1px] rounded-xl flex-row flex items-center gap-2 h-[44px] md:h-full">
+              <img
+                className="h-4 w-4"
+                alt=""
+                src="https://brainwrite-assets.s3.amazonaws.com/full-heart-image.svg"
+              />
+              {remainingLikes} Votes Remaining
+            </div>
+
+            {/* page arrows Div */}
+            <div className="">
+              <div className="px-2 h-[44px] md:h-full bg-white shadow-sm border-graybrown400 border-[1px] rounded-xl items-center flex-row align-middle justify-center flex gap-2 ">
+                <div
+                  className={`${isFirstPage ? 'bg-profile cursor-default' : 'bg-orange500 hover:bg-orange400 cursor-pointer'
+                    } h-[32px] w-[32px] md:h-[40px] md:w-[40px] rounded-md md:rounded-xl  flex items-center justify-center`}
+                  onClick={previous}
+                >
+                  <img
+                    src={isFirstPage ? "https://brainwrite-assets.s3.amazonaws.com/gray-arrow.svg" : "https://brainwrite-assets.s3.amazonaws.com/wht-arrow.svg"}
+                    alt="previous page"
+                    className={`${isFirstPage ? 'h-[11px] md:h-[16px]' : 'h-[11px] md:h-[16px] rotate-180'} select-none`}
+                  />
+                </div>
+                <div
+                  className={`${isLastPage ? 'bg-profile cursor-default' : 'bg-orange500 hover:bg-orange400 cursor-pointer'
+                    } h-[32px] w-[32px] rounded-md flex items-center justify-center`}
+                  onClick={next}
+                >
+                  <img
+                    src={isLastPage ? "https://brainwrite-assets.s3.amazonaws.com/gray-arrow.svg" : "https://brainwrite-assets.s3.amazonaws.com/wht-arrow.svg"}
+                    alt="next page"
+                    className={`${isLastPage ? 'h-[11px] rotate-180' : 'h-[11px]'} select-none`}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+        <div className="mb-10">
+          {renderMobileIdeas(ideaHeights, ideaRefs)}
+
+        </div>
+      </div>
     </div>
   );
 };
 
 export default DotVoting;
+

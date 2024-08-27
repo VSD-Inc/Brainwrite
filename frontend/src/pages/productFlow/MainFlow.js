@@ -720,7 +720,7 @@ const MainFlow = () => {
                                 </h2>
                               </div>
                               {/* scroll area */}
-                              <div className="flex flex-col items-center w-full h-full overflow-x-hidden rounded-2xl pb-32 md:pb-52 max-h-[367px] md:max-h-[448px] overflow-y-auto mt-1 scrollbar scrollbar-thumb-profile scrollbar-thumb-rounded-md scrollbar-w-1 px-2">
+                              <div className="flex flex-col items-center w-full h-full overflow-x-hidden rounded-2xl pb-32 md:pscrollbar-52 max-h-[367px] md:max-h-[448px] overflow-y-auto mt-1  scrollbar-thumb-profile scrollbar-thumb-rounded-md scrollbar-w-1 px-2">
                                 <div className="flex flex-col flex-grow w-full max-w-[600px] p-4 rounded-lg">
                                   {/* previous participants' ideas */}
                                   <div
