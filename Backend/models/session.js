@@ -9,6 +9,10 @@ const contributionSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   ideaText: { type: String, default: "" },
   contributedAt: { type: Date, default: Date.now },
+  isParent: {
+    type: Boolean,
+    default: true, // Default to true until proven otherwise
+  },
 });
 
 // A chain has a list of contributions
@@ -112,6 +116,11 @@ const activeSessionSchema = new mongoose.Schema({
   contributionDetails: [contributionDetailSchema],
   ideaBoard: { type: Array, of: boardIdeaSchema, default: [] },
   categories: { type: Array, of: categorySchema, default: [] },
+  links: {
+    type: Map,
+    of: [mongoose.Schema.Types.ObjectId], // Map of arrays, each containing contributionSchema IDs
+    default: new Map(),
+  },
 });
 
 const ActiveSession = mongoose.model("ActiveSession", activeSessionSchema);

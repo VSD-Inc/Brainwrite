@@ -7,8 +7,7 @@ import { io } from "../sockets/sessions.js"; // Adjust the import path as needed
 import { startTimer } from "../utils/sessionUtils.js";
 
 const generateRoomCode = () => {
-  const chars =
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
   let code = "";
   for (let i = 0; i < 4; i++) {
     code += chars.charAt(Math.floor(Math.random() * chars.length));
@@ -146,7 +145,7 @@ export const joinRoom = async (req, res) => {
 
   const _id = req.userId;
   console.log(req.body);
-  const roomCode = req.body.roomCode;
+  const roomCode = req.body.roomCode.toLowerCase();
   console.log("Joining room:", roomCode);
 
   try {

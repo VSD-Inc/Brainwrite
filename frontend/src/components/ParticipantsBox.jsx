@@ -180,11 +180,12 @@ const ParticipantsBox = ({ participants }) => {
         <h2 className="text-xs font-normal">Session Participants</h2>
       </div>
       <div className="flex justify-center items-center">
-        {participants.map((user, index) => (
-          <div key={index} className={index !== 0 ? "-ml-2" : ""}>
-            <ParticipantAvatar user={user} size={10} />
-          </div>
-        ))}
+        {participants &&
+          participants.map((user, index) => (
+            <div key={index} className={index !== 0 ? "-ml-2" : ""}>
+              <ParticipantAvatar user={user} size={10} />
+            </div>
+          ))}
       </div>
     </div>
   );
