@@ -12,7 +12,7 @@ const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
 
 const StepItem = memo(({ number, title, content, isOpen, onClick }) => (
   <div
-    className={`w-full md:max-w-[400px] px-4 py-3 rounded-3xl mb-2 md:mb-4 hover:cursor-pointer ${isOpen
+    className={`w-full md:max-w-[400px] px-4 py-3 rounded-3xl hover:cursor-pointer mb-2 lg:mb-0 ${isOpen
       ? "bg-orange100 hover:bg-opacity-90"
       : "bg-orange900 border border-orange100 hover:ring-2 hover:ring-orange100"
       }`}
@@ -101,12 +101,12 @@ const LandingMain = () => {
   };
 
   const stepImageUrls = [
-    "https://brainwrite-assets.s3.amazonaws.com/Launch-a-Session.webp",
-    "https://brainwrite-assets.s3.amazonaws.com/Customize-Parameters.webp",
-    "https://brainwrite-assets.s3.amazonaws.com/Generate-Your-Ideas.webp",
-    "https://brainwrite-assets.s3.amazonaws.com/Build-on-Ideas.webp",
-    "https://brainwrite-assets.s3.amazonaws.com/Vote-and-Organize.webp",
-    "https://brainwrite-assets.s3.amazonaws.com/Save-the-Results.webp",
+    "https://brainwrite-assets.s3.amazonaws.com/1.+Launch+a+Session.webp",
+    "https://brainwrite-assets.s3.amazonaws.com/2.+Customize+Parameters.webp",
+    "https://brainwrite-assets.s3.amazonaws.com/3.+Generate+Your+Ideas.webp",
+    "https://brainwrite-assets.s3.amazonaws.com/4.+Build+On+Teammates+Ideas.webp",
+    "https://brainwrite-assets.s3.amazonaws.com/5.+Vote+Your+Favorites.webp",
+    "https://brainwrite-assets.s3.amazonaws.com/6.+Save+the+Results.webp",
   ];
 
   const brainwritingContent = {
@@ -216,12 +216,12 @@ const LandingMain = () => {
           </svg>
         </div>
         <div className="">
-          <h3 className="font-poppins4 text-4xl sm:text-5xl xl:text-7xl font-semibold text-orange900 -mt-10 md:mt-0">
+          <h3 className="font-poppins4 text-4xl sm:text-5xl xl:text-7xl font-semibold text-orange900 -mt-10 md:mt-0 text-left">
             More <br></br>
             <span className="text-orange500 font-poppins4">Original&nbsp;</span>
             Ideas.
           </h3>
-          <p className="mt-4 text-orange900 max-w-2xl text-base">
+          <p className="mt-4 text-orange900 max-w-2xl text-base text-left">
             Research has shown that brainwriting generates 42% more original
             ideas than traditional brainstorming methods.
           </p>
@@ -232,9 +232,9 @@ const LandingMain = () => {
 
   return (
     // <div className="bg-yellow-100 md:bg-green-100 lg:bg-green-200 overflow-x-hidden">
-    <div className="overflow-x-hidden">
+    <div className="overflow-x-hidden bg-gradient-to-r from-profile to-white">
       {/* Democratize ideation */}
-      <div className="mx-5 md:mx-10">
+      <div className="mx-5 md:mx-20">
         <div className="w-full min-h-screen flex-col lg:flex lg:flex-row lg:justify-between lg:pt-48">
           <div className="w-full pt-40 sm:pt-32 lg:pt-0 flex flex-col items-center text-center lg:text-left lg:items-start max-w-full lg:max-w-[40%]">
             <h1 className="font-poppins4 text-3xl md:text-4xl font-normal mb-2 text-orange900">
@@ -257,9 +257,9 @@ const LandingMain = () => {
               </span>
             </button>
           </div>
-          <div className="flex mt-16 sm:mt-0 lg:-mt-12 xl:-mt-24 w-full md:w-[60%]">
+          <div className="flex mt-16 sm:mt-0 lg:-mt-12 xl:-mt-24 w-full md:w-[50%]items-center">
             <img
-              src="https://brainwrite-assets.s3.amazonaws.com/Brainwriting-Example.webp"
+              src="https://brainwrite-assets.s3.amazonaws.com/Product+Display+(1).webp"
               alt="example product screenshots"
               className="h-auto w-full object-contain mb-0 md:mb-4"
             />
@@ -268,92 +268,92 @@ const LandingMain = () => {
       </div>
 
       {/* Innovate quietly, collaborate powerfully */}
-      <div className="w-full min-h-screen bg-orange900 flex-col items-center justify-center pb-10 pt-10">
-        <div className="pt-14 md:pt-8 lg:pt-12 xl:pt-8 mx-5 md:mx-10 max-w-[80%] mb-5 md:mb-10">
-          <h2 className="font-poppins4 text-3xl md:text-4xl font-normal text-white mb-2 -mt-10 md:-mt-5">
+      <div className="w-full min-h-screen bg-orange900 flex items-center justify-center">
+        <div className="pt-14 md:pt-8 lg:pt-12 xl:pt-8 mx-5 md:mx-20 mb-5 md:mb-10">
+          <h2 className="text-left font-poppins4 text-3xl md:text-4xl font-normal text-white mb-2 -mt-10 md:-mt-5">
             Innovate Quietly, Collaborate{" "}
             <span className="font-semibold font-poppins4">Powerfully.</span>
           </h2>
-          <h3 className="leading-7 mb-5 text-white text-base md:text-lg">
+          <h3 className="text-left leading-7 mb-5 text-white text-base md:text-lg">
             See how Brainwrite.io works, step-by-step
           </h3>
-        </div>
-        {/* steps to launch a session */}
-        <div className="flex-col mx-5 md:mx-10 md:flex md:flex-row">
-          <div className="flex-col md:mr-4">
-            <StepItem
-              number={1}
-              title="Start your session"
-              content="Select a preset, then enter the question you would like your team to answer."
-              isOpen={openStep === 1}
-              onClick={() => toggleStep(1)}
-            />
-            <StepItem
-              number={2}
-              title="Customize Parameters"
-              content="Adjust session settings to fit your team's needs."
-              isOpen={openStep === 2}
-              onClick={() => toggleStep(2)}
-            />
-            <StepItem
-              number={3}
-              title="Generate Your Ideas"
-              content="Begin by writing down ideas independently. This approach reduces the influence of dominant voices and encourages diverse thinking."
-              isOpen={openStep === 3}
-              onClick={() => toggleStep(3)}
-            />
-            <StepItem
-              number={4}
-              title="Build on Teammates' Ideas"
-              content="Ideas rotate between teammates to be built upon or inspire new thoughts."
-              isOpen={openStep === 4}
-              onClick={() => toggleStep(4)}
-            />
-            <StepItem
-              number={5}
-              title="Iterate and Analyze"
-              content="Systematically vote, evaluate, and prioritize the best concepts."
-              isOpen={openStep === 5}
-              onClick={() => toggleStep(5)}
-            />
-            <StepItem
-              number={6}
-              title="Save the Results"
-              content="Categorize your best ideas and revisit them at any time."
-              isOpen={openStep === 6}
-              onClick={() => toggleStep(6)}
-            />
-          </div>
-          <div className="h-full w-full flex flex-col items-start justify-center space-y-2 md:flex max-h-[80vh]">
-            {openStep && (
-              <div className="min-h-[335px] rounded-3xl bg-white flex items-center justify-center overflow-hidden h-full w-full">
+          {/* steps to launch a session */}
+          <div className="flex flex-col lg:flex-row w-full h-full gap-5">
+            <div className="flex flex-col items-center justify-between lg:items-start flex-grow max-h-[500px]">
+              <StepItem
+                number={1}
+                title="Start your session"
+                content="Select a preset, then enter the question you would like your team to answer."
+                isOpen={openStep === 1}
+                onClick={() => toggleStep(1)}
+              />
+              <StepItem
+                number={2}
+                title="Customize Parameters"
+                content="Adjust session settings to fit your team's needs."
+                isOpen={openStep === 2}
+                onClick={() => toggleStep(2)}
+              />
+              <StepItem
+                number={3}
+                title="Generate Your Ideas"
+                content="Begin by writing down ideas independently. This approach reduces the influence of dominant voices and encourages diverse thinking."
+                isOpen={openStep === 3}
+                onClick={() => toggleStep(3)}
+              />
+              <StepItem
+                number={4}
+                title="Build on Teammates' Ideas"
+                content="Ideas rotate between teammates to be built upon or inspire new thoughts."
+                isOpen={openStep === 4}
+                onClick={() => toggleStep(4)}
+              />
+              <StepItem
+                number={5}
+                title="Iterate and Analyze"
+                content="Systematically vote, evaluate, and prioritize the best concepts."
+                isOpen={openStep === 5}
+                onClick={() => toggleStep(5)}
+              />
+              <StepItem
+                number={6}
+                title="Save the Results"
+                content="Categorize your best ideas and revisit them at any time."
+                isOpen={openStep === 6}
+                onClick={() => toggleStep(6)}
+              />
+            </div>
+            <div className="w-full flex-grow max-h-[500px]">{openStep && (
+              <div className="rounded-3xl bg-white flex items-center justify-center overflow-hidden h-full w-full">
                 <img
                   src={stepImageUrls[openStep - 1]}
                   alt={`Step ${openStep} illustration`}
                   className="object-contain"
                 />
               </div>
+
             )}
-            <div
-              className="flex items-center hover:cursor-pointer group active:opacity-80"
-              onClick={handleGetStarted}
-            >
-              <div className="font-poppins4 text-white underline text-base md:text-2xl mr-2 md:mr-4 lg:mr-6 whitespace-nowrap">
-                Experience first-hand
-              </div>
-              <img
-                src="https://brainwrite-assets.s3.amazonaws.com/gs-arrow.svg"
-                alt="get started"
-                className="w-4 md:w-6 transition-transform duration-300 group-hover:translate-x-4"
-              />
-            </div>
+              <div
+                className="flex items-center hover:cursor-pointer group active:opacity-80 mt-2"
+                onClick={handleGetStarted}
+              >
+                <div className="font-poppins4 text-white underline text-base md:text-2xl mr-2 md:mr-4 lg:mr-5 whitespace-nowrap">
+                  Experience first-hand
+                </div>
+                <img
+                  src="https://brainwrite-assets.s3.amazonaws.com/gs-arrow.svg"
+                  alt="get started"
+                  className="w-4 md:w-6 transition-transform duration-300 group-hover:translate-x-4"
+                />
+              </div></div>
           </div>
         </div>
+
       </div>
 
       <div className="w-full min-h-screen bg-orange100 flex items-center justify-center">
-        <div className="flex-col w-full h-full mx-5 md:mx-10">
-          <h2 className="text-orange900 text-3xl md:text-4xl font-poppins4 font-semibold mb-4 mt-0 md:mt-10">
+        <div className="flex-col w-full h-full mx-5 md:mx-20">
+          <h2 className="text-orange900 text-3xl md:text-4xl font-poppins4 font-semibold mb-4 mt-0 md:mt-10 text-left">
             What is Brainwriting?
           </h2>
           <div className="flex-row bg-white py-6 px-3 rounded-3xl text-xs md:mt-5 space-y-5 min-h-[300px] sm:min-h-0">
@@ -405,7 +405,7 @@ const LandingMain = () => {
           className="absolute inset-0 w-full h-full object-cover"
           loading="lazy"
         />
-        <div className="p-12 bg-orange100 flex-col items-center justify-center mx-5 md:mx-10 rounded-2xl mb-64 md:sm-56 relative z-10 max-w-[90%]">
+        <div className="p-12 bg-orange100 flex-col items-center justify-center mx-5 md:mx-20 rounded-2xl mb-64 md:sm-56 relative z-10 max-w-[90%]">
           <h2 className="font-medium text-base md:text-xl text-center mb-4 font-poppins4 ">
             Start Innovating Distraction-Free
           </h2>
