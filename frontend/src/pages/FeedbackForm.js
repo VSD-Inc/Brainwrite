@@ -60,7 +60,7 @@ const FeedbackForm = () => {
                     </div>
                     <button
                         type="button"
-                        className="bg-white text-orange900 px-14 h-10 rounded-full hover:bg-graybrown150 text-xs lg:absolute lg:top-32 lg:right-20"
+                        className="bg-white text-orange900 px-14 h-10 rounded-full hover:bg-graybrown150 lg:hover:drop-shadow-custom text-xs lg:absolute lg:top-32 lg:right-20"
                     >
                         Skip
                     </button>
