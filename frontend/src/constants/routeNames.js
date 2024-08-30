@@ -14,6 +14,7 @@ export const profile = "/profile";
 export const beginHere = "/dashboard";
 export const sessionSettings = "/session/settings";
 export const waitingToStart = "/waitingToStart";
+export const feedbackForm = "/feedbackForm";
 
 /*
 routes.landingpage

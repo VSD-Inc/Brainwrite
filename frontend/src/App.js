@@ -24,6 +24,7 @@ import Leaderboard from "./pages/productFlow/Leaderboard.js";
 import SavedBoard from "./pages/productFlow/SavedBoard.js";
 import BuildOn from "./pages/BuildOn.js";
 import DotVoting from "./pages/productFlow/DotVoting.js";
+import FeedbackForm from "./pages/FeedbackForm.js";
 
 import * as routes from "./constants/routeNames.js";
 
@@ -64,6 +65,7 @@ const App = () => {
           <Route path={routes.leaderboard} element={<Leaderboard />} />
           <Route path={`${routes.savedboard}/:id`} element={<SavedBoard />} />
           <Route path={routes.buildOn} element={<BuildOn />} />
+          <Route path={routes.feedbackForm} element={<FeedbackForm />} />
           <Route path="*" element={<div>404 Not Found</div>} />
         </Routes>
 

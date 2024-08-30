@@ -12,7 +12,7 @@ const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
 
 const StepItem = memo(({ number, title, content, isOpen, onClick }) => (
   <div
-    className={`w-full md:max-w-[400px] px-4 py-3 rounded-3xl hover:cursor-pointer mb-2 lg:mb-0 ${isOpen
+    className={`w-full md:max-w-[400px] pl-6 pr-1 py-3 rounded-3xl hover:cursor-pointer mb-2 lg:mb-0 text-left ${isOpen
       ? "bg-orange100 hover:bg-opacity-90"
       : "bg-orange900 border border-orange100 hover:ring-2 hover:ring-orange100"
       }`}
@@ -257,7 +257,7 @@ const LandingMain = () => {
               </span>
             </button>
           </div>
-          <div className="flex mt-16 sm:mt-0 lg:-mt-12 xl:-mt-24 w-full md:w-[50%]items-center">
+          <div className="flex mt-16 sm:mt-0 lg:-mt-12 xl:-mt-24 w-full md:w-[50%] items-center">
             <img
               src="https://brainwrite-assets.s3.amazonaws.com/Product+Display+(1).webp"
               alt="example product screenshots"
@@ -279,7 +279,7 @@ const LandingMain = () => {
           </h3>
           {/* steps to launch a session */}
           <div className="flex flex-col lg:flex-row w-full h-full gap-5">
-            <div className="flex flex-col items-center justify-between lg:items-start flex-grow max-h-[500px]">
+            <div className="flex flex-col items-center justify-between lg:items-start flex-grow">
               <StepItem
                 number={1}
                 title="Start your session"
@@ -297,7 +297,7 @@ const LandingMain = () => {
               <StepItem
                 number={3}
                 title="Generate Your Ideas"
-                content="Begin by writing down ideas independently. This approach reduces the influence of dominant voices and encourages diverse thinking."
+                content="Writing ideas independently reduces the influence of dominant voices and encourages diverse thinking."
                 isOpen={openStep === 3}
                 onClick={() => toggleStep(3)}
               />
@@ -324,7 +324,7 @@ const LandingMain = () => {
               />
             </div>
             <div className="w-full flex-grow max-h-[500px]">{openStep && (
-              <div className="rounded-3xl bg-white flex items-center justify-center overflow-hidden h-full w-full">
+              <div className="rounded-3xl bg-profile flex items-center justify-center overflow-hidden h-full w-full max-w-[95%]">
                 <img
                   src={stepImageUrls[openStep - 1]}
                   alt={`Step ${openStep} illustration`}
@@ -381,10 +381,10 @@ const LandingMain = () => {
                   className="w-[72px] h-[72px] md:w-[120px] md:h-[120px]"
                 />
                 <div className="ml-5">
-                  <h3 className="font-poppins4 font-semibold text-base lg:text-2xl mb-1">
+                  <h3 className="font-poppins4 font-semibold text-base lg:text-2xl mb-1 text-left">
                     {brainwritingContent[activeButton].header}
                   </h3>
-                  <p className="max-w-[190px] sm:max-w-full lg:max-w-[550px] font-light text-xs lg:text-base">
+                  <p className="max-w-[190px] sm:max-w-full lg:max-w-[550px] font-light text-xs lg:text-base text-left">
                     {brainwritingContent[activeButton].text}
                   </p>
                 </div>
