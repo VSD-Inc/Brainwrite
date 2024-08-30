@@ -36,7 +36,7 @@ const FeedbackForm = () => {
                     />
                     <button
                         type="submit"
-                        className="absolute bottom-7 right-2 hover:ring-2 hover:ring-orange500 hover:ring-opacity-50 active:ring-o rounded-full p-1"
+                        className="absolute bottom-7 right-2 hover:ring-2 hover:ring-orange500 hover:ring-opacity-50 active:ring-4 rounded-full p-1"
                         onClick={handleSubmit}
                     >
                         <img src="https://brainwrite-assets.s3.amazonaws.com/orange-submit.svg" alt="submit" className="" />
