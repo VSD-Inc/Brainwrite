@@ -75,18 +75,22 @@ const MainFlow = () => {
   }, []);
 
   useEffect(() => {
-    console.log("displayedIdeas changed: ");
-    console.log(displayedIdeas);
+    // console.log("displayedIdeas changed: ");
+    // console.log(displayedIdeas);
   }, [displayedIdeas]);
   const getSessionInfo = async () => {
     const data = await dispatch(getSession(user, navigate));
+
     if (data?.found) {
       const ids = data.ideaChains.map((chain) => chain._id);
+
       setChainIds(ids);
       setChainContributions(
         data.ideaChains.map((chain) => chain.contributions)
       );
-      console.log("chainContributions", chainContributions);
+      setLinks(data.links);
+
+      // console.log("chainContributions", chainContributions);
       if (data.userSubmitted) {
         setSubmitted(true);
       }
@@ -110,9 +114,9 @@ const MainFlow = () => {
     JSON.parse(localStorage.getItem("room"))?.roomCode
   );
   const [userId, setUserId] = useState("");
-  useEffect(() => {
-    console.log("Updated chainIds:", chainIds);
-  }, [chainIds]);
+  // useEffect(() => {
+  //   console.log("Updated chainIds:", chainIds);
+  // }, [chainIds]);
 
   // useEffect(() => {
   //   console.log("Updated chainText:", chainText);
@@ -173,8 +177,8 @@ const MainFlow = () => {
 
     socket.on("ideasRotated", (data) => {
       if (data.socketRoomCode == roomCode) {
-        console.log("Rotated ideas received:");
-        console.log(data);
+        // console.log("Rotated ideas received:");
+        // console.log(data);
         const ids = data.ideaChains.map((chain) => chain._id);
         setChainIds(ids);
         setChainContributions(
@@ -208,8 +212,8 @@ const MainFlow = () => {
 
   socket.on("assignedContributions", (data) => {
     if (data.socketRoomCode == roomCode) {
-      console.log(data);
-      const voterIdeas = data?.ideas;
+      // console.log(data);
+      // const voterIdeas = data?.ideas;
       // localStorage.setItem("voterIdeas", JSON.stringify({ voterIdeas }));
 
       navigate(routes.votingRandomSampling);
@@ -244,7 +248,7 @@ const MainFlow = () => {
       const newDisplayedIdeas = [...displayedIdeas];
       newDisplayedIdeas[index] = ideaText;
       setDisplayedIdeas(newDisplayedIdeas);
-      console.log("New: ", displayedIdeas);
+      // console.log("New: ", displayedIdeas);
 
       const newCompletedIdeas = [...completedIdeas];
       newCompletedIdeas[index] = true;
@@ -353,7 +357,7 @@ const MainFlow = () => {
       ideaText,
       chainId: chainIds[index] || "",
     }));
-    console.log("Idea submissions: ", ideaSubmissions);
+    // console.log("Idea submissions: ", ideaSubmissions);
     socket.emit("submitIdeas", {
       userId,
       roomCode,
@@ -365,7 +369,7 @@ const MainFlow = () => {
   };
   const handleEdit = (index, e) => {
     if (e) e.stopPropagation(); // Prevent the card from closing
-    console.log(`Editing idea ${index}`);
+    // console.log(`Editing idea ${index}`);
 
     // Ensure the card stays expanded if not in round 1
     if (currentRound > 1) {
@@ -388,8 +392,8 @@ const MainFlow = () => {
     newSubmittedIdeas[index] = false;
     setSubmittedIdeas(newSubmittedIdeas);
 
-    console.log("Updated ideas:", newIdeas);
-    console.log("Updated completedIdeas:", newCompletedIdeas);
+    // console.log("Updated ideas:", newIdeas);
+    // console.log("Updated completedIdeas:", newCompletedIdeas);
   };
 
   // New useEffect hook to handle focusing on the textarea
@@ -554,7 +558,7 @@ const MainFlow = () => {
 
     setLinkedIdeas(newLinkedIdeas);
     setTextLinkedTo(newTextLinkedTo);
-    console.log("new text linked to: ", textLinkedTo);
+    // console.log("new text linked to: ", textLinkedTo);
   };
 
   // const renderChainText = (index) => {
@@ -817,24 +821,24 @@ const MainFlow = () => {
                                           {/* display child ideas: */}
                                           {links[contribution._id].map(
                                             (childId) => {
-                                              console.log("childId: ", childId);
+                                              // console.log("childId: ", childId);
                                               const matchingContribution =
                                                 chainContributions[index].find(
                                                   (contribution) => {
-                                                    console.log(
-                                                      "Contribution: ",
-                                                      contribution
-                                                    );
+                                                    // console.log(
+                                                    //   "Contribution: ",
+                                                    //   contribution
+                                                    // );
                                                     return (
                                                       contribution._id ===
                                                       childId
                                                     );
                                                   }
                                                 );
-                                              console.log(
-                                                "Matching contribution: ",
-                                                matchingContribution
-                                              );
+                                              // console.log(
+                                              //   "Matching contribution: ",
+                                              //   matchingContribution
+                                              // );
 
                                               return (
                                                 <div

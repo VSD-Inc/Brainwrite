@@ -12,13 +12,13 @@ const contributionDetailSchema = new mongoose.Schema({
     type: contributionSchema,
     required: true,
   },
-  sentToUsers: [
-    {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
-  ],
+  // sentToUsers: [
+  //   {
+  //     type: mongoose.Schema.Types.ObjectId,
+  //     ref: "User",
+  //     required: true,
+  //   },
+  // ],
   score: {
     type: Number,
     default: 0,

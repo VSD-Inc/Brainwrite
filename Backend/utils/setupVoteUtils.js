@@ -145,53 +145,65 @@ function shuffleArray(array) {
 
 async function setupVote(session) {
   try {
-    const distributionMap = await distributeContributions(session);
+    const contributionDetailsArray = [];
+    const allContributions = await getAllContributions(session);
 
-    const contributionDetails = new Map();
+    // Iterate through the links map
+    for (const [key, value] of session.links.entries()) {
+      // Create an array to hold the contributions
+      const contributionsArray = [];
 
-    for (const [participantId, assignedContributions] of distributionMap) {
-      const socketId = userSocketMap[participantId]; // Access socketId from userSocketMap
+      // Find the contribution with the ID of the key
+      const keyContribution = allContributions.find(
+        (contribution) => contribution._id.toString() === key.toString()
+      );
+
+      // Only push keyContribution if it exists
+      if (keyContribution) {
+        contributionsArray.push({
+          contribution: keyContribution,
+          score: 0, // or any default value for the parent contribution
+        });
+      } else {
+        console.warn(`Key contribution not found for key: ${key}`);
+      }
+
+      // Find the contributions with the IDs in the list of values
+      for (const valueId of value) {
+        const valueContribution = allContributions.find(
+          (contribution) => contribution._id.toString() === valueId.toString()
+        );
+        if (valueContribution) {
+          contributionsArray.push({
+            contribution: valueContribution,
+            score: 0,
+          });
+        } else {
+          console.warn(`Value contribution not found for valueId: ${valueId}`);
+        }
+      }
+
+      // Only add contributionsArray if it contains valid entries
+      if (contributionsArray.length > 0) {
+        contributionDetailsArray.push(contributionsArray);
+      }
+    }
+
+    // Now, populate the contributionDetails in the session
+    session.contributionDetails = contributionDetailsArray;
+
+    // Save the session with the new contribution details
+    await session.save();
+
+    // Emit events to participants
+    for (const participantId of session.rotation) {
+      const socketId = userSocketMap[participantId];
       if (socketId) {
         io.to(socketId).emit("assignedContributions", {
-          ideas: assignedContributions,
           socketRoomCode: session.roomCode,
         });
       }
-
-      // Update the voterIdeas map within the session
-      if (!session.voterIdeas) {
-        session.voterIdeas = new Map();
-      }
-      session.voterIdeas.set(participantId, assignedContributions);
-
-      // Add contribution details to the contributionDetails map
-      assignedContributions.forEach((contribution) => {
-        if (!contributionDetails.has(contribution.id)) {
-          contributionDetails.set(contribution.id, {
-            contribution,
-            sentToUsers: [],
-            score: 0,
-          });
-        }
-        contributionDetails
-          .get(contribution.id)
-          .sentToUsers.push(participantId);
-      });
     }
-
-    // Update the session with the sent idea chains
-    session.sentIdeaChains = Array.from(distributionMap).map(
-      ([userId, contributions]) => ({
-        userId,
-        ideaChains: [{ contributions }],
-      })
-    );
-
-    // Save the contribution details in the session
-    session.contributionDetails = Array.from(contributionDetails.values());
-
-    // Save the updated session
-    await session.save();
   } catch (error) {
     console.error("Error setting up vote:", error);
     throw error;
@@ -200,9 +212,9 @@ async function setupVote(session) {
 
 const submitVote = async (roomCode, userId, contributionIds, votes) => {
   try {
-    if (contributionIds.length !== votes.length) {
-      throw new Error("Contributions and votes length mismatch");
-    }
+    // if (contributionIds.length !== votes.length) {
+    //   throw new Error("Contributions and votes length mismatch");
+    // }
 
     const session = await ActiveSession.findOne({ roomCode });
     if (!session) {

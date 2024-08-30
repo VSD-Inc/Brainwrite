@@ -49,13 +49,13 @@ const contributionDetailSchema = new mongoose.Schema({
     type: contributionSchema,
     required: true,
   },
-  sentToUsers: [
-    {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
-  ],
+  // sentToUsers: [
+  //   {
+  //     type: mongoose.Schema.Types.ObjectId,
+  //     ref: "User",
+  //     required: true,
+  //   },
+  // ],
   score: {
     type: Number,
     default: 0,
@@ -113,7 +113,11 @@ const activeSessionSchema = new mongoose.Schema({
     of: [contributionSchema], // Using contributionSchema to define the structure of contributions
     default: {},
   },
-  contributionDetails: [contributionDetailSchema],
+  contributionDetails: {
+    type: Array,
+    of: [contributionDetailSchema],
+    default: [],
+  },
   ideaBoard: { type: Array, of: boardIdeaSchema, default: [] },
   categories: { type: Array, of: categorySchema, default: [] },
   links: {
