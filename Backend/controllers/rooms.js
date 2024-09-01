@@ -7,8 +7,7 @@ import { io } from "../sockets/sessions.js"; // Adjust the import path as needed
 import { startTimer } from "../utils/sessionUtils.js";
 
 const generateRoomCode = () => {
-  const chars =
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
   let code = "";
   for (let i = 0; i < 4; i++) {
     code += chars.charAt(Math.floor(Math.random() * chars.length));
@@ -34,6 +33,7 @@ export const openRoom = async (req, res) => {
     const userInfo = await User.findOne({ _id });
     const email = userInfo.email;
     const fullName = userInfo.fullName;
+    const profilePhoto = userInfo.profilePhoto;
 
     let roomCode;
     let roomExists = true;
@@ -52,6 +52,8 @@ export const openRoom = async (req, res) => {
         id: req.userId,
         email,
         fullName,
+        profilePhoto,
+        colorIndex: 0,
         timeJoined: new Date(),
       },
       participants: {
@@ -59,6 +61,8 @@ export const openRoom = async (req, res) => {
           id: req.userId,
           email,
           fullName,
+          profilePhoto,
+          colorIndex: 0,
           timeJoined: new Date(),
         },
       },
@@ -102,6 +106,23 @@ export const startRoom = async (req, res) => {
       const currentTime = Date.now();
 
       const endTime = currentTime + req.body.settings.timePerRound * 60 * 1000;
+      const userInfoMap = new Map(
+        await Promise.all(
+          participantIDs.map(async (userId) => {
+            const user = await User.findById(userId);
+
+            return [
+              userId,
+              {
+                fullName: user.fullName,
+                profilePhoto: user.profilePhoto,
+                email: user.email,
+                hidden: false,
+              },
+            ];
+          })
+        )
+      );
 
       const newSession = new ActiveSession({
         roomCode,
@@ -113,6 +134,7 @@ export const startRoom = async (req, res) => {
         endTime,
         totalRounds: participantIDs.length,
         teamQuestion: req.body.teamQuestion,
+        userInfoMap,
       });
 
       await newSession.save();
@@ -141,7 +163,7 @@ export const joinRoom = async (req, res) => {
 
   const _id = req.userId;
   console.log(req.body);
-  const roomCode = req.body.roomCode;
+  const roomCode = req.body.roomCode.toLowerCase();
   console.log("Joining room:", roomCode);
 
   try {
@@ -155,11 +177,15 @@ export const joinRoom = async (req, res) => {
       return res.status(404).json({ message: "Room not found" });
     }
 
+    const colorIndex = room.participants.size;
+
     if (!room.participants.has(_id)) {
       room.participants.set(_id, {
         id: _id,
         email: userInfo.email,
         fullName: userInfo.fullName,
+        profilePhoto: userInfo.profilePhoto,
+        colorIndex, // Assign the calculated colorIndex
         timeJoined: new Date(),
       });
       await room.save();
@@ -201,8 +227,15 @@ export const getParticipants = async (req, res) => {
       return res.status(403).json({ message: "Not authorized" });
     }
 
-    const participantEmails = participantsArray.map((user) => user.email);
-    res.status(200).json(participantEmails);
+    const participantData = participantsArray.map((user) => {
+      return {
+        email: user.email,
+        fullName: user.fullName,
+        profilePhoto: user.profilePhoto,
+        colorIndex: user.colorIndex,
+      };
+    });
+    res.status(200).json(participantData);
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: error });

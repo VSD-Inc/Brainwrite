@@ -89,8 +89,8 @@ module.exports = {
       },
 
       dropShadow: {
-        custom: "0 4px 2px rgba(20, 20, 20, 0.15)",
-        customup: "0 -4px 1px rgba(20, 20, 20, 0.15)",
+        custom: "0 4px 2px rgba(20, 20, 20, 0.08)",
+        customup: "0 -4px 1px rgba(20, 20, 20, 0.08)",
       },
 
       screens: {

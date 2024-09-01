@@ -6,6 +6,9 @@ import {
   signup,
   googleAuth,
   getAllSavedRooms,
+  updateProfile,
+  uploadProfilePhoto,
+
   //verifyEmail,
 } from "../controllers/users.js";
 import auth from "../middleware/auth.js";
@@ -24,5 +27,6 @@ router.get("/:id/", auth, (req, res) => {
 });
 //router.get("/verify-email", verifyEmail);
 router.get("/:id/getAllSavedRooms", auth, getAllSavedRooms);
+router.patch("/:id/updateProfile", auth, uploadProfilePhoto, updateProfile);
 
 export default router;

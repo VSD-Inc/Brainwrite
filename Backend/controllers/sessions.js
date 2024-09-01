@@ -126,6 +126,7 @@ const getSession = async (req, res) => {
       currentRound: session.currentRound,
       userSubmitted: session.submittedUsers.includes(req.userId.toString()),
       submissionCount: session.submittedUsers.length,
+      links: session.links,
     };
     if (!sentIdeaChains) {
       // console.log("No ideas found");
@@ -194,7 +195,6 @@ const getUserChains = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
-
 const getVoterIdeas = async (req, res) => {
   const userId = req.userId;
 
@@ -210,25 +210,38 @@ const getVoterIdeas = async (req, res) => {
     }
 
     const { currentRoom } = user;
-    // console.log("Room: ", currentRoom);
+
     // Find the active session for the room
     const session = await ActiveSession.findOne({ roomCode: currentRoom });
     if (!session) {
       return res.status(400).json({ message: "Session not found" });
     }
 
-    // Retrieve the user's contributions from voterIdeas
-    const voterIdeas = session.voterIdeas.get(userId.toString());
+    // Retrieve and modify the user's contributions from voterIdeas
+    const voterIdeas = session.contributionDetails.map((voterIdea) =>
+      voterIdea.map((idea) => ({
+        contributionID: idea.contribution._id,
+        liked: false,
+        text: idea.contribution.ideaText,
+        //userInfo:,
+      }))
+    );
+    console.log("VoterIdeas: ", voterIdeas);
+    // voterIdeas.map((voterIdea) => {
+    //   console.log(
+    //     "VoterIdea contributione example: ",
+    //     voterIdea[0].contribution
+    //   );
+    // });
 
     if (!voterIdeas) {
-      return res
-        .status(404)
-        .json({ message: "No contributions found for user" });
+      return res.status(404).json({ message: "No contributions found" });
     }
+
     const participants = Array.from(session.participants.values());
     const submissionCount = session.submittedUsers.length;
-
     const totalParticipants = participants.length;
+
     return res.status(200).json({
       totalParticipants,
       voterIdeas,
@@ -240,6 +253,52 @@ const getVoterIdeas = async (req, res) => {
     return res.status(500).json({ message: "Server error" });
   }
 };
+
+// const getVoterIdeas = async (req, res) => {
+//   const userId = req.userId;
+
+//   if (!userId) {
+//     return res.status(400).json({ message: "Missing user info" });
+//   }
+
+//   try {
+//     // Find the active session for the user
+//     const user = await User.findById(req.userId);
+//     if (!user || !user.currentRoom) {
+//       return res.status(400).json({ message: "User not in any room" });
+//     }
+
+//     const { currentRoom } = user;
+//     // console.log("Room: ", currentRoom);
+//     // Find the active session for the room
+//     const session = await ActiveSession.findOne({ roomCode: currentRoom });
+//     if (!session) {
+//       return res.status(400).json({ message: "Session not found" });
+//     }
+
+//     // Retrieve the user's contributions from voterIdeas
+//     const voterIdeas = session.voterIdeas.get(userId.toString());
+
+//     if (!voterIdeas) {
+//       return res
+//         .status(404)
+//         .json({ message: "No contributions found for user" });
+//     }
+//     const participants = Array.from(session.participants.values());
+//     const submissionCount = session.submittedUsers.length;
+
+//     const totalParticipants = participants.length;
+//     return res.status(200).json({
+//       totalParticipants,
+//       voterIdeas,
+//       userSubmitted: session.submittedUsers.includes(userId),
+//       submissionCount,
+//     });
+//   } catch (error) {
+//     console.error("Error retrieving voter ideas:", error);
+//     return res.status(500).json({ message: "Server error" });
+//   }
+// };
 
 const getLeaderboard = async (req, res) => {
   const userId = req.userId;
@@ -278,7 +337,13 @@ const getLeaderboard = async (req, res) => {
     }
     const sessionName = session.sessionName;
 
-    const data = { ideas: ideaBoard, categories, sessionName };
+    const data = {
+      ideas: ideaBoard,
+      categories,
+      sessionName,
+      links: session.links,
+      teamQuestion: session.teamQuestion,
+    };
     return res.status(200).json(data);
   } catch (error) {
     console.error("Error retrieving voter ideas:", error);

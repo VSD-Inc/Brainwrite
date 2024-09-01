@@ -52,6 +52,8 @@ const userSchema = new mongoose.Schema({
     ],
     default: [], // This sets the default value to an empty array
   },
+  profilePhoto: { type: String },
+  companyName: { type: String },
 });
 
 const User = mongoose.models.User || mongoose.model("User", userSchema);

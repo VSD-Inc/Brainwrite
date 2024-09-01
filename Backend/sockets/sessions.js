@@ -112,40 +112,55 @@ const setupSocket = (server) => {
     //   }
     // );
 
-    socket.on("submitIdeas", async ({ userId, roomCode, ideaSubmissions }) => {
-      try {
-        const areAllChainsNew = ideaSubmissions.every(
-          (submission) => !submission.chainId
-        );
+    socket.on(
+      "submitIdeas",
+      async ({ userId, roomCode, ideaSubmissions, newLinks }) => {
+        try {
+          const areAllChainsNew = ideaSubmissions.every(
+            (submission) => !submission.chainId
+          );
 
-        if (areAllChainsNew) {
-          const ideaTexts = ideaSubmissions.map(
-            (submission) => submission.ideaText
-          );
-          const { allSubmitted, round } = await submitIdeasUtil(
-            userId,
-            roomCode,
-            ideaTexts
-          );
-          if (allSubmitted) {
-            const { round: newRound } = await rotateIdeasUtil(roomCode);
-            // The rotation happens and the users will be notified through the ideasRotated event
+          if (areAllChainsNew) {
+            console.log("All Chains New!");
+            const ideaTexts = ideaSubmissions.map(
+              (submission) => submission.ideaText
+            );
+            const { allSubmitted, round } = await submitIdeasUtil(
+              userId,
+              roomCode,
+              ideaTexts
+            );
+            if (allSubmitted) {
+              const { round: newRound } = await rotateIdeasUtil(roomCode);
+              // The rotation happens and the users will be notified through the ideasRotated event
+            }
+          } else {
+            // Combine newLinks into ideaSubmissions
+            console.log("Session.js ideaSubmissions: ", ideaSubmissions);
+            console.log("Session.js newLinks: ", newLinks);
+
+            const combinedSubmissions = ideaSubmissions.map(
+              (submission, index) => ({
+                ...submission,
+                linkId: newLinks[index],
+              })
+            );
+
+            const { allSubmitted, round } = await addToExistingChainsUtil(
+              userId,
+              roomCode,
+              combinedSubmissions // Use the combined submissions here
+            );
+            if (allSubmitted) {
+              const { round: newRound } = await rotateIdeasUtil(roomCode);
+              // The rotation happens and the users will be notified through the ideasRotated event
+            }
           }
-        } else {
-          const { allSubmitted, round } = await addToExistingChainsUtil(
-            userId,
-            roomCode,
-            ideaSubmissions
-          );
-          if (allSubmitted) {
-            const { round: newRound } = await rotateIdeasUtil(roomCode);
-            // The rotation happens and the users will be notified through the ideasRotated event
-          }
+        } catch (error) {
+          console.error("Error submitting ideas:", error);
         }
-      } catch (error) {
-        console.error("Error submitting ideas:", error);
       }
-    });
+    );
     // socket.on("sessionOver", ({ roomCode }) => {
     //   // Remove all listeners for this room
     //   socket.leave(roomCode);
@@ -155,13 +170,10 @@ const setupSocket = (server) => {
     //   socket.emit("sessionOverAcknowledged");
     // });
 
-    socket.on(
-      "submitVotes",
-      async ({ roomCode, userId, contributionIds, votes }) => {
-        console.log("Submit votes socket called");
-        submitVote(roomCode, userId, contributionIds, votes);
-      }
-    );
+    socket.on("submitVotes", async ({ roomCode, userId, votes }) => {
+      console.log("Submit votes socket called");
+      submitVote(roomCode, userId, votes);
+    });
 
     socket.on("ideaDragging", async (data) => {
       console.log("ideaDragging");

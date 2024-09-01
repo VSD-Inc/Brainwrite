@@ -7,9 +7,11 @@
 
   font-family: "Open Sans", sans-serif;
 }
+
 .top-bar {
   position: fixed;
   left: 0;
   right: 0;
-  z-index: 1000; /* Ensure it is above other content */
+  z-index: 1000;
+  /* Ensure it is above other content */
 }

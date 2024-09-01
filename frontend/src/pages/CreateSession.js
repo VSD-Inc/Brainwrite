@@ -10,6 +10,7 @@ import { useDispatch } from "react-redux";
 import { getParticipants } from "../actions/rooms.js";
 import socket from "../socket.js"; // Import the shared socket instance
 import * as routes from "../constants/routeNames.js";
+import ParticipantsBox from "../components/ParticipantsBox.jsx";
 
 import _ from "lodash";
 const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
@@ -185,318 +186,170 @@ const CreateSession = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col text-xlheader text-center bg-white">
-      <div className="flex justify-between">
-        <div className="mt-28 ml-5 md:ml-10 w-[20px] hover:cursor-pointer">
-          <img
-            src="https://brainwrite-assets.s3.amazonaws.com/back-arrow-createsession.svg"
-            alt="back"
-            onClick={backArrowPressed}
-          />
-        </div>
-        <div className="mr-5 md:mr-10 mt-28 hover:cursor-pointer">
-          <img
-            src="https://brainwrite-assets.s3.amazonaws.com/settings-icon-gray-createsession.svg"
-            alt="settings"
-            onClick={customizePressed}
-            className="transition duration-300 ease-in-out hover:rotate-90 rounded-full w-[24px]"
-          />
-        </div>
-      </div>
-      <div className="flex-col justify-center mt-4 sm:mt-0">
-        <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-graybrown400 mb-2">
-          Session ID:
-        </p>
-        <h1 className="font-bold text-5xl md:text-6xl text-orange900">
-          {roomCode}
-        </h1>
-        <img
-          className="mx-auto mt-1"
-          src="https://brainwrite-assets.s3.amazonaws.com/orangeline2.svg"
-          alt="line"
-        />
-      </div>
+    <div className="min-h-screen flex flex-col items-center bg-profile overflow-x-hidden">
+      <div className="min-h-screen w-full flex flex-col justify-around">
+        <div className="flex justify-between w-full">
+          <div className="mt-28 ml-5 md:ml-10 h-[20px] hover:cursor-pointer">
+            <img
+              src="https://brainwrite-assets.s3.amazonaws.com/back-arrow-createsession.svg"
+              alt="back"
+              onClick={backArrowPressed}
+            />
+          </div>
+          <div className="mt-4">
+            <ParticipantsBox participants={users} />
+          </div>
 
-      {/* closed quick bw mobile */}
-      <div className="flex-col justify-center mt-14 md:hidden">
-        <div
-          className={`hover:cursor-pointer flex justify-between mx-auto rounded-lg py-3.5 my-3 max-w-[335px] ${
-            quickBIsOpen ? "hidden" : "block"
-          } ${
-            presetSelection === 1
-              ? "bg-orange300 border-2 border-orange500"
-              : "bg-white"
-          } drop-shadow-custom`}
-          onClick={changeQuickBState}
-        >
-          <img
-            src="https://brainwrite-assets.s3.amazonaws.com/quickbrainwrite.svg"
-            alt="agile"
-            className="ml-4"
-          />
-          <p className="text-sm font-semibold mr-auto ml-4 text-orange900">
-            Agile
+          <div className="mr-5 md:mr-10 mt-28 hover:cursor-pointer">
+            <img
+              src="https://brainwrite-assets.s3.amazonaws.com/settings-icon-gray-createsession.svg"
+              alt="settings"
+              onClick={customizePressed}
+              className="transition duration-300 ease-in-out hover:rotate-90 rounded-full w-[20px]"
+            />
+          </div>
+        </div>
+        <div className="flex-col justify-center items-center mt-4 sm:mt-0">
+          <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-graybrown400 mb-2 text-center">
+            Session ID:
           </p>
+          <h1 className="font-bold text-5xl md:text-6xl text-orange900 text-center">
+            {roomCode}
+          </h1>
           <img
-            src="https://brainwrite-assets.s3.amazonaws.com/dropdownarrow.svg"
-            alt="dropdown arrow"
-            className="mr-4"
+            className="mx-auto mt-1"
+            src="https://brainwrite-assets.s3.amazonaws.com/orangeline2.svg"
+            alt="line"
           />
         </div>
 
-        {/* open quick brainwrite mobile */}
-        <div
-          className={`hover:cursor-pointer mx-auto rounded-lg py-3 my-3 max-w-[335px] ${
-            !quickBIsOpen ? "hidden" : "block"
-          } ${
-            presetSelection === 1
-              ? "bg-orange300 border-2 border-orange500"
-              : "bg-white"
-          } drop-shadow-custom`}
-          onClick={changeQuickBState}
-        >
-          <div className="flex justify-between">
-            <img
-              src="https://brainwrite-assets.s3.amazonaws.com/quickbrainwrite.svg"
-              alt="agile"
-              className="ml-4"
-            />
-            <p className="text-sm font-semibold mr-auto ml-4 text-orange900">
-              Agile
-            </p>
-            <img
-              src="https://brainwrite-assets.s3.amazonaws.com/dropdownarrow.svg"
-              alt="dropdown arrow"
-              className="mr-4 rotate-180"
-            />
+        {/* medium screen deep/quick descriptions */}
+        {/* agile */}
+        <div className="mt-8 flex flex-col md:flex-row items-center justify-center">
+          <div
+            className={`flex flex-col items-center justify-center rounded-lg w-[293px] h-[100px] bg-${
+              presetSelection === 1
+                ? "white ring-[1.6px] ring-orange500"
+                : "white"
+            } hover:ring-[1.6px] active:ring-[2.4px] hover:ring-orange500 drop-shadow-custom hover:cursor-pointer`}
+            onClick={() => handlePresetSelection(1)}
+          >
+            <div className="flex items-center justify-center space-x-2">
+              <img
+                src="https://brainwrite-assets.s3.amazonaws.com/quickbrainwrite.svg"
+                alt="agile"
+                className="h-[24px]"
+              />
+              <p className="text-2xl font-medium ml-4">Agile</p>
+            </div>
+            <div className="flex-col justify-center items-center">
+              <p className="text-base font-medium mt-2 text-graybrown400">
+                2 minutes per round
+              </p>
+            </div>
           </div>
-          <div className="flex-col justify-center items-center">
-            <ul className="text-xs list-disc list-inside mt-4 mb-2 space-y-0 text-left ml-20 text-orange900">
-              <li>Up to 6 participants</li>
-              <li>3 rounds</li>
-              <li>2 minutes per round</li>
-              <li>3 ideas per round</li>
-              <li>Anonymous ideas</li>
-              <li>Dot voting</li>
-            </ul>
-            <div
-              className={`border-2 border-orange500 bg-${
-                presetSelection === 1 ? "white" : "blue300"
-              }/50  rounded-full h-4 w-4 mx-40`}
-              id="quickBSelector"
-              name="quickBSelector"
-              onClick={(e) => {
-                e.stopPropagation();
-                handlePresetSelection(1);
-              }}
-            ></div>
+
+          {/* comprehensive */}
+          <div
+            className={`mt-4 md:mt-0 flex flex-col items-center justify-center rounded-lg hover:cursor-pointer w-[293px] h-[100px] ${
+              presetSelection === 2
+                ? "bg-white ring-[1.6px] ring-orange500"
+                : "bg-white"
+            } hover:ring-[1.6px] active:ring-[2.4px] hover:ring-orange500 drop-shadow-custom mx-3 hover:cursor-pointer`}
+            onClick={() => handlePresetSelection(2)}
+          >
+            <div className="flex items-center justify-center space-x-2">
+              <img
+                src="https://brainwrite-assets.s3.amazonaws.com/compre.svg"
+                alt="comprehensive"
+                className="h-[24px]"
+              />
+              <p className="text-2xl font-medium ml-4">Comprehensive</p>
+            </div>
+            <div className="flex-col justify-center items-center">
+              <p className="text-base font-medium mt-2 text-graybrown400">
+                5 minutes per round
+              </p>
+            </div>
           </div>
         </div>
 
-        {/* closed deep brainwrite mobile */}
-        <div
-          className={`hover:cursor-pointer flex justify-between mx-auto rounded-lg py-3 my-3 max-w-[335px] ${
-            deepBIsOpen ? "hidden" : "block"
-          } ${
-            presetSelection === 2
-              ? "bg-blue200 border-2 border-blue400"
-              : "bg-white"
-          } drop-shadow-custom`}
-          onClick={changeDeepBState}
-        >
-          <img
-            src="https://brainwrite-assets.s3.amazonaws.com/deeplightbulb.svg"
-            alt="comprehensive"
-            className="ml-4 px-1"
-          />
-          <p className="text-sm font-semibold mr-auto ml-4">Comprehensive</p>
-          <img
-            src="https://brainwrite-assets.s3.amazonaws.com/dropdownarrow.svg"
-            alt="dropdown arrow"
-            className="mr-4"
-          />
-        </div>
-
-        {/* open deep brainwrite mobile*/}
-        <div
-          className={`hover:cursor-pointer mx-auto rounded-lg py-3 my-3 max-w-[335px] ${
-            !deepBIsOpen ? "hidden" : "block"
-          } ${
-            presetSelection === 2
-              ? "bg-blue200 border-2 border-blue400"
-              : "bg-white"
-          } drop-shadow-custom`}
-          onClick={changeDeepBState}
-        >
-          <div className="flex justify-between">
+        {/* customize */}
+        <div className="flex justify-center mt-8 group">
+          <button
+            className="flex text-base text-orange500 py-3 w-[250px] rounded-3xl font-medium justify-center items-center space-x-2 border hover:ring-1 hover:ring-orange500 border-orange500"
+            onClick={customizePressed}
+          >
             <img
-              src="https://brainwrite-assets.s3.amazonaws.com/deeplightbulb.svg"
-              alt="comprehensive"
-              className="ml-4 px-1"
+              src="https://brainwrite-assets.s3.amazonaws.com/set-orange.svg"
+              alt="settings"
+              className="w-[18px] transition duration-300 ease-in-out group-hover:rotate-90"
             />
-            <p className="text-sm font-semibold mr-auto ml-4">Comprehensive</p>
-            <img
-              src="https://brainwrite-assets.s3.amazonaws.com/dropdownarrow.svg"
-              alt="dropdown arrow"
-              className="mr-4 rotate-180"
-            />
-          </div>
-          <div className="flex-col justify-center items-center">
-            <ul className="text-xs list-disc list-inside mt-4 mb-2 space-y-0 text-left ml-20 text-orange900">
-              <li>Up to 6 participants</li>
-              <li>5 rounds</li>
-              <li>5 minutes per round</li>
-              <li>6 ideas per round</li>
-              <li>Anonymous ideas</li>
-              <li>Random sampling voting</li>
-            </ul>
-            <div
-              className={`border-2 border-blue500 bg-${
-                presetSelection === 2 ? "white" : "bwpblue"
-              }/50 rounded-full h-4 w-4 mx-40`}
-              id="deepBSelector"
-              name="deepBSelector"
-              onClick={(e) => {
-                e.stopPropagation();
-                handlePresetSelection(2);
-              }}
-            ></div>
-          </div>
+            <span>Customize</span>
+          </button>
         </div>
-      </div>
 
-      {/* medium screen deep/quick descriptions */}
-      <div className="mt-8 hidden md:flex justify-center">
-        <div
-          className={`rounded-lg bg-${
-            presetSelection === 1 ? "orange200 ring-2 ring-orange500" : "white"
-          } hover:bg-orange200 py-3 my-3 w-64 drop-shadow-custom justify-center mx-3 hover:cursor-pointer`}
-          onClick={() => handlePresetSelection(1)}
-        >
-          <div className="flex justify-between">
-            <img
-              src="https://brainwrite-assets.s3.amazonaws.com/quickbrainwrite.svg"
-              alt="agile"
-              className="ml-4"
-            />
-            <p className="text-sm font-medium mr-auto ml-4">Agile</p>
-          </div>
-          <div className="flex-col justify-center items-center">
-            <ul className="text-xs list-disc list-inside mt-4 mb-2 space-y-0 text-left ml-10">
-              <li>Up to 6 participants</li>
-              <li>3 rounds</li>
-              <li>2 minutes per round</li>
-              <li>3 ideas per round</li>
-              <li>Anonymous ideas</li>
-              <li>Dot voting</li>
-            </ul>
+        {/* team question small/mobile */}
+        <div className="flex mx-5 md:hidden items-center justify-center">
+          <div className="">
+            <div className="flex">
+              <input
+                className="text-base w-[335px] h-[48px] pl-3 mt-10 text-left mx-auto placeholder-graybrown400 text-orange900 border-none rounded-lg"
+                id="team-question"
+                type="text"
+                placeholder="Enter your question for the team..."
+                value={teamQuestion} // Controlled input
+                onChange={(e) => setTeamQuestion(e.target.value)} // Update state on change
+              ></input>
+            </div>
+
+            {/* start button small/mobile */}
+            <div className="flex justify-end">
+              <button
+                className="group bg-orange500 mt-5 rounded-full text-orange800 font-medium px-5 py-3 max-w-[80px] hover:cursor-pointer"
+                onClick={startPressed}
+              >
+                <img
+                  src="https://brainwrite-assets.s3.amazonaws.com/white-arrow.svg"
+                  alt="enter"
+                  className="w-[23px] transition duration-300 group-hover:translate-x-2"
+                />
+              </button>
+            </div>
           </div>
         </div>
 
-        <div
-          className={`rounded-lg py-3 my-3 w-64 justify-center mx-3 hover:cursor-pointer ${
-            presetSelection === 2
-              ? "bg-blue200 ring-2 ring-blue400"
-              : "bg-white hover:bg-blue200"
-          } drop-shadow-custom`}
-          onClick={() => handlePresetSelection(2)}
-        >
-          <div className="flex justify-between">
-            <img
-              src="https://brainwrite-assets.s3.amazonaws.com/deeplightbulb.svg"
-              alt="comprehensive"
-              className="ml-4 px-1"
-            />
-            <p className="text-sm font-medium mr-auto ml-4">Comprehensive</p>
-          </div>
-          <div className="flex-col justify-center items-center">
-            <ul className="text-xs list-disc list-inside mt-4 mb-2 space-y-0 text-left ml-10">
-              <li>Up to 6 participants</li>
-              <li>5 rounds</li>
-              <li>5 minutes per round</li>
-              <li>6 ideas per round</li>
-              <li>Anonymous ideas</li>
-              <li>Random sampling voting</li>
-            </ul>
-          </div>
-        </div>
-      </div>
+        {/* team question medium */}
+        <div>
+          <div className="hidden md:flex justify-center items-center mt-6">
+            <div>
+              <input
+                className="border-2 border-none placeholder-graybrown400 text-orange900 text-base py-3 w-[60vw] pl-3 rounded-lg mr-6 text-left"
+                id="team-question"
+                type="text"
+                placeholder="Enter your question for the team..."
+                value={teamQuestion} // Controlled input
+                onChange={(e) => setTeamQuestion(e.target.value)} // Update state on change
+              ></input>
+            </div>
 
-      {/* customize */}
-      <div className="flex justify-center mt-8">
-        <button
-          className="flex bg-orange500 hover:bg-orange400 text-base text-white py-3 w-[250px] rounded-3xl font-medium justify-center items-center space-x-2"
-          onClick={customizePressed}
-        >
-          <img
-            src="https://brainwrite-assets.s3.amazonaws.com/settings-white-icon.svg"
-            alt="settings"
-            className="w-[20px]"
-          />
-          <span>Customize</span>
-        </button>
-      </div>
-
-      {/* team question small/mobile */}
-      <div className="flex md:hidden">
-        <input
-          className="text-base w-[335px] h-[50px] pl-6 mt-10 rounded-3xl text-left mx-auto placeholder-graybrown400 text-orange900 focus:border-blue500"
-          id="team-question"
-          type="text"
-          placeholder="Enter your question for the team..."
-          value={teamQuestion} // Controlled input
-          onChange={(e) => setTeamQuestion(e.target.value)} // Update state on change
-        ></input>
-      </div>
-
-      {/* start button small/mobile */}
-      <div className="flex justify-center md:hidden">
-        <button
-          className="bg-orange100 hover:bg-orange500 hover:text-white mt-5 rounded-2xl text-base text-justify-center text-items-center text-orange800 font-medium px-12 py-3 mb-5 hover:cursor-pointer"
-          onClick={startPressed}
-        >
-          Start
-        </button>
-      </div>
-
-      {/* team question medium */}
-      <div>
-        <div className="hidden md:flex justify-center mt-6">
-          <div>
-            <input
-              className="border-2 border-graybrown400 placeholder-graybrown400 text-orange900 text-base py-3 w-[60vw] pl-6 mr-36 lg:mr-16 xl:mr-0 rounded-3xl text-left focus:border-blue500"
-              id="team-question"
-              type="text"
-              placeholder="Enter your question for the team..."
-              value={teamQuestion} // Controlled input
-              onChange={(e) => setTeamQuestion(e.target.value)} // Update state on change
-            ></input>
-          </div>
-
-          {/* start button medium */}
-          <div className="absolute right-16">
-            <button
-              className="bg-orange100 hover:bg-orange500 hover:text-white rounded-2xl text-base text-justify-center text-items-center text-orange800 font-medium px-12 py-3 hover:cursor-pointer"
-              onClick={startPressed}
-            >
-              Start
-            </button>
+            {/* start button medium */}
+            <div className="group">
+              <button
+                className="bg-orange500 rounded-full text-orange800 font-medium px-5 py-3 hover:cursor-pointer"
+                onClick={startPressed}
+              >
+                <img
+                  src="https://brainwrite-assets.s3.amazonaws.com/white-arrow.svg"
+                  alt="enter"
+                  className="w-[23px]  transition duration-300 group-hover:translate-x-2"
+                />
+              </button>
+            </div>
           </div>
         </div>
       </div>
-      <div className="mt-5 mb-10">
-        <h3 className="text-lg font-bold text-orange900">Participants:</h3>
-        <ul>
-          {users
-            ? users.map((user, index) => (
-                <li key={index} className="text-base text-bwgray mt-3">
-                  {user}
-                </li>
-              ))
-            : ""}
-        </ul>
-      </div>
-      <div className="mt-auto">
+      <div className="mt-auto w-full bottom-0">
         <BottomBar />
       </div>
     </div>

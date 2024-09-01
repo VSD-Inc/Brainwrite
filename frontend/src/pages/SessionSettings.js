@@ -7,6 +7,7 @@ import Slider from "rc-slider";
 import "rc-slider/assets/index.css";
 import { useNavigate, useLocation } from "react-router-dom";
 import * as routes from "../constants/routeNames.js";
+// import { isDragActive } from "framer-motion";
 
 const SessionSettings = () => {
   const navigate = useNavigate();
@@ -65,25 +66,26 @@ const SessionSettings = () => {
 
   const applyPressed = () => {
     console.log(settings);
-    navigate(routes.sessionSettings, { state: { OnLoadData: settings } });
+    navigate(routes.createSession, { state: { OnLoadData: settings } });
   };
 
   const sliderStyle = {
-    trackStyle: [{ backgroundColor: "#2389AF", height: 8 }],
-    railStyle: { backgroundColor: "#90C3D6", opacity: 10, height: 8 },
+    trackStyle: [{ backgroundColor: "#E0752D", height: 8 }],
+    railStyle: { backgroundColor: "#F7D1B7", opacity: 10, height: 8 },
     handleStyle: [
       {
         backgroundColor: "white",
         opacity: 100,
-        borderColor: "darkblue",
+        borderColor: "#E0752D",
         height: 24,
         width: 24,
+        top: 2,
       },
     ],
   };
 
   return (
-    <div className="bg-white">
+    <div className="bg-white md:bg-profile">
       <div className="block md:hidden">
         <div className="h-full text-xlheader">
           <div className="flex justify-between items-start">
@@ -95,7 +97,7 @@ const SessionSettings = () => {
             <img
               src={
                 isBookmarkSaved
-                  ? "https://brainwrite-assets.s3.amazonaws.com/orangebookmark.svg"
+                  ? "https://brainwrite-assets.s3.amazonaws.com/bookmrk-saved.svg"
                   : "https://brainwrite-assets.s3.amazonaws.com/bookmark-unfilled.svg"
               }
               alt="bookmark"
@@ -172,11 +174,12 @@ const SessionSettings = () => {
             </div>
           </div>
 
+          {/* small screens */}
           <div className="flex-col">
             <div className="mb-8">
               <label
                 htmlFor="numberOfRounds"
-                className="flex font-medium ml-1 text-base text-orange900"
+                className="flex font-medium ml-1 text-base text-orange900 mb-1"
               >
                 Number of Rounds
               </label>
@@ -188,7 +191,7 @@ const SessionSettings = () => {
                 onChange={(value) => handleChange("numberOfRounds", value)}
                 {...sliderStyle}
               />
-              <span className="flex font-medium text-graybrown400 ml-1 text-base">
+              <span className="flex font-medium text-graybrown400 ml-1 text-base mt-1">
                 {settings.numberOfRounds} Rounds
               </span>
             </div>
@@ -198,7 +201,7 @@ const SessionSettings = () => {
                 htmlFor="ideasPerRound"
                 className="flex font-medium ml-1 text-base"
               >
-                <span className="inline-block">
+                <span className="inline-block mb-1">
                   Ideas per Round (per Participant)
                 </span>
               </label>
@@ -210,7 +213,7 @@ const SessionSettings = () => {
                 onChange={(value) => handleChange("ideasPerRound", value)}
                 {...sliderStyle}
               />
-              <span className="flex font-medium text-graybrown400 ml-1 text-base">
+              <span className="flex font-medium text-graybrown400 ml-1 text-base mt-1">
                 {settings.ideasPerRound} Ideas
               </span>
             </div>
@@ -218,7 +221,7 @@ const SessionSettings = () => {
             <div className="mb-8">
               <label
                 htmlFor="timePerRound"
-                className="flex font-medium ml-1 text-base"
+                className="flex font-medium ml-1 text-base mb-1"
               >
                 Time per Round
               </label>
@@ -230,7 +233,7 @@ const SessionSettings = () => {
                 onChange={(value) => handleChange("timePerRound", value)}
                 {...sliderStyle}
               />
-              <span className="flex font-medium text-graybrown400 ml-1 text-base">
+              <span className="flex font-medium text-graybrown400 ml-1 text-base mt-1">
                 {settings.timePerRound} Minutes
               </span>
             </div>
@@ -251,9 +254,10 @@ const SessionSettings = () => {
         </div>
       </div>
 
+      {/* medium screen session settings */}
       <div className="hidden md:block overflow-hidden">
         <div className="flex justify-center mx-5">
-          <div className="flex-col border border-graybrown400 mt-28 mb-8 p-5 w-full rounded-lg max-w-[800px]">
+          <div className="flex-col mt-28 mb-8 p-5 w-full rounded-lg bg-white max-w-[800px]">
             <div className="flex justify-between items-start">
               <div className="ml-5">
                 <h1 className="text-2xl font-semibold w-[220px] text-left text-orange900">
@@ -263,7 +267,7 @@ const SessionSettings = () => {
               <img
                 src={
                   isBookmarkSaved
-                    ? "https://brainwrite-assets.s3.amazonaws.com/orangebookmark.svg"
+                    ? "https://brainwrite-assets.s3.amazonaws.com/bookmrk-saved.svg"
                     : "https://brainwrite-assets.s3.amazonaws.com/bookmark-unfilled.svg"
                 }
                 alt="bookmark"
@@ -343,7 +347,7 @@ const SessionSettings = () => {
                 <div className="mb-8">
                   <label
                     htmlFor="numberOfRounds"
-                    className="flex font-medium ml-1 text-base text-orange900"
+                    className="flex font-medium ml-1 text-base text-orange900 mb-1"
                   >
                     Number of Rounds
                   </label>
@@ -355,7 +359,7 @@ const SessionSettings = () => {
                     onChange={(value) => handleChange("numberOfRounds", value)}
                     {...sliderStyle}
                   />
-                  <span className="flex font-medium text-graybrown400 ml-1 text-base">
+                  <span className="flex font-medium text-graybrown400 ml-1 text-base mt-1">
                     {settings.numberOfRounds} Rounds
                   </span>
                 </div>
@@ -365,7 +369,7 @@ const SessionSettings = () => {
                     htmlFor="ideasPerRound"
                     className="flex font-medium ml-1 text-base"
                   >
-                    <span className="inline-block">
+                    <span className="inline-block mb-1">
                       Ideas per Round (per Participant)
                     </span>
                   </label>
@@ -377,7 +381,7 @@ const SessionSettings = () => {
                     onChange={(value) => handleChange("ideasPerRound", value)}
                     {...sliderStyle}
                   />
-                  <span className="flex font-medium text-graybrown400 ml-1 text-base">
+                  <span className="flex font-medium text-graybrown400 ml-1 text-base mt-1">
                     {settings.ideasPerRound} Ideas
                   </span>
                 </div>
@@ -385,7 +389,7 @@ const SessionSettings = () => {
                 <div className="mb-8">
                   <label
                     htmlFor="timePerRound"
-                    className="flex font-medium ml-1 text-base"
+                    className="flex font-medium ml-1 text-base mb-1"
                   >
                     Time per Round
                   </label>
@@ -397,7 +401,7 @@ const SessionSettings = () => {
                     onChange={(value) => handleChange("timePerRound", value)}
                     {...sliderStyle}
                   />
-                  <span className="flex font-medium text-graybrown400 ml-1 text-base">
+                  <span className="flex font-medium text-graybrown400 ml-1 text-base mt-1">
                     {settings.timePerRound} Minutes
                   </span>
                 </div>
