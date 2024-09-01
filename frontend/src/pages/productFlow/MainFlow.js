@@ -1,8 +1,8 @@
 /** @format */
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import 'flowbite';
-import { initFlowbite } from 'flowbite';
+import "flowbite";
+import { initFlowbite } from "flowbite";
 import { useNavigate } from "react-router-dom";
 //import io from "socket.io-client";
 import Timer from "./Timer.jsx";
@@ -25,7 +25,8 @@ const MainFlow = () => {
   const [completedIdeas, setCompletedIdeas] = useState([false, false, false]);
   const [displayedIdeas, setDisplayedIdeas] = useState(["", "", ""]);
   const [chainIds, setChainIds] = useState(["", "", ""]);
-  const [chainText, setChainText] = useState([[""], [""], [""]]);
+  const [chainContributions, setChainContributions] = useState([[], [], []]);
+
   const [editingIndex, setEditingIndex] = useState(null);
   const textareaRefs = [useRef(), useRef(), useRef()];
   const [endTime, setEndTime] = useState(null);
@@ -42,7 +43,11 @@ const MainFlow = () => {
   const [submissionCount, setSubmissionCount] = useState(0);
   const [lastSubmissionTime, setLastSubmissionTime] = useState(0);
   const [authenticated, setAuthenticated] = useState(false);
+
   const [linkedIdeas, setLinkedIdeas] = useState([[], [], []]);
+  const [textLinkedTo, setTextLinkedTo] = useState(["", "", ""]);
+
+  const [links, setLinks] = useState({});
 
   const checkAuthStatus = async () => {
     console.log("Checking user auth");
@@ -70,18 +75,22 @@ const MainFlow = () => {
   }, []);
 
   useEffect(() => {
-    console.log("displayedIdeas changed: ");
-    console.log(displayedIdeas);
+    // console.log("displayedIdeas changed: ");
+    // console.log(displayedIdeas);
   }, [displayedIdeas]);
   const getSessionInfo = async () => {
     const data = await dispatch(getSession(user, navigate));
+    console.log("Received data from dispatch: ", data);
+
     if (data?.found) {
       const ids = data.ideaChains.map((chain) => chain._id);
+
       setChainIds(ids);
-      const texts = data.ideaChains.map((chain) =>
-        chain.contributions.map((contribution) => contribution.ideaText)
+      setChainContributions(
+        data.ideaChains.map((chain) => chain.contributions)
       );
-      setChainText(texts);
+      setLinks(data.links);
+
       if (data.userSubmitted) {
         setSubmitted(true);
       }
@@ -96,7 +105,6 @@ const MainFlow = () => {
     }
   };
 
-
   useEffect(() => {
     if (user) {
       getSessionInfo();
@@ -106,13 +114,13 @@ const MainFlow = () => {
     JSON.parse(localStorage.getItem("room"))?.roomCode
   );
   const [userId, setUserId] = useState("");
-  useEffect(() => {
-    console.log("Updated chainIds:", chainIds);
-  }, [chainIds]);
+  // useEffect(() => {
+  //   console.log("Updated chainIds:", chainIds);
+  // }, [chainIds]);
 
-  useEffect(() => {
-    console.log("Updated chainText:", chainText);
-  }, [chainText]);
+  // useEffect(() => {
+  //   console.log("Updated chainText:", chainText);
+  // }, [chainText]);
   useEffect(() => {
     if (roomCode) {
       console.log(`Joining room: ${roomCode}`);
@@ -121,7 +129,6 @@ const MainFlow = () => {
 
     // ... other effect code
   }, [roomCode]);
-
 
   useEffect(() => {
     // Fetch initial ideas when component mounts
@@ -170,18 +177,22 @@ const MainFlow = () => {
 
     socket.on("ideasRotated", (data) => {
       if (data.socketRoomCode == roomCode) {
-        console.log("Rotated ideas received:");
-        console.log(data);
+        console.log("Received data from rotation: ", data);
         const ids = data.ideaChains.map((chain) => chain._id);
         setChainIds(ids);
-        const texts = data.ideaChains.map((chain) =>
-          chain.contributions.map((contribution) => contribution.ideaText)
+        setChainContributions(
+          data.ideaChains.map((chain) => chain.contributions)
         );
-        setChainText(texts);
+        // .map((chain) =>
+        //   chain.contributions.map((contribution) => contribution.ideaText)
+        // );
+        setLinks(data.links);
+
         setEndTime(data.endTime);
         setCurrentRound(data.round);
         setIdeas(["", "", ""]); // Reset input fields
         setDisplayedIdeas(["", "", ""]);
+        setTextLinkedTo(["", "", ""]);
         setSubmittedIdeas([false, false, false]);
         setCompletedIdeas([false, false, false]);
         setExpandedCard(0);
@@ -200,14 +211,13 @@ const MainFlow = () => {
 
   socket.on("assignedContributions", (data) => {
     if (data.socketRoomCode == roomCode) {
-      console.log(data);
-      const voterIdeas = data?.ideas;
+      // console.log(data);
+      // const voterIdeas = data?.ideas;
       // localStorage.setItem("voterIdeas", JSON.stringify({ voterIdeas }));
 
       navigate(routes.votingRandomSampling);
     }
   });
-
 
   const handleCardClick = (id, e) => {
     e.stopPropagation();
@@ -237,7 +247,7 @@ const MainFlow = () => {
       const newDisplayedIdeas = [...displayedIdeas];
       newDisplayedIdeas[index] = ideaText;
       setDisplayedIdeas(newDisplayedIdeas);
-      console.log("New: ", displayedIdeas);
+      // console.log("New: ", displayedIdeas);
 
       const newCompletedIdeas = [...completedIdeas];
       newCompletedIdeas[index] = true;
@@ -311,6 +321,7 @@ const MainFlow = () => {
         userId,
         roomCode,
         ideaSubmissions,
+        newLinks: textLinkedTo,
       });
       setSubmitted(true);
       setLastSubmissionTime(currentTime);
@@ -345,18 +356,19 @@ const MainFlow = () => {
       ideaText,
       chainId: chainIds[index] || "",
     }));
-    console.log("Idea submissions: ", ideaSubmissions)
+    // console.log("Idea submissions: ", ideaSubmissions);
     socket.emit("submitIdeas", {
       userId,
       roomCode,
       ideaSubmissions,
+      newLinks: textLinkedTo,
     });
     setSubmitted(true);
     setLastSubmissionTime(currentTime);
   };
   const handleEdit = (index, e) => {
     if (e) e.stopPropagation(); // Prevent the card from closing
-    console.log(`Editing idea ${index}`);
+    // console.log(`Editing idea ${index}`);
 
     // Ensure the card stays expanded if not in round 1
     if (currentRound > 1) {
@@ -379,8 +391,8 @@ const MainFlow = () => {
     newSubmittedIdeas[index] = false;
     setSubmittedIdeas(newSubmittedIdeas);
 
-    console.log("Updated ideas:", newIdeas);
-    console.log("Updated completedIdeas:", newCompletedIdeas);
+    // console.log("Updated ideas:", newIdeas);
+    // console.log("Updated completedIdeas:", newCompletedIdeas);
   };
 
   // New useEffect hook to handle focusing on the textarea
@@ -504,38 +516,59 @@ const MainFlow = () => {
   };
 
   //disable submit button
-  const isDisabled = currentRound === 1
-    ? !submittedIdeas.every(Boolean)
-    : (!readyForNextRound || expandedCard !== null);
+  const isDisabled =
+    currentRound === 1
+      ? !submittedIdeas.every(Boolean)
+      : !readyForNextRound || expandedCard !== null;
 
   const cardPositions = ["", "top-5 left-5", "top-10 left-10"];
   const zIndexes = ["z-30", "z-20", "z-10"];
 
-
   // idea chains here
-  const handleLinkIdea = (cardIndex, ideaIndex) => {
+  const handleLinkIdea = (cardIndex, ideaIndex, contributionId) => {
     const newLinkedIdeas = [...linkedIdeas];
-    if (ideaIndex === 0) {
-      // Toggle the link status for the user's idea
-      newLinkedIdeas[cardIndex] = newLinkedIdeas[cardIndex].includes(0) ? [] : [0];
+    const newTextLinkedTo = [...textLinkedTo];
+
+    // if (ideaIndex === 0) {
+    //   // Toggle the link status for the user's idea
+    //   if (newLinkedIdeas[cardIndex].includes(0)) {
+    //     newLinkedIdeas[cardIndex] = [];
+    //     newTextLinkedTo[cardIndex] = ""; // Remove the link
+    //   } else {
+    //     newLinkedIdeas[cardIndex] = [0];
+    //     // Link to the user's own idea (you might want to use a specific ID for this)
+    //     newTextLinkedTo[cardIndex] = "";
+    //   }
+    // } else {
+    // Get the contribution ID for the clicked idea
+
+    if (newTextLinkedTo[cardIndex] == contributionId) {
+      // Remove the link
+      newLinkedIdeas[cardIndex] = newLinkedIdeas[cardIndex].filter(
+        (i) => i !== ideaIndex
+      );
+      newTextLinkedTo[cardIndex] = "";
     } else {
-      // Existing logic for other ideas
-      newLinkedIdeas[cardIndex] = newLinkedIdeas[cardIndex].includes(ideaIndex)
-        ? newLinkedIdeas[cardIndex].filter(i => i !== ideaIndex)
-        : [...newLinkedIdeas[cardIndex], ideaIndex];
+      // Add the link
+      newLinkedIdeas[cardIndex] = [...newLinkedIdeas[cardIndex], ideaIndex];
+      newTextLinkedTo[cardIndex] = contributionId;
     }
+    // }
+
     setLinkedIdeas(newLinkedIdeas);
+    setTextLinkedTo(newTextLinkedTo);
+    // console.log("new text linked to: ", textLinkedTo);
   };
 
-  const renderChainText = (index) => {
-    return chainText[index]
-      .filter((text) => text !== "")
-      .map((text, ideaIndex) => (
-        <li key={ideaIndex} className="mb-2">
-          <span>{text}</span>
-        </li>
-      ));
-  };
+  // const renderChainText = (index) => {
+  //   return chainText[index]
+  //     .filter((text) => text !== "")
+  //     .map((text, ideaIndex) => (
+  //       <li key={ideaIndex} className="mb-2">
+  //         <span>{text}</span>
+  //       </li>
+  //     ));
+  // };
 
   return submitted ? (
     <VotingIntro
@@ -603,7 +636,9 @@ const MainFlow = () => {
               {[0, 1, 2].map((index) => (
                 <div
                   key={index}
-                  className={`w-full h-full bg-${getCardColor(index)} px-4 py-6 rounded-xl mb-4 last:mb-0 flex flex-col`}
+                  className={`w-full h-full bg-${getCardColor(
+                    index
+                  )} px-4 py-6 rounded-xl mb-4 last:mb-0 flex flex-col`}
                   onClick={(e) => handleCardClick(index, e)}
                 >
                   <h2 className="font-semibold mb-1">Idea {index + 1}</h2>
@@ -632,19 +667,22 @@ const MainFlow = () => {
                           id={`source-textarea-${index}`}
                           className={`w-full h-full flex-grow border-none rounded-lg p-3 pb-0 pr-10 default-value-bwgray text-black text-sm text-left bg-${getCardColor(
                             index
-                          )} outline-none focus:ring-[1.6px] ${index === 0
-                            ? "focus:ring-bwdgreen"
-                            : index === 1
+                          )} outline-none focus:ring-[1.6px] ${
+                            index === 0
+                              ? "focus:ring-bwdgreen"
+                              : index === 1
                               ? "focus:ring-bwdpink"
                               : "focus:ring-newdblue"
-                            } focus:ring-opacity-100`}
+                          } focus:ring-opacity-100`}
                           placeholder={`Enter your idea ${index + 1} here...`}
                           value={ideas[index]}
-                          onChange={(e) => handleIdeaChange(index, e.target.value)}
+                          onChange={(e) =>
+                            handleIdeaChange(index, e.target.value)
+                          }
                           onKeyPress={(e) => handleKeyPress(e, index)}
                           onClick={(e) => e.stopPropagation()}
                         />
-                        {ideas[index].trim() !== '' && (
+                        {ideas[index].trim() !== "" && (
                           <button
                             className={`absolute top-1 right-1 p-1 bg-transparent rounded-full transition-all duration-300 ease-in-out
             hover:ring-2 hover:ring-opacity-50 ${getHoverRingColor(index)}`}
@@ -671,231 +709,372 @@ const MainFlow = () => {
       </div>
 
       {/* round 2 and beyond */}
-      {
-        currentRound > 1 && (
-          <div className="flex justify-center items-center mx-5 lg:mx-10">
+      {currentRound > 1 && (
+        <div className="flex justify-center items-center mx-5 lg:mx-10">
+          <div
+            className={`mb-20 px-5 ${
+              isActive ? "w-full" : ""
+            } transition-all transform duration-300 ease-in-out`}
+          >
             <div
-              className={`mb-20 px-5 ${isActive ? "w-full" : ""
-                } transition-all transform duration-300 ease-in-out`}
+              className={`relative w-full mr-5 ${
+                isActive ? "flex flex-col items-center" : "group"
+              } transition-all duration-300 ease-in-out`}
             >
-              <div
-                className={`relative w-full mr-5 ${isActive ? "flex flex-col items-center" : "group"
-                  } transition-all duration-300 ease-in-out`}
-              >
-                {[0, 1, 2].map((index) => {
-                  const isEditing = editingIndex === index;
-                  const isSubmitted = submittedIdeas[index];
-                  const isExpanded = expandedCard === index;
-                  const shouldRender = !expandedCard || isExpanded;
+              {[0, 1, 2].map((index) => {
+                const isEditing = editingIndex === index;
+                const isSubmitted = submittedIdeas[index];
+                const isExpanded = expandedCard === index;
+                const shouldRender = !expandedCard || isExpanded;
 
-                  return shouldRender ? (
-                    <div
-                      key={index}
-                      className={`
+                return shouldRender ? (
+                  <div
+                    key={index}
+                    className={`
                         ${zIndexes[index]} bg-${getCardColor(index)} 
                         w-[320px] h-[367px] md:h-[448px] rounded-lg drop-shadow-custom 
                         transition-all duration-300 ease-in-out transform
-                        ${isExpanded ? "-mb-5 w-full lg:max-w-[800px] max-h-[360px]" : "hidden"}
+                        ${
+                          isExpanded
+                            ? "-mb-5 w-full lg:max-w-[800px] max-h-[360px]"
+                            : "hidden"
+                        }
                         overflow-hidden
                       `}
-                    >
-
-                      {expandedCard === index && isActive ? (
-                        <div className="flex flex-col py-3 px-6 relative bg-white">
-                          {currentRound > 1 && (
-                            <>
-                              <div
-                                className={`${getHeaderColor(
-                                  index,
-                                  expandedCard === index
-                                )} p-3 transition-colors duration-300 -mt-3 -mx-6 mb-2`}
-                              >
-                                <h2
-                                  className={`w-full font-semibold text-base text-left ${expandedCard === index && isActive
+                  >
+                    {expandedCard === index && isActive ? (
+                      <div className="flex flex-col py-3 px-6 relative bg-white">
+                        {currentRound > 1 && (
+                          <>
+                            <div
+                              className={`${getHeaderColor(
+                                index,
+                                expandedCard === index
+                              )} p-3 transition-colors duration-300 -mt-3 -mx-6 mb-2`}
+                            >
+                              <h2
+                                className={`w-full font-semibold text-base text-left ${
+                                  expandedCard === index && isActive
                                     ? "text-white"
                                     : "text-black"
-                                    }`}
-                                >
-                                  Idea {index + 1}
-                                </h2>
-                              </div>
-                              {/* scroll area */}
-                              <div className="flex flex-col items-center w-full h-full overflow-x-hidden rounded-2xl pb-32 md:pscrollbar-52 max-h-[367px] md:max-h-[448px] overflow-y-auto mt-1  scrollbar-thumb-profile scrollbar-thumb-rounded-md scrollbar-w-1 px-2">
-                                <div className="flex flex-col flex-grow w-full max-w-[600px] p-4 rounded-lg">
-                                  {/* previous participants' ideas */}
-                                  <div
-                                    className={`bg-${getCardColor(
-                                      index
-                                    )} flex flex-col mb-3 rounded-lg p-4 w-full h-full max-w-[600px]`}
-                                  >
-                                    <div className="flex flex-row justify-between relative">
-                                      <h2 className="text-left pt-1 text-md md:text-base font-semibold">
-                                        Participant X
-                                      </h2>
-                                      <button onClick={() => handleLinkIdea(index, chainText[index].length - 1)}>
-                                        <img
-                                          src={linkedIdeas[index].includes(chainText[index].length - 1)
-                                            ? `https://brainwrite-assets.s3.amazonaws.com/linked-${index === 0 ? "green" : index === 1 ? "purple" : "blue"}.svg`
-                                            : "https://brainwrite-assets.s3.amazonaws.com/unlinked.svg"}
-                                          className="static w-8 h-8 top-0 right-0 lg:absolute lg:-right-20"
-                                          alt={linkedIdeas[index].includes(chainText[index].length - 1) ? "Linked" : "Unlinked"}
-                                        />
-                                      </button>
-                                    </div>
-                                    <ul className="py-4 list-inside text-sm md:text-base w-full text-left flex-grow break-words pr-10">
-                                      {renderChainText(index)}
-                                    </ul>
-                                  </div>
+                                }`}
+                              >
+                                Idea {index + 1}
+                              </h2>
+                            </div>
+                            {/* scroll area */}
+                            <div className="flex flex-col items-center w-full h-full overflow-x-hidden rounded-2xl pb-32 md:pb-52 max-h-[367px] md:max-h-[448px] overflow-y-auto mt-1 scrollbar scrollbar-thumb-profile scrollbar-thumb-rounded-md scrollbar-w-1 px-2">
+                              <div className="flex flex-col flex-grow w-full max-w-[600px] p-4 rounded-lg">
+                                {/* previous participants' ideas */}
+                                {chainContributions[index].map(
+                                  (contribution, contribIndex) => {
+                                    if (contribution.isParent) {
+                                      return (
+                                        <div>
+                                          <div
+                                            key={contribIndex}
+                                            className={`bg-${getCardColor(
+                                              index
+                                            )} flex flex-col mb-3 rounded-lg p-4 w-full h-full max-w-[600px]`}
+                                          >
+                                            <div className="flex flex-row justify-between relative">
+                                              <h2 className="text-left pt-1 text-md md:text-base font-semibold">
+                                                {contribution.userInfo?.hidden
+                                                  ? contribution.alias
+                                                  : contribution.userInfo
+                                                      ?.fullName}
+                                              </h2>
+                                              <button
+                                                onClick={() =>
+                                                  handleLinkIdea(
+                                                    index,
+                                                    contribIndex,
+                                                    contribution._id
+                                                  )
+                                                }
+                                              >
+                                                <img
+                                                  src={
+                                                    textLinkedTo[index] ==
+                                                    contribution._id
+                                                      ? `https://brainwrite-assets.s3.amazonaws.com/linked-${
+                                                          index === 0
+                                                            ? "green"
+                                                            : index === 1
+                                                            ? "purple"
+                                                            : "blue"
+                                                        }.svg`
+                                                      : "https://brainwrite-assets.s3.amazonaws.com/unlinked.svg"
+                                                  }
+                                                  className="static w-8 h-8 top-0 right-0 lg:absolute lg:-right-20"
+                                                  alt={
+                                                    textLinkedTo[index] ==
+                                                    contribution._id
+                                                      ? "Linked"
+                                                      : "Unlinked"
+                                                  }
+                                                />
+                                              </button>
+                                            </div>
+                                            <div className="py-4 text-sm md:text-base w-full text-left flex-grow break-words pr-10">
+                                              {contribution.ideaText}
+                                            </div>
+                                          </div>
+                                          {/* display child ideas: */}
+                                          {links[contribution._id].map(
+                                            (childId) => {
+                                              // console.log("childId: ", childId);
+                                              const matchingContribution =
+                                                chainContributions[index].find(
+                                                  (contribution) => {
+                                                    // console.log(
+                                                    //   "Contribution: ",
+                                                    //   contribution
+                                                    // );
+                                                    return (
+                                                      contribution._id ===
+                                                      childId
+                                                    );
+                                                  }
+                                                );
+                                              // console.log(
+                                              //   "Matching contribution: ",
+                                              //   matchingContribution
+                                              // );
 
-                                  {/* Display inputted text, current participant's idea */}
-                                  {isSubmitted && !isEditing && (
-                                    <div className={` bg-${getCardColor(index)} flex flex-col flex-grow max-w-[600px] mb-8 rounded-lg p-4 ${linkedIdeas[index].includes(0) ? 'ml-10' : ''}`}>
-                                      <div className="flex flex-row justify-between">
-                                        <h3 className="text-left pt-1 text-md md:text-base font-semibold">Your idea</h3>
-                                      </div>
-                                      <div
-                                        id={`target-display-${index}`}
-                                        className={`flex items-start p-2 text-sm md:text-base text-left rounded-md bg-opacity-50 cursor-pointer`}
-                                        onClick={(e) => handleEdit(index, e)}
-                                      >
-                                        <img
-                                          src="https://brainwrite-assets.s3.amazonaws.com/edit-icon.svg"
-                                          className="hover:cursor-pointer mr-2 flex-shrink-0"
-                                          alt="Edit"
-                                          style={{ width: "24px", height: "24px" }}
-                                        />
-                                        <div className="flex-grow w-full break-words pr-10">
-                                          {displayedIdeas[index]}
+                                              return (
+                                                <div
+                                                  className={`bg-${getCardColor(
+                                                    index
+                                                  )} flex flex-col flex-grow max-w-[600px] mb-8 rounded-lg p-4 ml-10`}
+                                                >
+                                                  <div className="flex flex-row justify-between">
+                                                    <h3 className="text-left pt-1 text-md md:text-base font-semibold">
+                                                      Child Idea
+                                                    </h3>
+                                                  </div>
+                                                  <div
+                                                    id={`target-display-${index}`}
+                                                    className={`flex items-start p-2 text-sm md:text-base text-left rounded-md bg-opacity-50 cursor-pointer`}
+                                                  >
+                                                    <div className="flex-grow w-full break-words pr-10">
+                                                      {matchingContribution
+                                                        ? matchingContribution.ideaText
+                                                        : "Idea not found"}
+                                                    </div>
+                                                  </div>
+                                                </div>
+                                              );
+                                            }
+                                          )}
+                                          {/* Display user's inputted idea if it's linked to this parent */}
+                                          {textLinkedTo[index] ===
+                                            contribution._id &&
+                                            isSubmitted &&
+                                            !isEditing && (
+                                              <div
+                                                className={`bg-${getCardColor(
+                                                  index
+                                                )} flex flex-col flex-grow max-w-[600px] mb-8 rounded-lg p-4 ml-10`}
+                                              >
+                                                <div className="flex flex-row justify-between">
+                                                  <h3 className="text-left pt-1 text-md md:text-base font-semibold">
+                                                    Your idea
+                                                  </h3>
+                                                </div>
+                                                <div
+                                                  id={`target-display-${index}`}
+                                                  className={`flex items-start p-2 text-sm md:text-base text-left rounded-md bg-opacity-50 cursor-pointer`}
+                                                  onClick={(e) =>
+                                                    handleEdit(index, e)
+                                                  }
+                                                >
+                                                  <img
+                                                    src="https://brainwrite-assets.s3.amazonaws.com/edit-icon.svg"
+                                                    className="hover:cursor-pointer mr-2 flex-shrink-0"
+                                                    alt="Edit"
+                                                    style={{
+                                                      width: "24px",
+                                                      height: "24px",
+                                                    }}
+                                                  />
+                                                  <div className="flex-grow w-full break-words pr-10">
+                                                    {displayedIdeas[index]}
+                                                  </div>
+                                                </div>
+                                              </div>
+                                            )}
                                         </div>
+                                      );
+                                    }
+                                    return null;
+                                  }
+                                )}
+                                {/* Display inputted text, current participant's idea */}
+                                {isSubmitted && !isEditing && (
+                                  <div
+                                    className={` bg-${getCardColor(
+                                      index
+                                    )} flex flex-col flex-grow max-w-[600px] mb-8 rounded-lg p-4 ${
+                                      textLinkedTo[index] != "" ? "hidden" : ""
+                                    }`}
+                                  >
+                                    <div className="flex flex-row justify-between">
+                                      <h3 className="text-left pt-1 text-md md:text-base font-semibold">
+                                        Your idea
+                                      </h3>
+                                    </div>
+                                    <div
+                                      id={`target-display-${index}`}
+                                      className={`flex items-start p-2 text-sm md:text-base text-left rounded-md bg-opacity-50 cursor-pointer`}
+                                      onClick={(e) => handleEdit(index, e)}
+                                    >
+                                      <img
+                                        src="https://brainwrite-assets.s3.amazonaws.com/edit-icon.svg"
+                                        className="hover:cursor-pointer mr-2 flex-shrink-0"
+                                        alt="Edit"
+                                        style={{
+                                          width: "24px",
+                                          height: "24px",
+                                        }}
+                                      />
+                                      <div className="flex-grow w-full break-words pr-10">
+                                        {displayedIdeas[index]}
                                       </div>
                                     </div>
-                                  )}
-                                </div>
+                                  </div>
+                                )}
                               </div>
-                            </>
-                          )}
+                            </div>
+                          </>
+                        )}
 
-                          {!(isSubmitted && !isEditing) && (
-                            // Textarea
-                            <div className="fixed py-2 drop-shadow-customup flex flex-row w-full h-auto bg-white left-0 bottom-0">
-                              <textarea
-                                ref={textareaRefs[index]}
-                                id={`source-textarea-${index}`}
-                                className={`h-[40px] w-full mx-2 md:mx-5 flex-grow border-none rounded-full pr-14 pl-6 default-value-bwgray text-black text-base text-left bg-${getCardColor(
-                                  index
-                                )}`}
-                                placeholder="Enter your idea here..."
-                                value={ideas[index]}
-                                onChange={(e) =>
-                                  handleIdeaChange(index, e.target.value)
-                                }
-                                onKeyPress={(e) => handleKeyPress(e, index)}
-                                onClick={(e) => e.stopPropagation()}
-                              />
-                              <button
-                                className={`absolute top-3 right-3 md:right-6 p-1 bg-transparent rounded-full transition-all duration-300 ease-in-out
+                        {!(isSubmitted && !isEditing) && (
+                          // Textarea
+                          <div className="fixed py-2 drop-shadow-customup flex flex-row w-full h-auto bg-white left-0 bottom-0">
+                            <textarea
+                              ref={textareaRefs[index]}
+                              id={`source-textarea-${index}`}
+                              className={`h-[40px] w-full mx-2 md:mx-5 flex-grow border-none rounded-full pr-14 pl-6 default-value-bwgray text-black text-base text-left bg-${getCardColor(
+                                index
+                              )}`}
+                              placeholder="Enter your idea here..."
+                              value={ideas[index]}
+                              onChange={(e) =>
+                                handleIdeaChange(index, e.target.value)
+                              }
+                              onKeyPress={(e) => handleKeyPress(e, index)}
+                              onClick={(e) => e.stopPropagation()}
+                            />
+                            <button
+                              className={`absolute top-3 right-3 md:right-6 p-1 bg-transparent rounded-full transition-all duration-300 ease-in-out
                                 hover:ring-2 hover:ring-opacity-50 ${getHoverRingColor(
                                   index
                                 )}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleSubmit(index);
+                              }}
+                            >
+                              <img
+                                src={getButtonImage(index)}
+                                alt="Submit"
+                                className="w-6 h-6"
+                              />
+                            </button>
+                          </div>
+                        )}
+
+                        {/* next and done buttons, back arrow */}
+                        <div
+                          className={`fixed bg-white w-full bottom-0 -mx-6 drop-shadow-customup ${
+                            submittedIdeas[index] ? "" : "hidden"
+                          }`}
+                        >
+                          <div className="flex justify-center items-center pt-4 px-3 pb-3">
+                            {index > 0 ? (
+                              <img
+                                src={getBackArrowImage(index)}
+                                alt="back arrow"
+                                className="w-[16px] h-[16px] cursor-pointer absolute left-3"
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  handleSubmit(index);
+                                  handleBack(index);
+                                }}
+                              />
+                            ) : (
+                              <div className="w-[16px]"></div> // Placeholder to maintain layout
+                            )}
+
+                            {completedIdeas.every(Boolean) ? (
+                              <button
+                                className={`bg-${getCardColor(
+                                  index
+                                )} text-sm text-black font-semibold w-[112px] h-[40px] rounded-[32px] ${
+                                  index === 0 ? "mr-5" : "mr-1"
+                                }`}
+                                onClick={handleDone}
+                              >
+                                Done
+                              </button>
+                            ) : index < 2 ? (
+                              <button
+                                className={`bg-opacity-0 text-sm font-semibold text-black ${getHeaderColor(
+                                  index,
+                                  true
+                                )}  ${index === 0 ? "mr-5" : "mr-1"}`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleNext(index);
                                 }}
                               >
-                                <img
-                                  src={getButtonImage(index)}
-                                  alt="Submit"
-                                  className="w-6 h-6"
-                                />
+                                Next
                               </button>
-                            </div>
-                          )}
-
-                          {/* next and done buttons, back arrow */}
-                          <div
-                            className={`fixed bg-white w-full bottom-0 -mx-6 drop-shadow-customup ${submittedIdeas[index] ? "" : "hidden"
-                              }`}
-                          >
-                            <div className="flex justify-center items-center pt-4 px-3 pb-3">
-                              {index > 0 ? (
-                                <img
-                                  src={getBackArrowImage(index)}
-                                  alt="back arrow"
-                                  className="w-[16px] h-[16px] cursor-pointer absolute left-3"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleBack(index);
-                                  }}
-                                />
-                              ) : (
-                                <div className="w-[16px]"></div> // Placeholder to maintain layout
-                              )}
-
-                              {completedIdeas.every(Boolean) ? (
+                            ) : (
+                              <div className="px-6">
                                 <button
-                                  className={`bg-${getCardColor(
-                                    index
-                                  )} text-sm text-black font-semibold w-[112px] h-[40px] rounded-[32px] ${index === 0 ? 'mr-5' : 'mr-1'
-                                    }`}
-                                  onClick={handleDone}
+                                  data-tooltip-target="tooltip-dark"
+                                  type="button"
+                                  className="bg-opacity-0 text-sm font-semibold text-black cursor-not-allowed px-6"
                                 >
                                   Done
                                 </button>
-                              ) : index < 2 ? (
-                                <button
-                                  className={`bg-opacity-0 text-sm font-semibold text-black ${getHeaderColor(
-                                    index,
-                                    true
-                                  )}  ${index === 0 ? 'mr-5' : 'mr-1'
-                                    }`}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleNext(index);
-                                  }}
+                                <div
+                                  id="tooltip-dark"
+                                  role="tooltip"
+                                  className="absolute z-100 invisible inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700"
                                 >
-                                  Next
-                                </button>
-                              ) : (
-                                <div className="px-6">
-                                  <button
-                                    data-tooltip-target="tooltip-dark"
-                                    type="button"
-                                    className="bg-opacity-0 text-sm font-semibold text-black cursor-not-allowed px-6"
-                                  >
-                                    Done
-                                  </button>
+                                  Submit all ideas!
                                   <div
-                                    id="tooltip-dark"
-                                    role="tooltip"
-                                    className="absolute z-100 invisible inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700"
-                                  >
-                                    Submit all ideas!
-                                    <div className="tooltip-arrow" data-popper-arrow></div>
-                                  </div>
+                                    className="tooltip-arrow"
+                                    data-popper-arrow
+                                  ></div>
                                 </div>
-                              )}
-                            </div>
+                              </div>
+                            )}
                           </div>
                         </div>
-                      ) : (
-                        <p
-                          className={`text-sm text-left py-3 px-6 break-words ${submittedIdeas[index] ? "text-black" : "text-graybrown400"
-                            }`}
-                        >
-                          {submittedIdeas[index]
-                            ? displayedIdeas[index]
-                            : "Enter your idea here..."}
-                        </p>
-                      )
-                      }
-                    </div>
-                  ) : null;
-                })}
-              </div>
+                      </div>
+                    ) : (
+                      <p
+                        className={`text-sm text-left py-3 px-6 break-words ${
+                          submittedIdeas[index]
+                            ? "text-black"
+                            : "text-graybrown400"
+                        }`}
+                      >
+                        {submittedIdeas[index]
+                          ? displayedIdeas[index]
+                          : "Enter your idea here..."}
+                      </p>
+                    )}
+                  </div>
+                ) : null;
+              })}
             </div>
           </div>
-        )
-      }
+        </div>
+      )}
 
       {/* progress dots */}
       {currentRound > 1 && expandedCard !== null && (
@@ -907,14 +1086,14 @@ const MainFlow = () => {
                 index === 0
                   ? "border-bwgreen"
                   : index === 1
-                    ? "border-bwpink"
-                    : "border-newblue";
+                  ? "border-bwpink"
+                  : "border-newblue";
               const bgColor =
                 index === 0
                   ? "bg-bwgreen"
                   : index === 1
-                    ? "bg-bwpink"
-                    : "bg-newblue";
+                  ? "bg-bwpink"
+                  : "bg-newblue";
 
               return (
                 <div
@@ -930,17 +1109,17 @@ const MainFlow = () => {
             })}
           </div>
         </div>
-      )
-      }
+      )}
 
       {/* Submit button */}
       {currentRound === 1 && (
         <div className="flex justify-center mb-24">
           <button
-            className={`font-semibold text-sm w-[140px] h-[40px] rounded-full ${isDisabled
-              ? "border border-graybrown400 text-graybrown400 cursor-not-allowed"
-              : "bg-white text-orange900 hover:text-orange500 active:ring-[1.6px] active:ring-white"
-              }`}
+            className={`font-semibold text-sm w-[140px] h-[40px] rounded-full ${
+              isDisabled
+                ? "border border-graybrown400 text-graybrown400 cursor-not-allowed"
+                : "bg-white text-orange900 hover:text-orange500 active:ring-[1.6px] active:ring-white"
+            }`}
             onClick={handleDone}
             disabled={isDisabled}
           >
@@ -952,7 +1131,7 @@ const MainFlow = () => {
       <div className="mb-20">
         {/* Scrolling was clunky so i added this div */}
       </div>
-    </div >
+    </div>
   );
 };
 

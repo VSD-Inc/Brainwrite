@@ -7,8 +7,7 @@ import { io } from "../sockets/sessions.js"; // Adjust the import path as needed
 import { startTimer } from "../utils/sessionUtils.js";
 
 const generateRoomCode = () => {
-  const chars =
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
   let code = "";
   for (let i = 0; i < 4; i++) {
     code += chars.charAt(Math.floor(Math.random() * chars.length));
@@ -107,6 +106,23 @@ export const startRoom = async (req, res) => {
       const currentTime = Date.now();
 
       const endTime = currentTime + req.body.settings.timePerRound * 60 * 1000;
+      const userInfoMap = new Map(
+        await Promise.all(
+          participantIDs.map(async (userId) => {
+            const user = await User.findById(userId);
+
+            return [
+              userId,
+              {
+                fullName: user.fullName,
+                profilePhoto: user.profilePhoto,
+                email: user.email,
+                hidden: false,
+              },
+            ];
+          })
+        )
+      );
 
       const newSession = new ActiveSession({
         roomCode,
@@ -118,6 +134,7 @@ export const startRoom = async (req, res) => {
         endTime,
         totalRounds: participantIDs.length,
         teamQuestion: req.body.teamQuestion,
+        userInfoMap,
       });
 
       await newSession.save();
@@ -146,7 +163,7 @@ export const joinRoom = async (req, res) => {
 
   const _id = req.userId;
   console.log(req.body);
-  const roomCode = req.body.roomCode;
+  const roomCode = req.body.roomCode.toLowerCase();
   console.log("Joining room:", roomCode);
 
   try {

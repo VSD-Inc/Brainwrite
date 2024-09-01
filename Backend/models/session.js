@@ -2,6 +2,14 @@
 
 import mongoose from "mongoose";
 import { settingSchema, participantSchema } from "./room.js";
+const userInfoSchema = new mongoose.Schema({
+  profilePhoto: { type: String },
+  companyName: { type: String },
+  email: { type: String },
+  password: { type: String },
+  fullName: { type: String },
+  hidden: { type: Boolean, default: false }, //This tag will save me some time later
+});
 
 // A contribution would be one idea (Or, one add-on to an idea).
 // A contribution tracks the contribution that was written, and the user who wrote it.
@@ -9,6 +17,12 @@ const contributionSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   ideaText: { type: String, default: "" },
   contributedAt: { type: Date, default: Date.now },
+  isParent: {
+    type: Boolean,
+    default: true, // Default to true until proven otherwise
+  },
+  userInfo: { type: userInfoSchema },
+  alias: { type: String },
 });
 
 // A chain has a list of contributions
@@ -45,13 +59,13 @@ const contributionDetailSchema = new mongoose.Schema({
     type: contributionSchema,
     required: true,
   },
-  sentToUsers: [
-    {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
-  ],
+  // sentToUsers: [
+  //   {
+  //     type: mongoose.Schema.Types.ObjectId,
+  //     ref: "User",
+  //     required: true,
+  //   },
+  // ],
   score: {
     type: Number,
     default: 0,
@@ -79,7 +93,11 @@ const activeSessionSchema = new mongoose.Schema({
   settings: {
     type: settingSchema,
   },
-  createdAt: { type: Date, default: Date.now },
+  createdAt: {
+    type: Date,
+    default: new Date(),
+    expires: 18000, // Expiration time in seconds
+  },
   submittedUsers: { type: [String], default: [] },
   participants: {
     type: Map,
@@ -109,9 +127,23 @@ const activeSessionSchema = new mongoose.Schema({
     of: [contributionSchema], // Using contributionSchema to define the structure of contributions
     default: {},
   },
-  contributionDetails: [contributionDetailSchema],
+  contributionDetails: {
+    type: Array,
+    of: [contributionDetailSchema],
+    default: [],
+  },
   ideaBoard: { type: Array, of: boardIdeaSchema, default: [] },
   categories: { type: Array, of: categorySchema, default: [] },
+  links: {
+    type: Map,
+    of: [mongoose.Schema.Types.ObjectId], // Map of arrays, each containing contributionSchema IDs
+    default: new Map(),
+  },
+  userInfoMap: {
+    type: Map,
+    of: userInfoSchema, // Using contributionSchema to define the structure of contributions
+    default: {},
+  },
 });
 
 const ActiveSession = mongoose.model("ActiveSession", activeSessionSchema);
