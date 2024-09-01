@@ -44,7 +44,6 @@ jobs:
         env:
           REACT_APP_SERVER_BASE_URL: ${{secrets.REACT_APP_SERVER_BASE_URL}}
           REACT_APP_GOOGLE_CLIENT_ID: ${{secrets.REACT_APP_GOOGLE_CLIENT_ID}}
-                    REACT_APP_GOOGLE_CLIENT_ID: ${{secrets.REACT_APP_GOOGLE_CLIENT_ID}}
 
         run: |
           docker run -d -p 80:80 --name dev-frontend-app-container vesidious/brainwrite-frontend:dev
