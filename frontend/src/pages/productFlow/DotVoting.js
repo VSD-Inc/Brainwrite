@@ -102,7 +102,7 @@ const DotVoting = () => {
 
   const [submissionCount, setSubmissionCount] = useState(0);
   const [totalParticipants, setTotalParticipants] = useState(0);
-  const MAX_VOTES = 10; // Use this to set a max number of votes
+  const MAX_VOTES = 12; // Use this to set a max number of votes
   const [remainingLikes, setRemainingLikes] = useState(MAX_VOTES);
 
   const [submitted, setSubmitted] = useState(false);

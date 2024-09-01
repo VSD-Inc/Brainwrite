@@ -1,335 +1,337 @@
 /** @format */
-import SavedRoom from "../models/savedroom.js";
-import User from "../models/user.js";
 
-import ActiveSession from "../models/session.js";
+// /** @format */
+// import SavedRoom from "../models/savedroom.js";
+// import User from "../models/user.js";
 
-import { io, userSocketMap } from "../sockets/sessions.js"; // Import io and userSocketMap
+// import ActiveSession from "../models/session.js";
 
-async function getAllContributions(session) {
-  try {
-    if (!session) {
-      throw new Error("Session not found");
-    }
+// import { io, userSocketMap } from "../sockets/sessions.js"; // Import io and userSocketMap
 
-    let allContributions = [];
+// async function getAllContributions(session) {
+//   try {
+//     if (!session) {
+//       throw new Error("Session not found");
+//     }
 
-    session.userIdeas.forEach((userIdea) => {
-      userIdea.ideaChains.forEach((ideaChain) => {
-        ideaChain.contributions.forEach((contribution) => {
-          allContributions.push(contribution);
-        });
-      });
-    });
+//     let allContributions = [];
 
-    return allContributions;
-  } catch (error) {
-    console.error("Error getting contributions:", error);
-    throw error;
-  }
-}
+//     session.userIdeas.forEach((userIdea) => {
+//       userIdea.ideaChains.forEach((ideaChain) => {
+//         ideaChain.contributions.forEach((contribution) => {
+//           allContributions.push(contribution);
+//         });
+//       });
+//     });
 
-async function distributeContributions(session) {
-  const contributions = await getAllContributions(session);
-  const participants = Array.from(session.participants.values());
-  const n = participants.length;
+//     return allContributions;
+//   } catch (error) {
+//     console.error("Error getting contributions:", error);
+//     throw error;
+//   }
+// }
 
-  // Create a map to store the distributions
-  const distributionMap = new Map(participants.map((p) => [p.id, []]));
+// async function distributeContributions(session) {
+//   const contributions = await getAllContributions(session);
+//   const participants = Array.from(session.participants.values());
+//   const n = participants.length;
 
-  if (n === 1) {
-    console.log("One participant");
-    // If there's only one participant, assign them all their own ideas
-    distributionMap.get(participants[0].id).push(...contributions);
-    for (const [userId, contributions] of distributionMap) {
-      const filteredContributions = contributions.filter(
-        (contribution) => contribution.ideaText !== ""
-      );
-      distributionMap.set(userId, filteredContributions);
-    }
+//   // Create a map to store the distributions
+//   const distributionMap = new Map(participants.map((p) => [p.id, []]));
 
-    console.log("Distribution map: ", distributionMap);
+//   if (n === 1) {
+//     console.log("One participant");
+//     // If there's only one participant, assign them all their own ideas
+//     distributionMap.get(participants[0].id).push(...contributions);
+//     for (const [userId, contributions] of distributionMap) {
+//       const filteredContributions = contributions.filter(
+//         (contribution) => contribution.ideaText !== ""
+//       );
+//       distributionMap.set(userId, filteredContributions);
+//     }
 
-    return distributionMap;
-  } else if (n === 2) {
-    console.log("Two participants");
+//     console.log("Distribution map: ", distributionMap);
 
-    // If there are two participants, give them each other's ideas
-    const [p1, p2] = participants;
-    contributions.forEach((contribution) => {
-      if (contribution.userId.toString() === p1.id) {
-        distributionMap.get(p2.id).push(contribution);
-      } else {
-        distributionMap.get(p1.id).push(contribution);
-      }
-    });
-    for (const [userId, contributions] of distributionMap) {
-      const filteredContributions = contributions.filter(
-        (contribution) => contribution.ideaText !== ""
-      );
-      distributionMap.set(userId, filteredContributions);
-    }
+//     return distributionMap;
+//   } else if (n === 2) {
+//     console.log("Two participants");
 
-    return distributionMap;
-  } else if (n === 3) {
-    console.log("Three participants");
+//     // If there are two participants, give them each other's ideas
+//     const [p1, p2] = participants;
+//     contributions.forEach((contribution) => {
+//       if (contribution.userId.toString() === p1.id) {
+//         distributionMap.get(p2.id).push(contribution);
+//       } else {
+//         distributionMap.get(p1.id).push(contribution);
+//       }
+//     });
+//     for (const [userId, contributions] of distributionMap) {
+//       const filteredContributions = contributions.filter(
+//         (contribution) => contribution.ideaText !== ""
+//       );
+//       distributionMap.set(userId, filteredContributions);
+//     }
 
-    // If there are three participants, give each idea to the two participants who didn't create it
-    contributions.forEach((contribution) => {
-      participants.forEach((participant) => {
-        if (participant.id !== contribution.userId.toString()) {
-          distributionMap.get(participant.id).push(contribution);
-        }
-      });
-    });
-    return distributionMap;
-  } else {
-    // For 4 or more participants, use the original distribution logic
-    const shuffledContributions = shuffleArray(contributions);
+//     return distributionMap;
+//   } else if (n === 3) {
+//     console.log("Three participants");
 
-    for (let i = 0; i < shuffledContributions.length; i++) {
-      const contribution = shuffledContributions[i];
-      const eligibleParticipants = participants.filter(
-        (p) =>
-          p.id !== contribution.userId.toString() &&
-          distributionMap.get(p.id).length < 6 * n
-      );
+//     // If there are three participants, give each idea to the two participants who didn't create it
+//     contributions.forEach((contribution) => {
+//       participants.forEach((participant) => {
+//         if (participant.id !== contribution.userId.toString()) {
+//           distributionMap.get(participant.id).push(contribution);
+//         }
+//       });
+//     });
+//     return distributionMap;
+//   } else {
+//     // For 4 or more participants, use the original distribution logic
+//     const shuffledContributions = shuffleArray(contributions);
 
-      if (eligibleParticipants.length < 2) {
-        throw new Error("Unable to distribute contributions fairly");
-      }
+//     for (let i = 0; i < shuffledContributions.length; i++) {
+//       const contribution = shuffledContributions[i];
+//       const eligibleParticipants = participants.filter(
+//         (p) =>
+//           p.id !== contribution.userId.toString() &&
+//           distributionMap.get(p.id).length < 6 * n
+//       );
 
-      const selectedParticipants = shuffleArray(eligibleParticipants).slice(
-        0,
-        2
-      );
+//       if (eligibleParticipants.length < 2) {
+//         throw new Error("Unable to distribute contributions fairly");
+//       }
 
-      selectedParticipants.forEach((p) => {
-        distributionMap.get(p.id).push(contribution);
-      });
-    }
-  }
+//       const selectedParticipants = shuffleArray(eligibleParticipants).slice(
+//         0,
+//         2
+//       );
 
-  console.log("Distribution map: ", distributionMap);
-  selectedParticipants.forEach((p) => {
-    console.log("Individiaul map value: ", distributionMap.get(p.id));
-    // distributionMap.get(p.id).push(contribution);
-  });
+//       selectedParticipants.forEach((p) => {
+//         distributionMap.get(p.id).push(contribution);
+//       });
+//     }
+//   }
 
-  // Verify distribution
-  // for (const [participantId, assignedContributions] of distributionMap) {
-  //   const expectedCount = n < 4 ? 3 * n : 6 * n;
-  //   if (assignedContributions.length !== expectedCount) {
-  //     throw new Error(`Uneven distribution for participant ${participantId}`);
-  //   }
-  // }
-  for (const [userId, contributions] of distributionMap) {
-    const filteredContributions = contributions.filter(
-      (contribution) => contribution.ideaText !== ""
-    );
-    distributionMap.set(userId, filteredContributions);
-  }
+//   console.log("Distribution map: ", distributionMap);
+//   selectedParticipants.forEach((p) => {
+//     console.log("Individiaul map value: ", distributionMap.get(p.id));
+//     // distributionMap.get(p.id).push(contribution);
+//   });
 
-  return distributionMap;
-}
+//   // Verify distribution
+//   // for (const [participantId, assignedContributions] of distributionMap) {
+//   //   const expectedCount = n < 4 ? 3 * n : 6 * n;
+//   //   if (assignedContributions.length !== expectedCount) {
+//   //     throw new Error(`Uneven distribution for participant ${participantId}`);
+//   //   }
+//   // }
+//   for (const [userId, contributions] of distributionMap) {
+//     const filteredContributions = contributions.filter(
+//       (contribution) => contribution.ideaText !== ""
+//     );
+//     distributionMap.set(userId, filteredContributions);
+//   }
 
-// Helper function to shuffle an array (unchanged)
-function shuffleArray(array) {
-  const shuffled = [...array];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  return shuffled;
-}
+//   return distributionMap;
+// }
 
-async function setupVote(session) {
-  try {
-    const distributionMap = await distributeContributions(session);
+// // Helper function to shuffle an array (unchanged)
+// function shuffleArray(array) {
+//   const shuffled = [...array];
+//   for (let i = shuffled.length - 1; i > 0; i--) {
+//     const j = Math.floor(Math.random() * (i + 1));
+//     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+//   }
+//   return shuffled;
+// }
 
-    const contributionDetails = new Map();
+// async function setupVote(session) {
+//   try {
+//     const distributionMap = await distributeContributions(session);
 
-    for (const [participantId, assignedContributions] of distributionMap) {
-      const socketId = userSocketMap[participantId]; // Access socketId from userSocketMap
-      if (socketId) {
-        io.to(socketId).emit("assignedContributions", {
-          ideas: assignedContributions,
-          socketRoomCode: session.roomCode,
-        });
-      }
+//     const contributionDetails = new Map();
 
-      // Update the voterIdeas map within the session
-      if (!session.voterIdeas) {
-        session.voterIdeas = new Map();
-      }
-      session.voterIdeas.set(participantId, assignedContributions);
+//     for (const [participantId, assignedContributions] of distributionMap) {
+//       const socketId = userSocketMap[participantId]; // Access socketId from userSocketMap
+//       if (socketId) {
+//         io.to(socketId).emit("assignedContributions", {
+//           ideas: assignedContributions,
+//           socketRoomCode: session.roomCode,
+//         });
+//       }
 
-      // Add contribution details to the contributionDetails map
-      assignedContributions.forEach((contribution) => {
-        if (!contributionDetails.has(contribution.id)) {
-          contributionDetails.set(contribution.id, {
-            contribution,
-            sentToUsers: [],
-            score: 0,
-          });
-        }
-        contributionDetails
-          .get(contribution.id)
-          .sentToUsers.push(participantId);
-      });
-    }
+//       // Update the voterIdeas map within the session
+//       if (!session.voterIdeas) {
+//         session.voterIdeas = new Map();
+//       }
+//       session.voterIdeas.set(participantId, assignedContributions);
 
-    // Update the session with the sent idea chains
-    session.sentIdeaChains = Array.from(distributionMap).map(
-      ([userId, contributions]) => ({
-        userId,
-        ideaChains: [{ contributions }],
-      })
-    );
+//       // Add contribution details to the contributionDetails map
+//       assignedContributions.forEach((contribution) => {
+//         if (!contributionDetails.has(contribution.id)) {
+//           contributionDetails.set(contribution.id, {
+//             contribution,
+//             sentToUsers: [],
+//             score: 0,
+//           });
+//         }
+//         contributionDetails
+//           .get(contribution.id)
+//           .sentToUsers.push(participantId);
+//       });
+//     }
 
-    // Save the contribution details in the session
-    session.contributionDetails = Array.from(contributionDetails.values());
+//     // Update the session with the sent idea chains
+//     session.sentIdeaChains = Array.from(distributionMap).map(
+//       ([userId, contributions]) => ({
+//         userId,
+//         ideaChains: [{ contributions }],
+//       })
+//     );
 
-    // Save the updated session
-    await session.save();
-  } catch (error) {
-    console.error("Error setting up vote:", error);
-    throw error;
-  }
-}
+//     // Save the contribution details in the session
+//     session.contributionDetails = Array.from(contributionDetails.values());
 
-const submitVote = async (roomCode, userId, contributionIds, votes) => {
-  try {
-    if (contributionIds.length !== votes.length) {
-      throw new Error("Contributions and votes length mismatch");
-    }
+//     // Save the updated session
+//     await session.save();
+//   } catch (error) {
+//     console.error("Error setting up vote:", error);
+//     throw error;
+//   }
+// }
 
-    const session = await ActiveSession.findOne({ roomCode });
-    if (!session) {
-      throw new Error("Session not found");
-    }
+// const submitVote = async (roomCode, userId, contributionIds, votes) => {
+//   try {
+//     if (contributionIds.length !== votes.length) {
+//       throw new Error("Contributions and votes length mismatch");
+//     }
 
-    if (!session.voterIdeas.has(userId)) {
-      throw new Error("User has no assigned contributions to vote on");
-    }
-    if (session.submittedUsers.includes(userId)) {
-      throw new Error("User has already voted.");
-    }
+//     const session = await ActiveSession.findOne({ roomCode });
+//     if (!session) {
+//       throw new Error("Session not found");
+//     }
 
-    const assignedContributions = session.voterIdeas.get(userId);
-    const assignedContributionIds = assignedContributions.map((contrib) =>
-      contrib._id.toString()
-    );
+//     if (!session.voterIdeas.has(userId)) {
+//       throw new Error("User has no assigned contributions to vote on");
+//     }
+//     if (session.submittedUsers.includes(userId)) {
+//       throw new Error("User has already voted.");
+//     }
 
-    // Ensure all contributionIds are within the assigned contributions
-    for (const contribId of contributionIds) {
-      if (!assignedContributionIds.includes(contribId)) {
-        throw new Error(
-          `User does not have access to contribution ${contribId}`
-        );
-      }
-    }
+//     const assignedContributions = session.voterIdeas.get(userId);
+//     const assignedContributionIds = assignedContributions.map((contrib) =>
+//       contrib._id.toString()
+//     );
 
-    // Ensure the user hasn't already voted
-    if (!session.votedUsers) {
-      session.votedUsers = new Map();
-    }
-    if (session.votedUsers.has(userId)) {
-      throw new Error("User has already submitted votes");
-    }
+//     // Ensure all contributionIds are within the assigned contributions
+//     for (const contribId of contributionIds) {
+//       if (!assignedContributionIds.includes(contribId)) {
+//         throw new Error(
+//           `User does not have access to contribution ${contribId}`
+//         );
+//       }
+//     }
 
-    // Update the scores of the contributions
-    contributionIds.forEach((contribId, index) => {
-      const contributionDetail = session.contributionDetails.find(
-        (detail) => detail.contribution._id.toString() === contribId
-      );
-      if (contributionDetail) {
-        contributionDetail.score += votes[index];
-      }
-    });
+//     // Ensure the user hasn't already voted
+//     if (!session.votedUsers) {
+//       session.votedUsers = new Map();
+//     }
+//     if (session.votedUsers.has(userId)) {
+//       throw new Error("User has already submitted votes");
+//     }
 
-    // Mark the user as having voted
-    session.votedUsers.set(userId, true);
-    session.submittedUsers.push(userId);
-    // Save the session
-    const submissionCount = session.submittedUsers.length;
+//     // Update the scores of the contributions
+//     contributionIds.forEach((contribId, index) => {
+//       const contributionDetail = session.contributionDetails.find(
+//         (detail) => detail.contribution._id.toString() === contribId
+//       );
+//       if (contributionDetail) {
+//         contributionDetail.score += votes[index];
+//       }
+//     });
 
-    await session.save();
-    io.to(roomCode).emit("userSubmittedVotes", {
-      submissionCount,
-      socketRoomCode: roomCode,
-    });
-    const everyoneSubmitted = session.rotation.every((participantId) =>
-      session.submittedUsers.includes(participantId)
-    );
-    if (everyoneSubmitted) {
-      handleVoteEnd(roomCode);
-    }
+//     // Mark the user as having voted
+//     session.votedUsers.set(userId, true);
+//     session.submittedUsers.push(userId);
+//     // Save the session
+//     const submissionCount = session.submittedUsers.length;
 
-    return { success: true, message: "Votes submitted successfully" };
-  } catch (error) {
-    console.error("Error submitting votes:", error);
-    return { success: false, message: error.message };
-  }
-};
+//     await session.save();
+//     io.to(roomCode).emit("userSubmittedVotes", {
+//       submissionCount,
+//       socketRoomCode: roomCode,
+//     });
+//     const everyoneSubmitted = session.rotation.every((participantId) =>
+//       session.submittedUsers.includes(participantId)
+//     );
+//     if (everyoneSubmitted) {
+//       handleVoteEnd(roomCode);
+//     }
 
-export const handleVoteEnd = async (roomCode) => {
-  //TODO:
-  //Session is done. We need to stop listening for submissions, and stop timer.
-  //The rest will be handled in setupVote.
-  const session = await ActiveSession.findOne({ roomCode });
-  const participants = Array.from(session.participants.values());
-  const participantIds = participants.map((p) => p.id);
+//     return { success: true, message: "Votes submitted successfully" };
+//   } catch (error) {
+//     console.error("Error submitting votes:", error);
+//     return { success: false, message: error.message };
+//   }
+// };
 
-  console.log("Vote over");
+// export const handleVoteEnd = async (roomCode) => {
+//   //TODO:
+//   //Session is done. We need to stop listening for submissions, and stop timer.
+//   //The rest will be handled in setupVote.
+//   const session = await ActiveSession.findOne({ roomCode });
+//   const participants = Array.from(session.participants.values());
+//   const participantIds = participants.map((p) => p.id);
 
-  // io.to(roomCode).emit("sessionOver");
+//   console.log("Vote over");
 
-  // Update session status in the database
-  session.status = "leaderboard";
-  const contributionDetails = session.contributionDetails;
+//   // io.to(roomCode).emit("sessionOver");
 
-  const ideaBoard = contributionDetails.map((d) => {
-    return { text: d.contribution.ideaText, score: d.score };
-  });
-  console.log("ideaBoard: ", ideaBoard);
+//   // Update session status in the database
+//   session.status = "leaderboard";
+//   const contributionDetails = session.contributionDetails;
 
-  const newSavedRoom = new SavedRoom({
-    roomCode,
-    ideaBoard,
-    categories: [
-      { id: "category1", title: "", color: "bg-graybrown150", ideas: [] },
-      { id: "category2", title: "", color: "bg-graybrown150", ideas: [] },
-      { id: "category3", title: "", color: "bg-graybrown150", ideas: [] },
-    ],
-  });
-  await newSavedRoom.save();
+//   const ideaBoard = contributionDetails.map((d) => {
+//     return { text: d.contribution.ideaText, score: d.score };
+//   });
+//   console.log("ideaBoard: ", ideaBoard);
 
-  const newSavedRoomEntry = {
-    roomId: newSavedRoom._id,
-    alias: roomCode, // You can change this to whatever alias you want to use
-    date: new Date(),
-  };
+//   const newSavedRoom = new SavedRoom({
+//     roomCode,
+//     ideaBoard,
+//     categories: [
+//       { id: "category1", title: "", color: "bg-graybrown150", ideas: [] },
+//       { id: "category2", title: "", color: "bg-graybrown150", ideas: [] },
+//       { id: "category3", title: "", color: "bg-graybrown150", ideas: [] },
+//     ],
+//   });
+//   await newSavedRoom.save();
 
-  for (const participantId of participantIds) {
-    try {
-      // Update the user's savedRooms array
-      const updatedUser = await User.findByIdAndUpdate(
-        participantId,
-        { $addToSet: { savedRooms: newSavedRoomEntry } },
-        { new: true }
-      );
-    } catch (error) {
-      console.error(`Error updating user ${participantId}:`, error);
-    }
+//   const newSavedRoomEntry = {
+//     roomId: newSavedRoom._id,
+//     alias: roomCode, // You can change this to whatever alias you want to use
+//     date: new Date(),
+//   };
 
-    const socketId = userSocketMap[participantId]; // Access socketId from userSocketMap
-    if (socketId) {
-      io.to(socketId).emit("voteComplete", { socketRoomCode: roomCode });
-    }
-  }
+//   for (const participantId of participantIds) {
+//     try {
+//       // Update the user's savedRooms array
+//       const updatedUser = await User.findByIdAndUpdate(
+//         participantId,
+//         { $addToSet: { savedRooms: newSavedRoomEntry } },
+//         { new: true }
+//       );
+//     } catch (error) {
+//       console.error(`Error updating user ${participantId}:`, error);
+//     }
 
-  return { done: true };
-};
+//     const socketId = userSocketMap[participantId]; // Access socketId from userSocketMap
+//     if (socketId) {
+//       io.to(socketId).emit("voteComplete", { socketRoomCode: roomCode });
+//     }
+//   }
 
-export { setupVote, submitVote };
+//   return { done: true };
+// };
+
+// export { setupVote, submitVote };
