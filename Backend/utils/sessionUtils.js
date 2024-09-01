@@ -1,6 +1,8 @@
 /** @format */
 
 import ActiveSession from "../models/session.js";
+import User from "../models/user.js";
+
 import { io, userSocketMap } from "../sockets/sessions.js"; // Import io and userSocketMap
 import { setupVote } from "./setupVoteUtils.js";
 import mongoose from "mongoose";
@@ -64,18 +66,24 @@ export const submitIdeasUtil = async (
 
     // Prepare the contributions array update
     const ideaChainsUpdate = ideaTexts.map((ideaText, index) => {
-      const newContribution = {
-        _id: new mongoose.Types.ObjectId(), // Create a new ObjectId for the contribution
-        userId,
-        ideaText,
-        contributedAt: new Date(),
-      };
+      if (ideaText != "") {
+        const newContribution = {
+          _id: new mongoose.Types.ObjectId(), // Create a new ObjectId for the contribution
+          userId,
+          ideaText,
+          contributedAt: new Date(),
+        };
 
-      // Update the links map with the new contribution ID
-      session.links.set(newContribution._id, []);
+        // Update the links map with the new contribution ID
+        session.links.set(newContribution._id, []);
 
+        return {
+          contributions: [newContribution],
+          createdAt: userIdeas.ideaChains[index]?.createdAt || new Date(),
+        };
+      }
       return {
-        contributions: [newContribution],
+        contributions: [],
         createdAt: userIdeas.ideaChains[index]?.createdAt || new Date(),
       };
     });
@@ -203,7 +211,7 @@ export const addToExistingChainsUtil = async (
         });
         //(chain) => chain._id.toString() === chainId;
 
-        if (chainIndex !== -1) {
+        if (chainIndex !== -1 && ideaText != "") {
           // Create the new contribution
           const newContribution = {
             _id: new mongoose.Types.ObjectId(), // Create a new ObjectId for the contribution
@@ -233,14 +241,14 @@ export const addToExistingChainsUtil = async (
         }
       }
 
-      if (!chainUpdated) {
-        throw new Error("Invalid chainId provided");
-      }
+      // if (!chainUpdated) {
+      //   throw new Error("Invalid chainId provided");
+      // }
     }
 
-    if (!validChainIdFound) {
-      throw new Error("No valid chainId found in user ideas");
-    }
+    // if (!validChainIdFound) {
+    //   throw new Error("No valid chainId found in user ideas");
+    // }
 
     // Push the userId to submittedUsers
     session.submittedUsers.push(userId);
@@ -339,7 +347,7 @@ export const handleRoundEnd = async (roomCode) => {
           if (userSentChains && userSentChains.ideaChains.length > 0) {
             const ideaSubmissions = userSentChains.ideaChains.map((chain) => ({
               chainId: chain._id.toString(),
-              ideaText: "404",
+              ideaText: "",
             }));
             console.log(`Adding to existing chains for user ${participantId}`);
             await addToExistingChainsUtil(
@@ -350,12 +358,7 @@ export const handleRoundEnd = async (roomCode) => {
             );
           } else {
             console.log(`Submitting new ideas for user ${participantId}`);
-            await submitIdeasUtil(
-              participantId,
-              roomCode,
-              ["404", "404", "404"],
-              false
-            );
+            await submitIdeasUtil(participantId, roomCode, ["", "", ""], false);
           }
 
           // Refetch session after each auto-submission
@@ -549,14 +552,23 @@ export const rotateIdeasUtil = async (roomCode) => {
       userId: userIdeas.userId,
       ideaChains: userIdeas.ideaChains.map((chain) => ({
         _id: chain._id,
-        contributions: chain.contributions.map((contribution) => ({
-          _id: contribution._id,
-          userId: contribution.userId,
-          ideaText: contribution.ideaText,
-          isParent: ![...session.links.values()].some((linkedIds) =>
-            linkedIds.includes(contribution._id)
-          ),
-        })),
+        contributions: chain.contributions.map((contribution) => {
+          // const userInfo = getUserInfo(contribution.userId);
+          const participantNumber =
+            session.rotation.indexOf(contribution.userId) + 1;
+          const alias = "Participant " + participantNumber;
+          const userInfo = session.userInfoMap.get(contribution.userId);
+          console.log("userInfo: ", userInfo);
+          return {
+            _id: contribution._id,
+            userInfo: session.settings.anonymity ? { hidden: true } : userInfo,
+            alias,
+            ideaText: contribution.ideaText,
+            isParent: ![...session.links.values()].some((linkedIds) =>
+              linkedIds.includes(contribution._id)
+            ),
+          };
+        }),
       })),
     }));
 

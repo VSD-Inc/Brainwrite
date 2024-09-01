@@ -15,6 +15,8 @@ const JoinSession = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
+  const params = new URLSearchParams(location.search);
+
   const checkAuthStatus = async () => {
     console.log("Checking user auth");
     const authenticated = await dispatch(checkUserAuth(user, navigate));
@@ -22,6 +24,15 @@ const JoinSession = () => {
       navigate(routes.login);
     }
   };
+  useEffect(() => {
+    const urlRoomCode = params.get("roomcode");
+    if (urlRoomCode) {
+      setRoomCode(urlRoomCode); // Set the room code from URL
+      if (user && urlRoomCode.length === 4) {
+        dispatch(joinRoom(user, urlRoomCode, navigate)); // Automatically join the room if code is valid
+      }
+    }
+  }, [location.search, user]);
 
   useEffect(() => {
     if (!user) {
@@ -53,46 +64,48 @@ const JoinSession = () => {
   };
 
   return (
-    <div className="bg-profile">
-      <div className="flex flex-col">
-        <div className="flex mt-28 mb-[-7rem] ml-5 md:ml-10 h-[20px] mb-0 hover:cursor-pointer">
-          <img
-            src="https://brainwrite-assets.s3.amazonaws.com/back-arrow-createsession.svg"
-            alt="back"
-            onClick={backArrowPressed}
-          />
+    !params.get("roomcode") && (
+      <div className="bg-profile">
+        <div className="flex flex-col">
+          <div className="flex mt-28 mb-[-7rem] ml-5 md:ml-10 h-[20px] mb-0 hover:cursor-pointer">
+            <img
+              src="https://brainwrite-assets.s3.amazonaws.com/back-arrow-createsession.svg"
+              alt="back"
+              onClick={backArrowPressed}
+            />
+          </div>
         </div>
-      </div>
 
-      <div className="h-[100vh] w-[100vw] flex justify-center items-center ">
-        <div className="flex flex-col items-center">
-          <img
-            className="w-[80px] h-auto m-10"
-            src="https://brainwrite-assets.s3.amazonaws.com/logo-orange.svg"
-            alt="Brainwrite B Logo"
-          />
-          <div className="mb-4">
-            <div className="flex flex-col items-center">
-              <input
-                className="appearance-none border-none rounded-lg w-[90vw] max-w-[400px] h-[50px] py-2 px-3 text-orange900 leading-tight font-medium placeholder-graybrown400"
-                id="roomCode"
-                type="text"
-                placeholder="Enter Session ID"
-                value={roomCode}
-                onChange={(e) => setRoomCode(e.target.value)}
-              />
-              <button
-                className="items-center m-4 justify-center bg-orange500 hover:bg-orange400 text-white font-medium rounded-full w-[90vw] max-w-[400px] h-[50px]"
-                onClick={joinClicked}
-              >
-                Join
-              </button>
+        <div className="h-[100vh] w-[100vw] flex justify-center items-center ">
+          <div className="flex flex-col items-center">
+            <img
+              className="w-[80px] h-auto m-10"
+              src="https://brainwrite-assets.s3.amazonaws.com/logo-orange.svg"
+              alt="Brainwrite B Logo"
+            />
+            <div className="mb-4">
+              <div className="flex flex-col items-center">
+                <input
+                  className="appearance-none border-none rounded-lg w-[90vw] max-w-[400px] h-[50px] py-2 px-3 text-orange900 leading-tight font-medium placeholder-graybrown400"
+                  id="roomCode"
+                  type="text"
+                  placeholder="Enter Session ID"
+                  value={roomCode}
+                  onChange={(e) => setRoomCode(e.target.value)}
+                />
+                <button
+                  className="items-center m-4 justify-center bg-orange500 hover:bg-orange400 text-white font-medium rounded-full w-[90vw] max-w-[400px] h-[50px]"
+                  onClick={joinClicked}
+                >
+                  Join
+                </button>
+              </div>
             </div>
           </div>
         </div>
+        <BottomBar />
       </div>
-      <BottomBar />
-    </div>
+    )
   );
 };
 

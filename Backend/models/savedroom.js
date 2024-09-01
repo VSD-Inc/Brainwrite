@@ -41,7 +41,13 @@ const savedRoomSchema = new mongoose.Schema({
   contributionDetails: [contributionDetailSchema],
   ideaBoard: { type: Array, of: boardIdeaSchema, default: [] },
   categories: { type: Array, of: categorySchema, default: [] },
+  teamQuestion: { type: String, default: "" },
   sessionName: { type: String, default: "Untitled" },
+  links: {
+    type: Map,
+    of: [mongoose.Schema.Types.ObjectId], // Map of arrays, each containing contributionSchema IDs
+    default: new Map(),
+  },
   createdAt: {
     type: Date,
     default: new Date(),

@@ -210,36 +210,25 @@ async function setupVote(session) {
   }
 }
 
-const submitVote = async (roomCode, userId, contributionIds, votes) => {
+const submitVote = async (roomCode, userId, votes) => {
   try {
     // if (contributionIds.length !== votes.length) {
     //   throw new Error("Contributions and votes length mismatch");
     // }
 
     const session = await ActiveSession.findOne({ roomCode });
+    console.log("votes", votes);
+    console.log("ContributionDetails", session.contributionDetails);
+
     if (!session) {
       throw new Error("Session not found");
     }
 
-    if (!session.voterIdeas.has(userId)) {
+    if (!session.rotation.includes(userId)) {
       throw new Error("User has no assigned contributions to vote on");
     }
     if (session.submittedUsers.includes(userId)) {
       throw new Error("User has already voted.");
-    }
-
-    const assignedContributions = session.voterIdeas.get(userId);
-    const assignedContributionIds = assignedContributions.map((contrib) =>
-      contrib._id.toString()
-    );
-
-    // Ensure all contributionIds are within the assigned contributions
-    for (const contribId of contributionIds) {
-      if (!assignedContributionIds.includes(contribId)) {
-        throw new Error(
-          `User does not have access to contribution ${contribId}`
-        );
-      }
     }
 
     // Ensure the user hasn't already voted
@@ -249,21 +238,24 @@ const submitVote = async (roomCode, userId, contributionIds, votes) => {
     if (session.votedUsers.has(userId)) {
       throw new Error("User has already submitted votes");
     }
-
-    // Update the scores of the contributions
-    contributionIds.forEach((contribId, index) => {
-      const contributionDetail = session.contributionDetails.find(
-        (detail) => detail.contribution._id.toString() === contribId
-      );
-      if (contributionDetail) {
-        contributionDetail.score += votes[index];
-      }
+    // Add one to the score of any contribution detail where vote has the corresponding contribution as liked
+    // If Marius saw this for-loop, I do truly believe he would
+    votes.forEach((voteArray) => {
+      voteArray.forEach((vote) => {
+        if (vote.liked) {
+          session.contributionDetails.forEach((detailArray) => {
+            detailArray.forEach((detail) => {
+              if (detail.contribution._id.toString() === vote.contributionID) {
+                detail.score += 1;
+              }
+            });
+          });
+        }
+      });
     });
 
-    // Mark the user as having voted
     session.votedUsers.set(userId, true);
     session.submittedUsers.push(userId);
-    // Save the session
     const submissionCount = session.submittedUsers.length;
 
     await session.save();
@@ -301,14 +293,19 @@ export const handleVoteEnd = async (roomCode) => {
   session.status = "leaderboard";
   const contributionDetails = session.contributionDetails;
 
-  const ideaBoard = contributionDetails.map((d) => {
-    return { text: d.contribution.ideaText, score: d.score };
+  const ideaBoard = [];
+  contributionDetails.map((contributionLink) => {
+    contributionLink.map((d) => {
+      ideaBoard.push({ text: d.contribution.ideaText, score: d.score });
+    });
   });
   console.log("ideaBoard: ", ideaBoard);
 
   const newSavedRoom = new SavedRoom({
     roomCode,
     ideaBoard,
+    links: session.links,
+    teamQuestion: session.teamQuestion,
     categories: [
       { id: "category1", title: "", color: "bg-graybrown150", ideas: [] },
       { id: "category2", title: "", color: "bg-graybrown150", ideas: [] },
@@ -322,6 +319,8 @@ export const handleVoteEnd = async (roomCode) => {
     alias: roomCode, // You can change this to whatever alias you want to use
     date: new Date(),
   };
+  const sessionToBeDeleted = await ActiveSession.findOne({ roomCode });
+  await sessionToBeDeleted.deleteOne();
 
   for (const participantId of participantIds) {
     try {

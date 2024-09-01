@@ -2,6 +2,14 @@
 
 import mongoose from "mongoose";
 import { settingSchema, participantSchema } from "./room.js";
+const userInfoSchema = new mongoose.Schema({
+  profilePhoto: { type: String },
+  companyName: { type: String },
+  email: { type: String },
+  password: { type: String },
+  fullName: { type: String },
+  hidden: { type: Boolean, default: false }, //This tag will save me some time later
+});
 
 // A contribution would be one idea (Or, one add-on to an idea).
 // A contribution tracks the contribution that was written, and the user who wrote it.
@@ -13,6 +21,8 @@ const contributionSchema = new mongoose.Schema({
     type: Boolean,
     default: true, // Default to true until proven otherwise
   },
+  userInfo: { type: userInfoSchema },
+  alias: { type: String },
 });
 
 // A chain has a list of contributions
@@ -83,7 +93,11 @@ const activeSessionSchema = new mongoose.Schema({
   settings: {
     type: settingSchema,
   },
-  createdAt: { type: Date, default: Date.now },
+  createdAt: {
+    type: Date,
+    default: new Date(),
+    expires: 18000, // Expiration time in seconds
+  },
   submittedUsers: { type: [String], default: [] },
   participants: {
     type: Map,
@@ -124,6 +138,11 @@ const activeSessionSchema = new mongoose.Schema({
     type: Map,
     of: [mongoose.Schema.Types.ObjectId], // Map of arrays, each containing contributionSchema IDs
     default: new Map(),
+  },
+  userInfoMap: {
+    type: Map,
+    of: userInfoSchema, // Using contributionSchema to define the structure of contributions
+    default: {},
   },
 });
 

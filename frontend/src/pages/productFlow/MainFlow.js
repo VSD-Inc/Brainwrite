@@ -80,6 +80,7 @@ const MainFlow = () => {
   }, [displayedIdeas]);
   const getSessionInfo = async () => {
     const data = await dispatch(getSession(user, navigate));
+    console.log("Received data from dispatch: ", data);
 
     if (data?.found) {
       const ids = data.ideaChains.map((chain) => chain._id);
@@ -90,7 +91,6 @@ const MainFlow = () => {
       );
       setLinks(data.links);
 
-      // console.log("chainContributions", chainContributions);
       if (data.userSubmitted) {
         setSubmitted(true);
       }
@@ -177,8 +177,7 @@ const MainFlow = () => {
 
     socket.on("ideasRotated", (data) => {
       if (data.socketRoomCode == roomCode) {
-        // console.log("Rotated ideas received:");
-        // console.log(data);
+        console.log("Received data from rotation: ", data);
         const ids = data.ideaChains.map((chain) => chain._id);
         setChainIds(ids);
         setChainContributions(
@@ -780,7 +779,10 @@ const MainFlow = () => {
                                           >
                                             <div className="flex flex-row justify-between relative">
                                               <h2 className="text-left pt-1 text-md md:text-base font-semibold">
-                                                Participant {contribIndex + 1}
+                                                {contribution.userInfo?.hidden
+                                                  ? contribution.alias
+                                                  : contribution.userInfo
+                                                      ?.fullName}
                                               </h2>
                                               <button
                                                 onClick={() =>

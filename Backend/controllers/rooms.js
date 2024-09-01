@@ -106,6 +106,23 @@ export const startRoom = async (req, res) => {
       const currentTime = Date.now();
 
       const endTime = currentTime + req.body.settings.timePerRound * 60 * 1000;
+      const userInfoMap = new Map(
+        await Promise.all(
+          participantIDs.map(async (userId) => {
+            const user = await User.findById(userId);
+
+            return [
+              userId,
+              {
+                fullName: user.fullName,
+                profilePhoto: user.profilePhoto,
+                email: user.email,
+                hidden: false,
+              },
+            ];
+          })
+        )
+      );
 
       const newSession = new ActiveSession({
         roomCode,
@@ -117,6 +134,7 @@ export const startRoom = async (req, res) => {
         endTime,
         totalRounds: participantIDs.length,
         teamQuestion: req.body.teamQuestion,
+        userInfoMap,
       });
 
       await newSession.save();

@@ -170,13 +170,10 @@ const setupSocket = (server) => {
     //   socket.emit("sessionOverAcknowledged");
     // });
 
-    socket.on(
-      "submitVotes",
-      async ({ roomCode, userId, contributionIds, votes }) => {
-        console.log("Submit votes socket called");
-        submitVote(roomCode, userId, contributionIds, votes);
-      }
-    );
+    socket.on("submitVotes", async ({ roomCode, userId, votes }) => {
+      console.log("Submit votes socket called");
+      submitVote(roomCode, userId, votes);
+    });
 
     socket.on("ideaDragging", async (data) => {
       console.log("ideaDragging");

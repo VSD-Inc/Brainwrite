@@ -337,7 +337,13 @@ const getLeaderboard = async (req, res) => {
     }
     const sessionName = session.sessionName;
 
-    const data = { ideas: ideaBoard, categories, sessionName };
+    const data = {
+      ideas: ideaBoard,
+      categories,
+      sessionName,
+      links: session.links,
+      teamQuestion: session.teamQuestion,
+    };
     return res.status(200).json(data);
   } catch (error) {
     console.error("Error retrieving voter ideas:", error);

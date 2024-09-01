@@ -102,7 +102,8 @@ const DotVoting = () => {
 
   const [submissionCount, setSubmissionCount] = useState(0);
   const [totalParticipants, setTotalParticipants] = useState(0);
-  const [remainingLikes, setRemainingLikes] = useState(10);
+  const MAX_VOTES = 10; // Use this to set a max number of votes
+  const [remainingLikes, setRemainingLikes] = useState(MAX_VOTES);
 
   const [submitted, setSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -120,7 +121,7 @@ const DotVoting = () => {
       const totalIdeaCount = data.voterIdeas.flat(2).length;
       console.log("Total Ideas: ", totalIdeaCount);
 
-      setRemainingLikes(Math.min(10, Math.floor(totalIdeaCount / 3)));
+      setRemainingLikes(Math.min(MAX_VOTES, Math.floor(totalIdeaCount / 3)));
       setIsLoading(false);
     }
     // console.log("Voter data received: ", voterIdeas);
@@ -931,13 +932,14 @@ const DotVoting = () => {
     );
   };
   const handleSubmit = () => {
+    console.log("Votes submitted: ", allIdeas);
+
     socket.emit("submitVotes", {
       roomCode,
       userId,
       votes: allIdeas,
     });
 
-    console.log("Votes submitted: ", allIdeas);
     setSubmitted(true);
   };
 
