@@ -573,6 +573,7 @@ const DotVoting = () => {
           x={10}
           y={10}
           fontSize={14}
+          fontFamily="poppins"
           wrap="word"
           align="center"
           verticalAlign="middle"
@@ -671,9 +672,9 @@ const DotVoting = () => {
                   x={
                     isFlipped
                       ? 0.8 * CHILD_OFFSET +
-                        3 * NODE_WIDTH +
-                        BETWEEN_ARROW_DISTANCE +
-                        2
+                      3 * NODE_WIDTH +
+                      BETWEEN_ARROW_DISTANCE +
+                      2
                       : CHILD_OFFSET - BETWEEN_ARROW_DISTANCE
                   } // Alternate side
                   y={y - ARROW_BETWEEN_HEIGHT / 2}
@@ -708,14 +709,14 @@ const DotVoting = () => {
                   x={
                     isFlipped
                       ? CHILD_OFFSET +
-                        (NODE_WIDTH + X_GAP) * (index % CHILD_NODES_PER_ROW) +
-                        NODE_WIDTH -
-                        40
+                      (NODE_WIDTH + X_GAP) * (index % CHILD_NODES_PER_ROW) +
+                      NODE_WIDTH -
+                      40
                       : x -
-                        NODE_WIDTH -
-                        (NODE_WIDTH + X_GAP) * (index % CHILD_NODES_PER_ROW) +
-                        NODE_WIDTH -
-                        20
+                      NODE_WIDTH -
+                      (NODE_WIDTH + X_GAP) * (index % CHILD_NODES_PER_ROW) +
+                      NODE_WIDTH -
+                      20
                   }
                   y={y + NODE_HEIGHT / 2 - ARROW_STRAIGHT_HEIGHT / 2}
                   width={ARROW_STRAIGHT_WIDTH}
@@ -782,9 +783,8 @@ const DotVoting = () => {
 
   const ChainSeparator = ({ isFirstOnPage, isHidden }) => (
     <div
-      className={`w-full h-px bg-graybrown400 ${
-        isFirstOnPage || isHidden ? "hidden" : "mt-6 mb-6"
-      }`}
+      className={`w-full h-px bg-graybrown400 ${isFirstOnPage || isHidden ? "hidden" : "mt-6 mb-6"
+        }`}
     />
   );
 
@@ -885,13 +885,13 @@ const DotVoting = () => {
                           )}
                           <div
                             ref={(el) =>
-                              (ideaRefs.current[`${chainIndex}-${ideaIndex}`] =
-                                el)
+                            (ideaRefs.current[`${chainIndex}-${ideaIndex}`] =
+                              el)
                             }
                             className="flex justify-between w-full rounded-lg shadow-md overflow-hidden"
                           >
                             <div className="w-full p-4 pr-6 bg-green100 z-20">
-                              <p className="text-sm text-graybrown900">
+                              <p className="text-sm text-graybrown900 font-poppins">
                                 {idea?.text}
                               </p>
                             </div>
@@ -964,11 +964,10 @@ const DotVoting = () => {
                 {/* Right Div desktop */}
                 <div className="px-2 h-[38px] md:h-full bg-white shadow-sm border-graybrown400 border-[1px] rounded-xl items-center flex-row align-middle justify-center flex gap-2">
                   <div
-                    className={`${
-                      isFirstPage
-                        ? "bg-profile cursor-default"
-                        : "bg-orange500 hover:bg-orange400 cursor-pointer"
-                    } h-[27px] w-[27px] md:h-[40px] md:w-[40px] rounded-md md:rounded-xl  flex items-center justify-center`}
+                    className={`${isFirstPage
+                      ? "bg-profile cursor-default"
+                      : "bg-orange500 hover:bg-orange400 cursor-pointer"
+                      } h-[27px] w-[27px] md:h-[40px] md:w-[40px] rounded-md md:rounded-xl  flex items-center justify-center`}
                     onClick={previous}
                   >
                     <img
@@ -978,19 +977,17 @@ const DotVoting = () => {
                           : "https://brainwrite-assets.s3.amazonaws.com/wht-arrow.svg"
                       }
                       alt="previous page"
-                      className={`${
-                        isFirstPage
-                          ? "h-[11px] md:h-[16px]"
-                          : "h-[11px] md:h-[16px] rotate-180"
-                      } select-none`}
+                      className={`${isFirstPage
+                        ? "h-[11px] md:h-[16px]"
+                        : "h-[11px] md:h-[16px] rotate-180"
+                        } select-none`}
                     />
                   </div>
                   <div
-                    className={`${
-                      isLastPage
-                        ? "bg-profile cursor-default"
-                        : "bg-orange500 hover:bg-orange400 cursor-pointer"
-                    } h-[27px] w-[27px] md:h-[40px] md:w-[40px] rounded-md md:rounded-xl  flex items-center justify-center`}
+                    className={`${isLastPage
+                      ? "bg-profile cursor-default"
+                      : "bg-orange500 hover:bg-orange400 cursor-pointer"
+                      } h-[27px] w-[27px] md:h-[40px] md:w-[40px] rounded-md md:rounded-xl  flex items-center justify-center`}
                     onClick={next}
                   >
                     <img
@@ -1000,11 +997,10 @@ const DotVoting = () => {
                           : "https://brainwrite-assets.s3.amazonaws.com/wht-arrow.svg"
                       }
                       alt="next page"
-                      className={`${
-                        isLastPage
-                          ? "h-[11px] md:h-[16px] rotate-180"
-                          : "h-[11px] md:h-[16px]"
-                      } select-none`}
+                      className={`${isLastPage
+                        ? "h-[11px] md:h-[16px] rotate-180"
+                        : "h-[11px] md:h-[16px]"
+                        } select-none`}
                     />
                   </div>
                 </div>
@@ -1071,11 +1067,10 @@ const DotVoting = () => {
               <div className="">
                 <div className="px-2 h-[44px] md:h-full bg-white shadow-sm border-graybrown400 border-[1px] rounded-xl items-center flex-row align-middle justify-center flex gap-2 ">
                   <div
-                    className={`${
-                      isFirstPage
-                        ? "bg-profile cursor-default"
-                        : "bg-orange500 hover:bg-orange400 cursor-pointer"
-                    } h-[32px] w-[32px] md:h-[40px] md:w-[40px] rounded-md md:rounded-xl  flex items-center justify-center`}
+                    className={`${isFirstPage
+                      ? "bg-profile cursor-default"
+                      : "bg-orange500 hover:bg-orange400 cursor-pointer"
+                      } h-[32px] w-[32px] md:h-[40px] md:w-[40px] rounded-md md:rounded-xl  flex items-center justify-center`}
                     onClick={previous}
                   >
                     <img
@@ -1085,19 +1080,17 @@ const DotVoting = () => {
                           : "https://brainwrite-assets.s3.amazonaws.com/wht-arrow.svg"
                       }
                       alt="previous page"
-                      className={`${
-                        isFirstPage
-                          ? "h-[11px] md:h-[16px]"
-                          : "h-[11px] md:h-[16px] rotate-180"
-                      } select-none`}
+                      className={`${isFirstPage
+                        ? "h-[11px] md:h-[16px]"
+                        : "h-[11px] md:h-[16px] rotate-180"
+                        } select-none`}
                     />
                   </div>
                   <div
-                    className={`${
-                      isLastPage
-                        ? "bg-profile cursor-default"
-                        : "bg-orange500 hover:bg-orange400 cursor-pointer"
-                    } h-[32px] w-[32px] rounded-md flex items-center justify-center`}
+                    className={`${isLastPage
+                      ? "bg-profile cursor-default"
+                      : "bg-orange500 hover:bg-orange400 cursor-pointer"
+                      } h-[32px] w-[32px] rounded-md flex items-center justify-center`}
                     onClick={next}
                   >
                     <img
@@ -1107,9 +1100,8 @@ const DotVoting = () => {
                           : "https://brainwrite-assets.s3.amazonaws.com/wht-arrow.svg"
                       }
                       alt="next page"
-                      className={`${
-                        isLastPage ? "h-[11px] rotate-180" : "h-[11px]"
-                      } select-none`}
+                      className={`${isLastPage ? "h-[11px] rotate-180" : "h-[11px]"
+                        } select-none`}
                     />
                   </div>
                 </div>
