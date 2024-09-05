@@ -16,7 +16,7 @@ import * as routes from "../constants/routeNames.js";
 const GridItem = ({ title, date, id, onClick }) => {
   return (
     <div
-      className="flex-shrink-0 flex-col h-[140px] bg-white hover:brightness-95 rounded-lg text-left shadow-md slide-item cursor-pointer min-w-[225px] w-[30vw] max-w-[300px]"
+      className="flex-shrink-0 flex-col h-[140px] bg-white hover:brightness-95 rounded-lg text-left shadow-md slide-item cursor-pointer min-w-[225px] w-[30vw] max-w-[300px] active:translate-y-1"
       onClick={() => onClick(id)}
     >
       <div className="flex flex-col h-full mx-[2vw] md:mx-[24px]">
@@ -87,9 +87,8 @@ const BeginHere = () => {
       console.log("Sorted data: ", data);
       const formattedData = data.map((room) => {
         const jsDate = new Date(room.date);
-        const formattedDate = `${
-          jsDate.getMonth() + 1
-        }/${jsDate.getDate()}/${jsDate.getFullYear()}`;
+        const formattedDate = `${jsDate.getMonth() + 1
+          }/${jsDate.getDate()}/${jsDate.getFullYear()}`;
         return {
           title: room.sessionName,
           date: formattedDate,
@@ -280,15 +279,15 @@ const BeginHere = () => {
         <div className="hidden md:block w-full px-10 mt-10">
           <div className="max-w-[1200px] mx-auto p-10 rounded-lg">
             <div className="w-full h-full">
-              <div className="font-semibold text-base ml-10 text-left">
+              <div className="font-semibold text-base ml-12 text-left">
                 Saved session boards
               </div>
               <div className="flex flex-row w-full align-middle items-center justify-start slide-container">
                 <div>
                   <img
-                    src="https://brainwrite-assets.s3.amazonaws.com/leftarrowbeginhere.svg"
+                    src="https://brainwrite-assets.s3.amazonaws.com/begin-here-arrow.svg"
                     alt="Previous"
-                    className="w-6 cursor-pointer hover:opacity-70"
+                    className="w-8 cursor-pointer hover:opacity-70"
                     onClick={handlePrevDesktop}
                   />
                 </div>
@@ -310,9 +309,9 @@ const BeginHere = () => {
                 </div>
                 <div>
                   <img
-                    src="https://brainwrite-assets.s3.amazonaws.com/leftarrowbeginhere.svg"
+                    src="https://brainwrite-assets.s3.amazonaws.com/begin-here-arrow.svg"
                     alt="Next"
-                    className="w-6 cursor-pointer rotate-180 hover:opacity-70"
+                    className="w-8 cursor-pointer rotate-180 hover:opacity-70"
                     onClick={handleNextDesktop}
                   />
                 </div>
@@ -326,7 +325,7 @@ const BeginHere = () => {
                 </div>
               </div>
             </div>
-            <div className="text-black mt-4 w-full mt-[-4vh]">
+            <div className="text-black w-full">
               <h1>You've stumbled onto this site early!</h1>
               <h1>
                 {

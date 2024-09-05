@@ -147,9 +147,9 @@ const Login = () => {
               <label htmlFor="email" className="sr-only">
                 Email
               </label>
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center mt-1 pointer-events-none">
                 <img
-                  src="https://brainwrite-assets.s3.amazonaws.com/email-icon.svg"
+                  src="https://brainwrite-assets.s3.amazonaws.com/email-icon2.svg"
                   alt="Email icon"
                   className="w-5 h-5 text-bwgray"
                 />
@@ -169,7 +169,7 @@ const Login = () => {
               </label>
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <img
-                  src="https://brainwrite-assets.s3.amazonaws.com/Vector.svg"
+                  src="https://brainwrite-assets.s3.amazonaws.com/pword-icon.svg"
                   alt="Password icon"
                   className="w-5 h-5"
                 />
