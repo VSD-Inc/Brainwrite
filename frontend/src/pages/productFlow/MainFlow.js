@@ -841,7 +841,7 @@ const MainFlow = () => {
                               </h2>
                             </div>
                             {/* scroll area */}
-                            <div className="flex flex-col items-center w-full h-full overflow-x-hidden rounded-2xl pb-32 md:pb-56 max-h-[367px] md:max-h-[448px] overflow-y-auto mt-1 scrollbar scrollbar-thumb-profile scrollbar-thumb-rounded-md scrollbar-w-1 px-2 relative">
+                            <div className="flex flex-col items-center w-full h-full overflow-x-hidden rounded-2xl pb-32 md:pb-56 max-h-[367px] md:max-h-[448px] overflow-y-auto mt-1 scrollbar scrollbar-thumb-profile scrollbar-thumb-rounded-md scrollbar-w-1 px-2 bg-yellow-100">
                               <div className="flex flex-col flex-grow w-full max-w-[600px] p-4 rounded-lg">
 
                                 {/* previous participants' ideas */}
@@ -894,11 +894,11 @@ const MainFlow = () => {
                                                 />
                                               </button>
                                             </div>
-                                            <div className="py-4 text-sm md:text-base w-full text-left flex-grow break-words pr-10">
+                                            <div className="py-4 text-sm md:text-base w-full text-left flex-grow break-words pr-0">
                                               {contribution.ideaText}
                                             </div>
                                           </div>
-                                          <div ref={contentRef} className="h-full">
+                                          <div ref={contentRef} className="h-full relative">
                                             {(() => {
                                               const currentContribution = chainContributions[index].find(contribution => contribution.isParent);
                                               const hasLinkedChildIdeas = currentContribution && links[currentContribution._id] && links[currentContribution._id].length > 0;
@@ -914,8 +914,8 @@ const MainFlow = () => {
                                                       viewBox={`0 0 2 ${contentHeight}`}
                                                       fill="none"
                                                       xmlns="http://www.w3.org/2000/svg"
-                                                      className={`absolute left-[51px]`}
-                                                      style={{ top: `${parentIdeaRef.current ? parentIdeaRef.current.offsetHeight + 50 : 0}px` }}
+                                                      className={`absolute left-[7px] md:left-[27px] top-5`}
+                                                      // style={{ top: `${parentIdeaRef.current ? parentIdeaRef.current.offsetHeight - 120 : 0}px` }}
                                                       preserveAspectRatio="none"
                                                     >
                                                       <line
@@ -944,7 +944,7 @@ const MainFlow = () => {
                                               );
                                               return (
                                                 <div key={childId} className="relative">
-                                                  <div className="absolute left-4 top-0">
+                                                  <div className="absolute -left-1 md:left-4 top-0">
                                                     <CustomArrow
                                                       height={45}
                                                       color={getArrowColor(index)}
@@ -953,7 +953,7 @@ const MainFlow = () => {
                                                   <div
                                                     className={`bg-${getCardColor(
                                                       index
-                                                    )} flex flex-col flex-grow max-w-[600px] mb-4 rounded-lg p-4 ml-20`}
+                                                    )} flex flex-col flex-grow max-w-[600px] mb-4 rounded-lg p-4 ml-10 md:ml-20`}
                                                   >
                                                     <div className="flex flex-row justify-between">
                                                       <h3 className="text-left pt-1 text-md md:text-base font-semibold">
@@ -964,7 +964,7 @@ const MainFlow = () => {
                                                       id={`target-display-${index}`}
                                                       className={`flex items-start p-2 text-sm md:text-base text-left rounded-md bg-opacity-50 cursor-pointer`}
                                                     >
-                                                      <div className="flex-grow w-full break-words pr-10">
+                                                      <div className="flex-grow w-full break-words pr-0 md:pr-10">
                                                         {matchingContribution
                                                           ? matchingContribution.ideaText
                                                           : "Idea not found"}
@@ -983,7 +983,7 @@ const MainFlow = () => {
                                             isSubmitted &&
                                             !isEditing && (
                                               <div className="relative">
-                                                <div className="absolute left-4 top-0">
+                                                <div className="absolute -left-1 md:left-4 top-0">
 
                                                   <CustomArrow
                                                     height={45}
@@ -993,7 +993,7 @@ const MainFlow = () => {
                                                 <div
                                                   className={`bg-${getCardColor(
                                                     index
-                                                  )} flex flex-col flex-grow max-w-[600px] mb-8 rounded-lg p-4 ml-20`}
+                                                  )} flex flex-col flex-grow max-w-[600px] mb-8 rounded-lg p-4 ml-10 md:ml-20`}
                                                 >
                                                   <div className="flex flex-row justify-between">
                                                     <h3 className="text-left pt-1 text-md md:text-base font-semibold">
@@ -1002,7 +1002,7 @@ const MainFlow = () => {
                                                   </div>
                                                   <div
                                                     id={`target-display-${index}`}
-                                                    className={`flex items-start p-2 text-sm md:text-base text-left rounded-md bg-opacity-50 cursor-pointer`}
+                                                    className={`flex items-start py-2 sm:pr-2 text-sm md:text-base text-left rounded-md bg-opacity-50 cursor-pointer`}
                                                     onClick={(e) =>
                                                       handleEdit(index, e)
                                                     }
@@ -1016,7 +1016,7 @@ const MainFlow = () => {
                                                         height: "24px",
                                                       }}
                                                     />
-                                                    <div className="flex-grow w-full break-words pr-10">
+                                                    <div className="flex-grow w-full break-words pr-0 -mr-3 md:pr-10">
                                                       {displayedIdeas[index]}
                                                     </div>
                                                   </div>
