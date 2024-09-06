@@ -225,6 +225,25 @@ const CreateSession = () => {
     ],
   };
 
+  // invite link
+  const [inviteLink, setInviteLink] = useState("");
+  const [showTooltip, setShowTooltip] = useState(false);
+
+  useEffect(() => {
+    if (roomCode) {
+      setInviteLink(`${window.location.origin}/join/${roomCode}`);
+    }
+  }, [roomCode]);
+
+  const copyInviteLink = () => {
+    navigator.clipboard.writeText(inviteLink).then(() => {
+      setShowTooltip(true);
+      setTimeout(() => setShowTooltip(false), 1500); // Hide tooltip after 2 seconds
+    }).catch(err => {
+      console.error('Failed to copy: ', err);
+    });
+  };
+
   if (loading) {
     return <div>Loading...</div>; // Render a loading state
   }
@@ -313,9 +332,19 @@ const CreateSession = () => {
             <div className="flex justify-start bg-profile w-full rounded-lg px-3 py-3 relative">
               <div className="flex gap-2">
                 <img src="https://brainwrite-assets.s3.amazonaws.com/session-link.svg" alt="session invite link" className="w-6 h-6 cursor-pointer" />
-                <a className="text-base font-normal cursor-pointer">Invite Link</a>
+                <a onClick={copyInviteLink} className="text-base font-normal cursor-pointer">Invite Link</a>
               </div>
-              <button className="bg-white w-[72px] h-10 absolute right-1 top-1 rounded-lg text-base font-orange900 hover:drop-shadow-custom">Copy</button>
+              <div className="absolute right-1 top-1">
+                <button
+                  onClick={copyInviteLink}
+                  className="bg-white w-[72px] h-10 rounded-lg text-base font-orange900 hover:drop-shadow-custom relative"
+                >
+                  Copy
+                  <div className={`absolute -top-8 left-1/2 transform -translate-x-1/2 bg-orange500 text-white text-xs rounded py-1 px-2 whitespace-nowrap transition-opacity duration-500 ${showTooltip ? 'opacity-100' : 'opacity-0'}`}>
+                    Copied!
+                  </div>
+                </button>
+              </div>
             </div>
             <div className="flex justify-between items-center border-[1px] border-graybrown400 w-full rounded-lg p-3">
               <h2>Anonymity</h2>
