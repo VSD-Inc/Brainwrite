@@ -8,6 +8,7 @@ export const createSession = "/create";
 export const session = "/session";
 export const votingRandomSampling = "/session/vote";
 export const buildOn = "/buildOn";
+export const chrome = "/chrome";
 export const leaderboard = "/session/leaderboard";
 export const savedboard = "/board";
 export const profile = "/profile";

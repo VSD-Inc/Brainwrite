@@ -124,6 +124,97 @@ const ParticipantAvatar = ({ user, size = 10 }) => {
   );
 };
 
+const AvatarOrange = ({ user, size = 10 }) => {
+  const [imageError, setImageError] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 });
+  const avatarRef = useRef(null);
+  const colorIndex = user.colorIndex % colors.length;
+  const { light, dark } = colors[colorIndex];
+  const initials = getInitials(user.fullName);
+
+  const handleImageError = () => {
+    setImageError(true);
+  };
+
+  const handleMouseEnter = () => {
+    setIsHovered(true);
+    if (avatarRef.current) {
+      const rect = avatarRef.current.getBoundingClientRect();
+      setTooltipPosition({
+        top: rect.bottom + window.scrollY,
+        left: rect.left + window.scrollX + rect.width / 2,
+      });
+    }
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovered(false);
+  };
+
+  // tooltip
+  const Tooltip = ({ children, isVisible }) => {
+    if (!isVisible) return null;
+    return createPortal(
+      <div
+        className="fixed z-50 text-xs font-medium rounded-md shadow-lg p-1 max-w-[200px] min-w-[80px] text-center"
+        style={{
+          backgroundColor: `#E0752D`,
+          color: `#FFFFFF`,
+          position: 'absolute',
+          top: `${tooltipPosition.top + 4}px`,
+          left: `${tooltipPosition.left}px`,
+          transform: 'translateX(-50%)',
+          width: 'max-content',
+          whiteSpace: 'normal',
+          wordBreak: 'keep-all',
+          overflowWrap: 'break-word',
+        }}
+      >
+        {children}
+      </div>,
+      document.body
+    );
+  };
+
+  return (
+    <>
+      <div
+        ref={avatarRef}
+        className="relative flex flex-col items-center"
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+      >
+        <div
+          className={`w-10 h-10 rounded-full flex items-center justify-center relative`}
+          style={
+            !user.profilePhoto || imageError
+              ? { backgroundColor: `#E0752D`, border: `1px solid #FFFFFF` }
+              : { border: `2px solid #FFFFFF` }
+          }
+        >
+          {!user.profilePhoto || imageError ? (
+            <span style={{ color: `#FFFFFF` }} className="text-base font-normal">
+              {initials}
+            </span>
+          ) : (
+            <img
+              src={user.profilePhoto}
+              alt={initials}
+              className="w-full h-full rounded-full object-cover"
+              onError={handleImageError}
+            />
+          )}
+        </div>
+      </div>
+      <Tooltip isVisible={isHovered}>
+        {user.fullName}
+      </Tooltip>
+    </>
+  );
+};
+
+
 const ParticipantsBox = ({ participants, option = 1 }) => {
   //   participants = [
   //     {
@@ -193,7 +284,30 @@ const ParticipantsBox = ({ participants, option = 1 }) => {
   //     },
   //   ];
 
-  if (option == 2) {
+  if (option == 3) {
+    return (
+
+      <div className="flex flex-col gap-2 items-start w-full h-full">
+        <div className="w-full text-orange900 font-medium text-base text-left md:text-right">SESSION PARTICIPANTS</div>
+        <div className="flex md:flex-col justify-center items-center md:hidden select-none">
+          {participants &&
+            participants.map((user, index) => (
+              <div key={index} className={index !== 0 ? "-ml-2" : ""}>
+                <AvatarOrange user={user} size={10} />
+              </div>
+            ))}
+        </div>
+        <div className="hidden md:flex md:flex-col justify-center items-end w-full select-none">
+          {participants &&
+            participants.map((user, index) => (
+              <div key={index} className={index !== 0 ? "-mt-2" : ""}>
+                <AvatarOrange user={user} size={10} />
+              </div>
+            ))}
+        </div>
+      </div>)
+  }
+  else if (option == 2) {
     return (
       <div className="bg-white rounded-2xl h-full w-full flex flex-col overflow-hidden min-w-[200px]">
         <div className="bg-white w-full flex flex-row items-center justify-center gap-1 z-30 drop-shadow-custom2 py-4 sticky top-0">
@@ -227,7 +341,7 @@ const ParticipantsBox = ({ participants, option = 1 }) => {
           ></img>
           <h2 className="text-xs font-normal">Session Participants</h2>
         </div>
-        <div className="flex justify-center items-center">
+        <div className="flex justify-center items-center ">
           {participants &&
             participants.map((user, index) => (
               <div key={index} className={index !== 0 ? "-ml-2" : ""}>
