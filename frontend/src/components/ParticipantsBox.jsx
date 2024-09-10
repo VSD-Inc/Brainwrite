@@ -99,12 +99,12 @@ const ParticipantAvatar = ({ user, size = 10 }) => {
           className={`w-10 h-10 rounded-full flex items-center justify-center relative`}
           style={
             !user.profilePhoto || imageError
-              ? { backgroundColor: `#${light}`, border: `2px solid #${dark}` }
-              : { border: `2px solid #${dark}` }
+              ? { backgroundColor: `#E0752D`, border: `1px solid #FFFFFFF` }
+              : { border: `1px solid #FFFFFFF` }
           }
         >
           {!user.profilePhoto || imageError ? (
-            <span style={{ color: `#${dark}` }} className="text-sm font-semibold">
+            <span style={{ color: `#FFFFFF` }} className="text-base font-normal">
               {initials}
             </span>
           ) : (
@@ -117,9 +117,6 @@ const ParticipantAvatar = ({ user, size = 10 }) => {
           )}
         </div>
       </div>
-      <Tooltip isVisible={isHovered}>
-        {user.fullName}
-      </Tooltip>
     </>
   );
 };
@@ -309,7 +306,7 @@ const ParticipantsBox = ({ participants, option = 1 }) => {
   }
   else if (option == 2) {
     return (
-      <div className="bg-white rounded-2xl h-full w-full flex flex-col overflow-hidden min-w-[200px]">
+      <div className="bg-white rounded-2xl h-full w-full flex flex-col overflow-hidden min-w-[200px] max-w-[50vw]">
         <div className="bg-white w-full flex flex-row items-center justify-center gap-1 z-30 drop-shadow-custom2 py-4 sticky top-0">
           <img
             src="https://brainwrite-assets.s3.amazonaws.com/partic.svg"
@@ -318,12 +315,13 @@ const ParticipantsBox = ({ participants, option = 1 }) => {
           />
           <h2 className="text-xs font-normal">Session Participants</h2>
         </div>
-        <div className="flex-grow overflow-y-auto">
-          <div className="grid grid-cols-3 w-full gap-4 max-w-[152px] mx-auto p-4">
+        <div className="flex-grow overflow-y-auto w-full">
+          <div className="flex flex-col items-start gap-4 p-4">
             {participants &&
               participants.map((user, index) => (
-                <div key={index} className={index !== 0 ? "-ml-2" : ""}>
+                <div key={index} className={`flex items-center gap-4`}>
                   <ParticipantAvatar user={user} size={10} />
+                  <div className="font-normal text-xs text-orange900 select-text">{user.fullName}</div>
                 </div>
               ))}
           </div>
