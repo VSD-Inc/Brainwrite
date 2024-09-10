@@ -7,87 +7,199 @@ import User from "../models/user.js";
 import ActiveSession from "../models/session.js";
 import SavedRoom from "../models/savedroom.js";
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import aws from "aws-sdk";
+
 import { Upload } from "@aws-sdk/lib-storage";
 import multer from "multer";
 import multerS3 from "multer-s3";
+import nodemailer from "nodemailer";
+import crypto from "crypto";
+import { SESClient, SendEmailCommand } from "@aws-sdk/client-ses";
 
 dotenv.config();
+// Use AWS SDK v2
+// Maybe change this to another IAM or dont use IAM access keys??
+aws.config.update({
+  accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+  secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+  region: process.env.AWS_REGION,
+});
 
-// import nodemailer from "nodemailer";
-// import crypto from "crypto";
+export const sendVerificationEmail = async (req, res) => {
+  console.log("Sending email");
 
-// export const signup = async (req, res) => {
-//   const { email, password, fullName } = req.body;
-//   try {
-//     const foundUser = await User.findOne({ email });
-//     if (foundUser) {
-//       return res.status(500).json({ message: "User already exists." });
-//     }
+  const _id = req.userId;
+  let foundUser = await User.findOne({ _id });
 
-//     const hashedPassword = await bcrypt.hash(password, 12);
-//     const verificationToken = crypto.randomBytes(32).toString("hex");
+  if (!foundUser) {
+    return res.status(404).json({ message: "User not found" });
+  }
 
-//     const transporter = nodemailer.createTransport({
-//       service: "Gmail",
-//       auth: {
-//         user: process.env.EMAIL_USER,
-//         pass: process.env.EMAIL_PASS,
-//       },
-//     });
+  const email = foundUser.email;
 
-//     const mailOptions = {
-//       from: process.env.EMAIL_USER,
-//       to: email,
-//       subject: "Email Verification",
-//       text: `Please verify your email by clicking on the following link: ${process.env.CLIENT_URL}/verify-email?token=${verificationToken}`,
-//     };
+  if (foundUser.isVerified) {
+    return res.status(400).json({ message: "User is already verified" });
+  }
 
-//     transporter.sendMail(mailOptions, (error, info) => {
-//       if (error) {
-//         console.log(error);
-//         return res
-//           .status(500)
-//           .json({ message: "Failed to send verification email." });
-//       } else {
-//         const result = User.create({
-//           email,
-//           password: hashedPassword,
-//           fullName,
-//           google: false,
-//           currentRoom: "",
-//           isVerified: false,
-//           verificationToken,
-//         });
-//         res.status(200).json({
-//           result,
-//           message:
-//             "Signup successful! Please check your email to verify your account.",
-//         });
-//       }
-//     });
-//   } catch (error) {
-//     res.status(500).json({ message: "Internal server error." });
-//   }
-// };
+  const verificationCode = Math.floor(100000 + Math.random() * 900000); // Generate a 6-digit code
+  const verificationToken = crypto.randomBytes(32).toString("hex"); // Generate a token for the link
 
-// export const verifyEmail = async (req, res) => {
-//   const { token } = req.query;
-//   try {
-//     const user = await User.findOne({ verificationToken: token });
+  foundUser.verificationCode = verificationCode;
+  foundUser.verificationToken = verificationToken;
+  foundUser.verificationExpires = Date.now() + 30 * 60 * 1000; // Set expiration for 30 minutes
 
-//     if (!user) {
-//       return res.status(400).json({ message: "Invalid or expired token." });
-//     }
+  await foundUser.save();
 
-//     user.isVerified = true;
-//     user.verificationToken = null;
-//     await user.save();
+  const verificationLink = `${process.env.CLIENT_URL}/signup/verify?token=${verificationToken}`;
 
-//     res.status(200).json({ message: "Email verified successfully!" });
-//   } catch (error) {
-//     res.status(500).json({ message: "Internal server error." });
-//   }
-// };
+  const transporter = nodemailer.createTransport({
+    SES: new aws.SES({ apiVersion: "2010-12-01" }), // Use AWS SES with the correct API version
+  });
+
+  const mailOptions = {
+    from: `"Brainwrite Team" <no-reply@brainwrite.io>`, // Set the sender name and email
+    to: email,
+    subject: "Email Verification",
+    html: `
+    <html>
+    <head>
+      <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+        body {
+          font-family: 'Poppins', sans-serif;
+          background-color: #F0B186;
+          color: #FFFFFF;
+          margin: 0;
+          padding: 20px;
+        }
+        .container {
+          font-family: 'Poppins', sans-serif;
+          font-weight: 600;
+          max-width: 100%;
+          margin: 0 auto;
+          background-color: #F0B186;
+          padding: 20px;
+          border-radius: 8px;
+          box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .code-box {
+          background-color: #f0f0f0;
+          border: 1px solid #ddd;
+          border-radius: 4px;
+          padding: 15px;
+          font-size: 24px;
+          font-weight: 600;
+          text-align: center;
+          margin: 20px 0;
+        }
+        .button {
+          display: inline-block;
+          background-color: #000000;
+          color: #FFFFFF;
+          padding: 15px 25px;
+          font-size: 16px;
+          font-weight: 600;
+          text-align: center;
+          text-decoration: none;
+          border-radius: 4px;
+          margin: 20px 0;
+          transition: background-color 0.3s;
+        }
+        .button:hover {
+          background-color: #333333;
+        }
+        /* Ensure that the color of the button text is white */
+        a.button {
+          color: #FFFFFF;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <p>Your verification code is:</p>
+        <div class="code-box">${verificationCode}</div>
+        <p>Or click the button below to verify your email:</p>
+        <p><a href="${verificationLink}" class="button">Confirm your email</a></p>
+      </div>
+    </body>
+    </html>
+  `,
+  };
+
+  transporter.sendMail(mailOptions, (error, info) => {
+    if (error) {
+      console.error("Error sending email:", error);
+      return res.status(500).json({ message: "Failed to send email." });
+    }
+    res.status(200).json({ message: "Verification email sent!" });
+  });
+};
+
+export const verifyCode = async (req, res) => {
+  const { code, token } = req.body;
+  const _id = req.userId;
+  // console.log("Req.userId", _id);
+  // console.log();
+  let foundUser = await User.findOne({ _id });
+  if (!foundUser) {
+    return res.status(404).json({ message: "User not found" });
+  }
+
+  if (foundUser.isVerified) {
+    return res.status(400).json({ message: "User is already verified" });
+  }
+
+  if (foundUser.verificationExpires < Date.now()) {
+    return res.status(400).json({ message: "Verification code expired" });
+  }
+  console.log(code);
+  console.log(parseInt(code));
+  console.log(parseInt(foundUser.verificationCode));
+
+  if (code && parseInt(code) === foundUser.verificationCode) {
+    foundUser.isVerified = true;
+    foundUser.verificationCode = undefined;
+    foundUser.verificationToken = undefined;
+    foundUser.verificationExpires = undefined;
+    await foundUser.save();
+    return res.status(200).json({ message: "Email successfully verified" });
+  }
+
+  if (token && token === foundUser.verificationToken) {
+    foundUser.isVerified = true;
+    foundUser.verificationCode = undefined;
+    foundUser.verificationToken = undefined;
+    foundUser.verificationExpires = undefined;
+    await foundUser.save();
+    console.log("Verified user: ", foundUser.email);
+    return res.status(200).json({ message: "Email successfully verified" });
+  }
+  console.log("Bad code or token: ", foundUser.email);
+
+  return res.status(400).json({ message: "Invalid code or token" });
+};
+
+export const checkVerification = async (req, res) => {
+  console.log("Checking verification");
+  try {
+    const _id = req.userId;
+    // console.log("Req.userId", _id);
+    // console.log();
+    let foundUser = await User.findOne({ _id });
+
+    if (!foundUser) {
+      return res
+        .status(404)
+        .json({ message: "User not found", verified: false });
+    }
+    if (foundUser.isVerified) {
+      return res.status(200).json({ verified: true });
+    }
+  } catch (error) {
+    console.log(error);
+    return res.status(404).json({ message: error, verified: false });
+  }
+};
 
 export const signin = async (req, res) => {
   //console.log(req.body);
@@ -130,7 +242,35 @@ export const signin = async (req, res) => {
         expiresIn: "30d", //Probably should change this later...
       }
     );
-    res.status(200).json({ result: foundUser, token });
+    console.log("foundUser: ", foundUser);
+    let verificationSent = false;
+    if (!foundUser.isVerified) {
+      // Create a new request object with the user's ID
+      const verificationReq = {
+        userId: foundUser._id.toString(),
+      };
+
+      try {
+        // Call sendVerificationEmail with the new request object
+        const res = await sendVerificationEmail(verificationReq, {
+          status: () => ({ json: () => {} }), // Mock response object
+        });
+        verificationSent = true;
+      } catch (verificationError) {
+        console.error("Error sending verification email:", verificationError);
+        // We'll continue with the sign-in process even if sending the email fails
+      }
+    }
+
+    res.status(200).json({
+      result: foundUser,
+      token,
+      verificationSent,
+      message: verificationSent
+        ? "Verification email sent. Please check your inbox."
+        : undefined,
+      isVerified: foundUser.isVerified,
+    });
   } catch (error) {
     res.status(500).json({ message: "Internal server error." });
   }
@@ -161,7 +301,29 @@ export const signup = async (req, res) => {
         expiresIn: "1h", //Probably should change this later...
       }
     );
-    res.status(200).json({ result, token });
+    let verificationSent = false;
+    // Create a new request object with the user's ID
+    const verificationReq = {
+      userId: result._id.toString(),
+    };
+    try {
+      // Call sendVerificationEmail with the new request object
+      const res = await sendVerificationEmail(verificationReq, {
+        status: () => ({ json: () => {} }), // Mock response object
+      });
+      verificationSent = true;
+    } catch (verificationError) {
+      console.error("Error sending verification email:", verificationError);
+      // We'll continue with the sign-in process even if sending the email fails
+    }
+    res.status(200).json({
+      result,
+      token,
+      verificationSent,
+      message: verificationSent
+        ? "Verification email sent. Please check your inbox."
+        : undefined,
+    });
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: "Internal server error." });
@@ -207,6 +369,7 @@ export const googleAuth = async (req, res) => {
       fullName: profile.name,
       googleId: profile.id, // Add Google ID to the user profile
       google: true,
+      isVerified: true,
       currentRoom: "",
     });
 

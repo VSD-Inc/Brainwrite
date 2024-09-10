@@ -8,6 +8,9 @@ import {
   getAllSavedRooms,
   updateProfile,
   uploadProfilePhoto,
+  sendVerificationEmail,
+  verifyCode,
+  checkVerification,
 
   //verifyEmail,
 } from "../controllers/users.js";
@@ -28,5 +31,8 @@ router.get("/:id/", auth, (req, res) => {
 //router.get("/verify-email", verifyEmail);
 router.get("/:id/getAllSavedRooms", auth, getAllSavedRooms);
 router.patch("/:id/updateProfile", auth, uploadProfilePhoto, updateProfile);
+router.get("/:id/send-verification-email", auth, sendVerificationEmail);
+router.post("/:id/verify-code", auth, verifyCode);
+router.get("/:id/checkVerification", auth, checkVerification);
 
 export default router;

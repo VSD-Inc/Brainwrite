@@ -25,6 +25,9 @@ const userSchema = new mongoose.Schema({
     required: true,
   },
   isVerified: { type: Boolean, default: false },
+  verificationCode: { type: Number },
+  verificationToken: { type: String },
+  verificationExpires: { type: Date },
   verificationToken: { type: String },
 
   googleId: {
