@@ -257,7 +257,7 @@ const LandingMain = () => {
               </span>
             </button>
           </div>
-          <div className="flex mt-16 sm:mt-0 lg:-mt-12 xl:-mt-24 w-full md:w-[50%] items-center">
+          <div className="flex mt-16 sm:mt-0 lg:-mt-12 xl:-mt-24 w-full items-center">
             <img
               src="https://brainwrite-assets.s3.amazonaws.com/Product+Display+(1).webp"
               alt="example product screenshots"
