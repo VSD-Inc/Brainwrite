@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import BottomBar from "../components/BottomBar.jsx";
 import { useNavigate, useLocation } from "react-router-dom";
-import { checkUserAuth } from "../actions/auth.js";
+import { checkUserAuth, verificationAndAuth } from "../actions/auth.js";
 import { makeRoom, startRoom } from "../actions/rooms.js";
 import { useDispatch } from "react-redux";
 //import io from "socket.io-client";
@@ -98,7 +98,7 @@ const CreateSession = () => {
       navigate(routes.login);
     } else {
       if (user) {
-        checkAuthStatus();
+        dispatch(verificationAndAuth(navigate));
       }
     }
   }, []);
@@ -188,12 +188,12 @@ const CreateSession = () => {
     OnLoadData
       ? OnLoadData
       : {
-        selectedVotingMethod: "Dot voting",
-        numberOfRounds: 7,
-        ideasPerRound: 3,
-        timePerRound: 5,
-        anonymity: false,
-      }
+          selectedVotingMethod: "Dot voting",
+          numberOfRounds: 7,
+          ideasPerRound: 3,
+          timePerRound: 5,
+          anonymity: false,
+        }
   );
 
   const handleChange = (name, value) => {
@@ -236,12 +236,15 @@ const CreateSession = () => {
   }, [roomCode]);
 
   const copyInviteLink = () => {
-    navigator.clipboard.writeText(inviteLink).then(() => {
-      setShowTooltip(true);
-      setTimeout(() => setShowTooltip(false), 1500); // Hide tooltip after 2 seconds
-    }).catch(err => {
-      console.error('Failed to copy: ', err);
-    });
+    navigator.clipboard
+      .writeText(inviteLink)
+      .then(() => {
+        setShowTooltip(true);
+        setTimeout(() => setShowTooltip(false), 1500); // Hide tooltip after 2 seconds
+      })
+      .catch((err) => {
+        console.error("Failed to copy: ", err);
+      });
   };
 
   if (loading) {
@@ -328,11 +331,20 @@ const CreateSession = () => {
 
         {/* settings box */}
         <div className="flex flex-col md:flex-row items-stretch justify-center mx-5 gap-4 select-none">
-          <div className="w-full h-full flex flex-col gap-4 rounded-2xl max-w-[600px] bg-white p-6" >
+          <div className="w-full h-full flex flex-col gap-4 rounded-2xl max-w-[600px] bg-white p-6">
             <div className="flex justify-start bg-profile w-full rounded-lg px-3 py-3 relative">
               <div className="flex gap-2">
-                <img src="https://brainwrite-assets.s3.amazonaws.com/session-link.svg" alt="session invite link" className="w-6 h-6 cursor-pointer" />
-                <a onClick={copyInviteLink} className="text-base font-normal cursor-pointer">Invite Link</a>
+                <img
+                  src="https://brainwrite-assets.s3.amazonaws.com/session-link.svg"
+                  alt="session invite link"
+                  className="w-6 h-6 cursor-pointer"
+                />
+                <a
+                  onClick={copyInviteLink}
+                  className="text-base font-normal cursor-pointer"
+                >
+                  Invite Link
+                </a>
               </div>
               <div className="absolute right-1 top-1">
                 <button
@@ -340,7 +352,11 @@ const CreateSession = () => {
                   className="bg-white w-[72px] h-10 rounded-lg text-base font-orange900 hover:drop-shadow-custom relative"
                 >
                   Copy
-                  <div className={`absolute -top-8 left-1/2 transform -translate-x-1/2 bg-orange500 text-white text-xs rounded py-1 px-2 whitespace-nowrap transition-opacity duration-500 ${showTooltip ? 'opacity-100' : 'opacity-0'}`}>
+                  <div
+                    className={`absolute -top-8 left-1/2 transform -translate-x-1/2 bg-orange500 text-white text-xs rounded py-1 px-2 whitespace-nowrap transition-opacity duration-500 ${
+                      showTooltip ? "opacity-100" : "opacity-0"
+                    }`}
+                  >
                     Copied!
                   </div>
                 </button>
@@ -373,7 +389,8 @@ const CreateSession = () => {
                 value={settings.timePerRound}
                 onChange={(value) => handleChange("timePerRound", value)}
                 {...sliderStyle}
-              /></div>
+              />
+            </div>
             <span className="flex font-medium text-graybrown400 ml-1 text-base -mt-1 select-none">
               {settings.timePerRound} Minutes
             </span>
@@ -395,8 +412,6 @@ const CreateSession = () => {
             <ParticipantsBox participants={users} option={2} />
           </div>
         </div>
-
-
       </div>
 
       <div className="mt-auto w-full bottom-0">

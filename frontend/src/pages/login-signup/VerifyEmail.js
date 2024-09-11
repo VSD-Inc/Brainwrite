@@ -21,7 +21,6 @@ const VerifyEmail = () => {
   const [user, setUser] = useState(JSON.parse(localStorage.getItem("profile")));
   // useEffect(() => {
   //   // dispatch(verificationAndAuth(user, navigate));
-  //   //dispatch(checkUserAuth(user, navigate));
   // }, []);
   useEffect(() => {
     const verifyUser = async () => {
@@ -29,6 +28,7 @@ const VerifyEmail = () => {
         try {
           const data = await dispatch(checkVerification(user, navigate, true));
           if (data?.verified) {
+            console.log("Verified");
             navigate(routes.beginHere);
           }
         } catch (error) {
@@ -36,7 +36,7 @@ const VerifyEmail = () => {
         }
       }
     };
-    console.log("Gonna verify user");
+    // console.log("Gonna verify user");
     verifyUser();
   }, [dispatch, navigate, user]);
 
@@ -69,6 +69,7 @@ const VerifyEmail = () => {
 
   const sendCode = async () => {
     try {
+      console.log("Sending code. You are: ", user);
       const res = await dispatch(sendVerification(user));
       setMessage(res?.message || "Verification code sent.");
     } catch (error) {

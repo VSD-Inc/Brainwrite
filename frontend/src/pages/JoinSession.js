@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import BottomBar from "../components/BottomBar.jsx";
 import { joinRoom } from "../actions/rooms.js";
-import { checkUserAuth } from "../actions/auth.js";
+import { checkUserAuth, verificationAndAuth } from "../actions/auth.js";
 
 import { useDispatch } from "react-redux";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -40,7 +40,7 @@ const JoinSession = () => {
       navigate(routes.login);
     } else {
       if (user) {
-        checkAuthStatus();
+        dispatch(verificationAndAuth(navigate));
       }
     }
   }, []);

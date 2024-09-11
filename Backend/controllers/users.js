@@ -29,7 +29,9 @@ export const sendVerificationEmail = async (req, res) => {
   console.log("Sending email");
 
   const _id = req.userId;
+  console.log("User ID: ", _id);
   let foundUser = await User.findOne({ _id });
+  console.log("User: ", foundUser);
 
   if (!foundUser) {
     return res.status(404).json({ message: "User not found" });
@@ -188,12 +190,18 @@ export const checkVerification = async (req, res) => {
     let foundUser = await User.findOne({ _id });
 
     if (!foundUser) {
+      console.log("verification Success");
+
       return res
         .status(404)
         .json({ message: "User not found", verified: false });
     }
     if (foundUser.isVerified) {
+      console.log("verification Success");
       return res.status(200).json({ verified: true });
+    } else {
+      console.log("verification fail");
+      return res.status(200).json({ verified: false });
     }
   } catch (error) {
     console.log(error);
@@ -367,6 +375,7 @@ export const googleAuth = async (req, res) => {
       email: profile.email,
       password: hashedPassword,
       fullName: profile.name,
+      profilePhoto: profile.picture,
       googleId: profile.id, // Add Google ID to the user profile
       google: true,
       isVerified: true,

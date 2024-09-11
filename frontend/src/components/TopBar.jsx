@@ -76,7 +76,9 @@ function TopBar() {
     const checkAuthStatus = async () => {
       if (user) {
         console.log("Checking user auth");
-        const authenticated = await dispatch(checkUserAuth(user, navigate));
+        const authenticated = await dispatch(
+          checkUserAuth(user, navigate, true)
+        );
         setAuth(authenticated);
         console.log("Auth: ", authenticated);
       } else {

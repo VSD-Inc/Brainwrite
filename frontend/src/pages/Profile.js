@@ -9,7 +9,7 @@ import { LOGOUT } from "../constants/actionTypes.js";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { updateProfile } from "../actions/user.js";
-import { checkUserAuth } from "../actions/auth.js";
+import { checkUserAuth, verificationAndAuth } from "../actions/auth.js";
 
 const Profile = () => {
   const dispatch = useDispatch();
@@ -44,7 +44,7 @@ const Profile = () => {
       navigate(routes.login);
     } else {
       if (user) {
-        checkAuthStatus();
+        dispatch(verificationAndAuth(navigate));
       }
       setFullName(user.result.fullName);
       setCompanyName(user.result.companyName);

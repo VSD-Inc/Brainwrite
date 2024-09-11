@@ -6,6 +6,8 @@ import "flowbite";
 // import io from "socket.io-client";
 import { useDispatch } from "react-redux";
 import { checkAuth } from "../api/index.js";
+import { checkUserAuth, verificationAndAuth } from "../actions/auth.js";
+
 import { getParticipants } from "../actions/rooms.js";
 import socket from "../socket.js"; // Import the shared socket instance
 import * as routes from "../constants/routeNames.js";
@@ -101,7 +103,13 @@ const WaitingToStart = () => {
 
   // Fetch initial users in the room from backend
   useEffect(() => {
+    if (user) {
+      dispatch(verificationAndAuth(navigate));
+    } else {
+      navigate(routes.login);
+    }
     updateUsers();
+    dispatch(verificationAndAuth(user, navigate));
   }, []);
 
   return (

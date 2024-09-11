@@ -16,7 +16,14 @@ export const signin = (formData, navigate) => async (dispatch) => {
     dispatch({ type: AUTH, data });
     console.log("Signing in 4");
     if (!data?.isVerified) {
-      navigate(routes.verifyEmail);
+      const id = data._id;
+      try {
+        const response = await api.sendVerificationEmail(id);
+        navigate(routes.verifyEmail);
+      } catch (error) {
+        console.log(error);
+        navigate(routes.login);
+      }
     } else {
       navigate(routes.beginHere);
     }
@@ -37,7 +44,13 @@ const redirectLogin = async (navigate) => {
   const verifData = verifResponse?.data;
   console.log("Verification status: ", verifData);
   if (!verifData?.verified) {
-    navigate(routes.verifyEmail);
+    try {
+      const response = await api.sendVerificationEmail(id);
+      navigate(routes.verifyEmail);
+    } catch (error) {
+      console.log(error);
+      navigate(routes.login);
+    }
   } else {
     navigate(routes.beginHere);
   }
@@ -48,7 +61,14 @@ export const signup = (formData, navigate) => async (dispatch) => {
     const response = await api.signUp(formData);
     const data = response?.data;
     dispatch({ type: AUTH, data });
-    navigate(routes.verifyEmail);
+    const id = data._id;
+    try {
+      const response = await api.sendVerificationEmail(id);
+      navigate(routes.verifyEmail);
+    } catch (error) {
+      console.log(error);
+      navigate(routes.login);
+    }
   } catch (error) {
     console.log("Error in signup:", error);
     const errorMessage = error.response?.data?.message || error.message;
@@ -99,7 +119,7 @@ export const sendVerification = (userInfo, navigate) => async (dispatch) => {
   // console.log("Checking user auth");
   try {
     const id = userInfo?.result?._id;
-
+    console.log("Sending. ID: ", id);
     const response = await api.sendVerificationEmail(id);
     const data = response?.data;
     // console.log("User authenticated. ");
@@ -150,6 +170,8 @@ export const checkVerification =
       console.log("Verification status: ", data);
       if (!data?.verified) {
         if (!skipNavigate) {
+          dispatch({ type: LOGOUT });
+
           navigate(routes.login);
         }
       }
@@ -157,6 +179,8 @@ export const checkVerification =
     } catch (error) {
       console.log("Error during verification: ", error);
       if (!skipNavigate) {
+        dispatch({ type: LOGOUT });
+
         navigate(routes.login);
       }
     }
@@ -165,6 +189,7 @@ export const checkVerification =
 export const verificationAndAuth =
   (navigate, skipNavigate = false) =>
   async (dispatch) => {
+    console.log("Checking verification and auth");
     const user = JSON.parse(localStorage.getItem("profile"));
     if (!user) {
       if (!skipNavigate) {
@@ -176,28 +201,27 @@ export const verificationAndAuth =
       const response1 = await api.checkAuth();
     } catch (error) {
       console.log("User no longer authenticated:", error);
-      dispatch({ type: LOGOUT });
       if (!skipNavigate) {
+        dispatch({ type: LOGOUT });
+
         navigate(routes.login);
       }
       return false;
     }
-
+    console.log("Step 2");
     try {
       const response2 = await api.checkVerification(id);
       const data = response2?.data;
+      console.log("Verif data: ", data);
       if (!data?.verified) {
-        if (!skipNavigate) {
-          navigate(routes.login);
-        }
+        dispatch({ type: LOGOUT });
+
         navigate(routes.login);
       }
       return true;
     } catch (error) {
       console.log("Error during verification: ", error);
-      if (!skipNavigate) {
-        navigate(routes.login);
-      }
+      dispatch({ type: LOGOUT });
       navigate(routes.login);
     }
   };
