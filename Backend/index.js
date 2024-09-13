@@ -15,6 +15,9 @@ import http from "http";
 import fs from "fs";
 import setupSessionSocket from "./sockets/sessions.js"; // Import the socket setup
 
+import swaggerUi from "swagger-ui-express";
+import swaggerJsdoc from "swagger-jsdoc";
+
 dotenv.config();
 
 const app = express();
@@ -54,6 +57,29 @@ app.use("/room", roomRoutes);
 app.use("/session", sessionRoutes);
 
 setupSessionSocket(server);
+
+const swaggerOptions = {
+  definition: {
+    openapi: "3.0.0",
+    info: {
+      title: "Brainwrite API",
+      version: "1.0.0",
+      description: "API documentation for Brainwrite",
+    },
+    servers: [
+      {
+        url: `${process.env.BASE_URL}`,
+      },
+    ],
+  },
+  apis: ["./routes/*.js"], // Adjust this path to point to your route files
+};
+
+// Initialize swagger-jsdoc
+const swaggerDocs = swaggerJsdoc(swaggerOptions);
+
+// Serve Swagger UI
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocs));
 
 app.use((error, req, res, next) => {
   const msg =
