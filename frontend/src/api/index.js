@@ -76,3 +76,14 @@ export const getSavedRoom = (id, roomId) => {
 export const updateProfile = (id, formData) => {
   return API.patch(`user/${id}/updateProfile`, formData);
 };
+export const verifyCode = (id, formData) => {
+  return API.post(`user/${id}/verify-code`, formData);
+};
+export const sendVerificationEmail = (id) => {
+  return API.get(`user/${id}/send-verification-email`);
+};
+export const checkVerification = (id) => {
+  return API.get(`user/${id}/checkVerification`);
+};
+
+// const res = await axios.post("/user/verify-code", { token });

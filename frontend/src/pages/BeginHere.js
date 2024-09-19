@@ -6,7 +6,7 @@ import { useDispatch } from "react-redux";
 import BottomBar from "../components/BottomBar.jsx";
 import "./BeginHere.css";
 import { LOGOUT } from "../constants/actionTypes.js";
-import { checkUserAuth } from "../actions/auth.js";
+import { checkUserAuth, verificationAndAuth } from "../actions/auth.js";
 import { getAllSavedRooms } from "../actions/savedRooms.js";
 import * as routes from "../constants/routeNames.js";
 
@@ -70,12 +70,12 @@ const BeginHere = () => {
   const scrollTimeoutRefDesktop = useRef(null);
   const scrollTimeoutRefMobile = useRef(null);
 
-  const checkAuthStatus = async () => {
-    const authenticated = await dispatch(checkUserAuth(user, navigate));
-    if (!authenticated) {
-      navigate(routes.login);
-    }
-  };
+  // const checkAuthStatus = async () => {
+  //   const authenticated = await dispatch(checkUserAuth(user, navigate));
+  //   if (!authenticated) {
+  //     navigate(routes.login);
+  //   }
+  // };
 
   const updateSavedRooms = async () => {
     const unsortedData = await dispatch(getAllSavedRooms(user, navigate));
@@ -87,8 +87,9 @@ const BeginHere = () => {
       console.log("Sorted data: ", data);
       const formattedData = data.map((room) => {
         const jsDate = new Date(room.date);
-        const formattedDate = `${jsDate.getMonth() + 1
-          }/${jsDate.getDate()}/${jsDate.getFullYear()}`;
+        const formattedDate = `${
+          jsDate.getMonth() + 1
+        }/${jsDate.getDate()}/${jsDate.getFullYear()}`;
         return {
           title: room.sessionName,
           date: formattedDate,
@@ -108,7 +109,7 @@ const BeginHere = () => {
       navigate(routes.login);
     } else {
       if (user) {
-        checkAuthStatus();
+        dispatch(verificationAndAuth(navigate));
       }
       updateSavedRooms();
     }

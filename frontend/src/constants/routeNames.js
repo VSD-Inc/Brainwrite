@@ -16,6 +16,7 @@ export const beginHere = "/dashboard";
 export const sessionSettings = "/session/settings";
 export const waitingToStart = "/waitingToStart";
 export const feedbackForm = "/feedbackForm";
+export const verifyEmail = "/signup/verify";
 
 /*
 routes.landingpage

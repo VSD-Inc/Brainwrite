@@ -30,6 +30,7 @@ import FeedbackForm from "./pages/FeedbackForm.js";
 import * as routes from "./constants/routeNames.js";
 
 import reducers from "./reducers/index.js";
+import { RotateCwSquare } from "lucide-react";
 
 const App = () => {
   const [readyToTransformRef, scrollToReadyToTransform] = useScrollTo();
@@ -44,7 +45,6 @@ const App = () => {
             element={<LandingPage readyToTransformRef={readyToTransformRef} />}
           /> */}
           {/* <Route path={routes.VotingIntro} element={<VotingIntro />} /> */}
-          {/* <Route path="/verify-email" element={<VerifyEmail />} /> */}
           {/* <Route path="/signup-successful" element={<SignUpSuccesful />} /> */}
 
           <Route path={routes.landingpage} element={<LandingMain />} />
@@ -69,6 +69,7 @@ const App = () => {
           <Route path={routes.chrome} element={<Chrome />} />
           <Route path={routes.feedbackForm} element={<FeedbackForm />} />
           <Route path="*" element={<div>404 Not Found</div>} />
+          <Route path={routes.verifyEmail} element={<VerifyEmail />} />
         </Routes>
 
         {/* 
