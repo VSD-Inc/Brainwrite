@@ -290,7 +290,7 @@ const CreateSession = () => {
         {/* team question small/mobile */}
         <div className="flex mx-5 md:hidden items-center justify-center mb-5 mt-10">
           <input
-            className="text-base w-[335px] h-[48px] pl-3 text-left mx-auto placeholder-graybrown400  text-orange900 border-none rounded-lg"
+            className="text-base w-[335px] h-[48px] pl-3 text-left mx-auto placeholder-graybrown400  text-orange900 border-none rounded-lg focus:outline-none focus:ring-2 focus:ring-orange500"
             id="team-question"
             type="text"
             placeholder="Enter your question for the team..."
@@ -304,7 +304,7 @@ const CreateSession = () => {
           <div className="hidden md:flex justify-center items-center mt-0">
             <div>
               <input
-                className="border-2 border-none placeholder-graybrown400 text-orange900 text-base py-3 w-[60vw] pl-3 rounded-lg mr-6 text-left"
+                className="border-2 border-none placeholder-graybrown400 text-orange900 text-base py-3 w-[60vw] pl-3 rounded-lg mr-6 text-left focus:outline-none focus:ring-2 focus:ring-orange500"
                 id="team-question"
                 type="text"
                 placeholder="Enter your question for the team..."

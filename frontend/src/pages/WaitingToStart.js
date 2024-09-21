@@ -1,6 +1,6 @@
 /** @format */
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom"; // Import the useNavigate hook
 import "flowbite";
 // import io from "socket.io-client";
@@ -57,6 +57,8 @@ const ParticipantAvatar = ({ user, size = 10 }) => {
 };
 
 const WaitingToStart = () => {
+  const videoRef = useRef(null);
+
   const dispatch = useDispatch();
   const navigate = useNavigate(); // Initialize useNavigate
 
@@ -93,6 +95,14 @@ const WaitingToStart = () => {
     };
   }, [roomCode]);
 
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.play().catch((error) => {
+        console.error("Error attempting to play video: ", error);
+      });
+    }
+  }, []);
+
   const updateUsers = async () => {
     if (user && roomCode) {
       const participants = await dispatch(getParticipants(user, roomCode));
@@ -113,24 +123,34 @@ const WaitingToStart = () => {
   }, []);
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden flex flex-col items-center justify-center">
-      <img
+    <div className="min-h-screen w-full overflow-x-hidden flex flex-col items-center justify-center bg-profile">
+      {/* <img
         src="https://brainwrite-assets.s3.amazonaws.com/start-wav.svg"
         alt="Background"
         className="absolute inset-0 w-full h-full object-cover"
         loading="lazy"
-      />
+      /> */}
       <div className="relative flex-grow h-full w-full flex flex-col items-center justify-around max-h-[90vh] md:max-h-[80vh]">
         {/* participants box*/}
         <ParticipantsBox participants={users} />
 
         {/* logo, waiting, your ideas, tooltip */}
         <div className="flex flex-col items-center justify-center">
-          <img
+          {/* <img
             src="https://brainwrite-assets.s3.amazonaws.com/logo-orange.svg"
             alt="loading graphic"
             className="w-40"
-          />
+          /> */}
+          <div className="w-40 h-auto flex items-center justify-center">
+            <video ref={videoRef} autoPlay muted loop playsInline className="">
+              <source
+                src="https://brainwrite-assets.s3.amazonaws.com/waiting-animation.mp4"
+                type="video/mp4"
+              />
+              Your browser does not support the video tag.
+            </video>
+          </div>
+
           <h1 className="text-3xl font-normal mt-6 text-orange900">
             Waiting to start...
           </h1>
@@ -186,10 +206,10 @@ const WaitingToStart = () => {
         </div>
 
         <div className="">
-          <div className="min-w-[335px] max-w-[700px] bg-white rounded-xl p-3 mx-10">
+          <div className="min-w-[335px] max-w-[700px] rounded-xl p-3 mx-10 border-2 border-orange500">
             <div className="flex mx-5">
               <img
-                src="https://brainwrite-assets.s3.amazonaws.com/tiplightbulb.svg"
+                src="https://brainwrite-assets.s3.amazonaws.com/tiplightbulb-orange.svg"
                 alt="tip icon"
                 className="w-10 h-10 justify-center items-center"
               />
