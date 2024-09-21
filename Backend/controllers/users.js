@@ -43,8 +43,8 @@ export const sendVerificationEmail = async (req, res) => {
     return res.status(400).json({ message: "User is already verified" });
   }
 
-  const verificationCode = Math.floor(100000 + Math.random() * 900000); // Generate a 6-digit code
-  const verificationToken = crypto.randomBytes(32).toString("hex"); // Generate a token for the link
+  const verificationCode = Math.floor(100000 + Math.random() * 900000); //six digits
+  const verificationToken = crypto.randomBytes(32).toString("hex");
 
   foundUser.verificationCode = verificationCode;
   foundUser.verificationToken = verificationToken;
