@@ -86,7 +86,7 @@ const JoinSession = () => {
             <div className="mb-4">
               <div className="flex flex-col items-center">
                 <input
-                  className="appearance-none border-none rounded-lg w-[90vw] max-w-[400px] h-[50px] py-2 px-3 text-orange900 leading-tight font-medium placeholder-graybrown400"
+                  className="appearance-none border-none rounded-lg w-[90vw] max-w-[400px] h-[50px] py-2 px-3 text-orange900 leading-tight font-medium placeholder-graybrown400 focus:outline-none focus:ring-2 focus:ring-orange500"
                   id="roomCode"
                   type="text"
                   placeholder="Enter Session ID"
