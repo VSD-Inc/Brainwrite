@@ -29,6 +29,10 @@ const auth = async (req, res, next) => {
       // Custom JWT token
       decodedData = jwt.verify(token, process.env.TOKEN_KEY);
       req.userId = decodedData?.id;
+      // const user = await User.findById(req.userId);
+      // if (!user.verified) {
+      //   return res.status(401).json({ message: "Invalid Google access token" });
+      // }
     } else {
       if (token.startsWith("ya29.")) {
         // Google OAuth access token
@@ -82,10 +86,11 @@ const auth = async (req, res, next) => {
             user = new User({
               googleId: decodedData.sub,
               email: decodedData.email,
-              name: decodedData.name,
+              fullName: decodedData.name,
               given_name: decodedData.given_name,
               family_name: decodedData.family_name,
-              picture: decodedData.picture,
+              profilePhoto: decodedData.picture,
+              verified: true,
               // other fields...
             });
             await user.save();

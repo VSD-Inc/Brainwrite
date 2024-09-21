@@ -163,7 +163,7 @@ export const joinRoom = async (req, res) => {
 
   const _id = req.userId;
   console.log(req.body);
-  const roomCode = req.body.roomCode.toLowerCase();
+  const roomCode = req.body.roomCode.toLowerCase().replace(/\s+/g, "");
   console.log("Joining room:", roomCode);
 
   try {

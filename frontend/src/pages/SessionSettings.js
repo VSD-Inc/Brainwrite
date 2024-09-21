@@ -7,12 +7,18 @@ import Slider from "rc-slider";
 import "rc-slider/assets/index.css";
 import { useNavigate, useLocation } from "react-router-dom";
 import * as routes from "../constants/routeNames.js";
+import { checkUserAuth, verificationAndAuth } from "../actions/auth.js";
+import { useDispatch } from "react-redux";
+
 // import { isDragActive } from "framer-motion";
 
 const SessionSettings = () => {
+  const dispatch = useDispatch();
+
   const navigate = useNavigate();
   const location = useLocation();
   const OnLoadData = location.state?.OnLoadData;
+  const [user, setUser] = useState(JSON.parse(localStorage.getItem("profile")));
 
   const [votingMethodIsOpen, setVotingMethodIsOpen] = useState(false);
   const changeVotingMethodState = () => {
@@ -41,7 +47,9 @@ const SessionSettings = () => {
   //     setSettings(OnLoadData);
   //   }
   // }, [OnLoadData]);
-
+  useEffect(() => {
+    dispatch(verificationAndAuth(navigate));
+  }, []);
   const selectVotingMethod = (method) => {
     setSettings((prevSettings) => ({
       ...prevSettings,

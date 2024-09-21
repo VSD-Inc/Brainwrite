@@ -196,7 +196,9 @@ const DotVoting = () => {
   }, [allIdeas]);
 
   const [currentIndex, setCurrentIndex] = useState(0);
-  const ideasPerPage = Math.ceil(allIdeas.length / 3);
+  // const ideasPerPage = Math.ceil(allIdeas.length / 3);
+  const ideasPerPage = 10;
+
   const [ideas, setIdeas] = useState(allIdeas.slice(0, ideasPerPage));
 
   // track pages for previous and next page buttons
@@ -573,6 +575,7 @@ const DotVoting = () => {
           x={10}
           y={10}
           fontSize={14}
+          fontFamily="poppins"
           wrap="word"
           align="center"
           verticalAlign="middle"
@@ -891,7 +894,7 @@ const DotVoting = () => {
                             className="flex justify-between w-full rounded-lg shadow-md overflow-hidden"
                           >
                             <div className="w-full p-4 pr-6 bg-green100 z-20">
-                              <p className="text-sm text-graybrown900">
+                              <p className="text-sm text-graybrown900 font-poppins">
                                 {idea?.text}
                               </p>
                             </div>
@@ -943,7 +946,13 @@ const DotVoting = () => {
     setSubmitted(true);
   };
 
-  return (
+  return submitted ? (
+    <VotingIntro
+      preVote={false}
+      totalParticipants={totalParticipants}
+      submittedParticipants={submissionCount}
+    />
+  ) : (
     !isLoading && (
       // desktop medium screens view
       <div>

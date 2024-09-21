@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import BottomBar from "../components/BottomBar.jsx";
 import { useNavigate, useLocation } from "react-router-dom";
-import { checkUserAuth } from "../actions/auth.js";
+import { checkUserAuth, verificationAndAuth } from "../actions/auth.js";
 import { makeRoom, startRoom } from "../actions/rooms.js";
 import { useDispatch } from "react-redux";
 //import io from "socket.io-client";
@@ -11,6 +11,9 @@ import { getParticipants } from "../actions/rooms.js";
 import socket from "../socket.js"; // Import the shared socket instance
 import * as routes from "../constants/routeNames.js";
 import ParticipantsBox from "../components/ParticipantsBox.jsx";
+import "flowbite";
+import Slider from "rc-slider";
+import "rc-slider/assets/index.css";
 
 import _ from "lodash";
 const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
@@ -95,7 +98,7 @@ const CreateSession = () => {
       navigate(routes.login);
     } else {
       if (user) {
-        checkAuthStatus();
+        dispatch(verificationAndAuth(navigate));
       }
     }
   }, []);
@@ -181,6 +184,69 @@ const CreateSession = () => {
     }
   };
 
+  const [settings, setSettings] = useState(
+    OnLoadData
+      ? OnLoadData
+      : {
+          selectedVotingMethod: "Dot voting",
+          numberOfRounds: 7,
+          ideasPerRound: 3,
+          timePerRound: 5,
+          anonymity: false,
+        }
+  );
+
+  const handleChange = (name, value) => {
+    setSettings((prevSettings) => ({
+      ...prevSettings,
+      [name]: value,
+    }));
+  };
+
+  const toggleAnonymity = () => {
+    setSettings((prevSettings) => ({
+      ...prevSettings,
+      anonymity: !prevSettings.anonymity,
+    }));
+  };
+
+  const sliderStyle = {
+    trackStyle: [{ backgroundColor: "#E0752D", height: 8 }],
+    railStyle: { backgroundColor: "#F7D1B7", opacity: 10, height: 8 },
+    handleStyle: [
+      {
+        backgroundColor: "white",
+        opacity: 100,
+        borderColor: "#E0752D",
+        height: 16,
+        width: 16,
+        top: 6,
+      },
+    ],
+  };
+
+  // invite link
+  const [inviteLink, setInviteLink] = useState("");
+  const [showTooltip, setShowTooltip] = useState(false);
+
+  useEffect(() => {
+    if (roomCode) {
+      setInviteLink(`${window.location.origin}/join/${roomCode}`);
+    }
+  }, [roomCode]);
+
+  const copyInviteLink = () => {
+    navigator.clipboard
+      .writeText(inviteLink)
+      .then(() => {
+        setShowTooltip(true);
+        setTimeout(() => setShowTooltip(false), 1500); // Hide tooltip after 2 seconds
+      })
+      .catch((err) => {
+        console.error("Failed to copy: ", err);
+      });
+  };
+
   if (loading) {
     return <div>Loading...</div>; // Render a loading state
   }
@@ -196,11 +262,9 @@ const CreateSession = () => {
               onClick={backArrowPressed}
             />
           </div>
-          <div className="mt-4">
-            <ParticipantsBox participants={users} />
-          </div>
 
-          <div className="mr-5 md:mr-10 mt-28 hover:cursor-pointer">
+          {/* currently hidding the settings icon */}
+          <div className="hidden mr-5 md:mr-10 mt-28 hover:cursor-pointer">
             <img
               src="https://brainwrite-assets.s3.amazonaws.com/settings-icon-gray-createsession.svg"
               alt="settings"
@@ -209,8 +273,8 @@ const CreateSession = () => {
             />
           </div>
         </div>
-        <div className="flex-col justify-center items-center mt-4 sm:mt-0">
-          <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-graybrown400 mb-2 text-center">
+        <div className="flex-col justify-center items-center mt-2 md:mt-0">
+          <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-graybrown400 mb-2 text-center select-none">
             Session ID:
           </p>
           <h1 className="font-bold text-5xl md:text-6xl text-orange900 text-center">
@@ -223,105 +287,21 @@ const CreateSession = () => {
           />
         </div>
 
-        {/* medium screen deep/quick descriptions */}
-        {/* agile */}
-        <div className="mt-8 flex flex-col md:flex-row items-center justify-center">
-          <div
-            className={`flex flex-col items-center justify-center rounded-lg w-[293px] h-[100px] bg-${
-              presetSelection === 1
-                ? "white ring-[1.6px] ring-orange500"
-                : "white"
-            } hover:ring-[1.6px] active:ring-[2.4px] hover:ring-orange500 drop-shadow-custom hover:cursor-pointer`}
-            onClick={() => handlePresetSelection(1)}
-          >
-            <div className="flex items-center justify-center space-x-2">
-              <img
-                src="https://brainwrite-assets.s3.amazonaws.com/quickbrainwrite.svg"
-                alt="agile"
-                className="h-[24px]"
-              />
-              <p className="text-2xl font-medium ml-4">Agile</p>
-            </div>
-            <div className="flex-col justify-center items-center">
-              <p className="text-base font-medium mt-2 text-graybrown400">
-                2 minutes per round
-              </p>
-            </div>
-          </div>
-
-          {/* comprehensive */}
-          <div
-            className={`mt-4 md:mt-0 flex flex-col items-center justify-center rounded-lg hover:cursor-pointer w-[293px] h-[100px] ${
-              presetSelection === 2
-                ? "bg-white ring-[1.6px] ring-orange500"
-                : "bg-white"
-            } hover:ring-[1.6px] active:ring-[2.4px] hover:ring-orange500 drop-shadow-custom mx-3 hover:cursor-pointer`}
-            onClick={() => handlePresetSelection(2)}
-          >
-            <div className="flex items-center justify-center space-x-2">
-              <img
-                src="https://brainwrite-assets.s3.amazonaws.com/compre.svg"
-                alt="comprehensive"
-                className="h-[24px]"
-              />
-              <p className="text-2xl font-medium ml-4">Comprehensive</p>
-            </div>
-            <div className="flex-col justify-center items-center">
-              <p className="text-base font-medium mt-2 text-graybrown400">
-                5 minutes per round
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* customize */}
-        <div className="flex justify-center mt-8 group">
-          <button
-            className="flex text-base text-orange500 py-3 w-[250px] rounded-3xl font-medium justify-center items-center space-x-2 border hover:ring-1 hover:ring-orange500 border-orange500"
-            onClick={customizePressed}
-          >
-            <img
-              src="https://brainwrite-assets.s3.amazonaws.com/set-orange.svg"
-              alt="settings"
-              className="w-[18px] transition duration-300 ease-in-out group-hover:rotate-90"
-            />
-            <span>Customize</span>
-          </button>
-        </div>
-
         {/* team question small/mobile */}
-        <div className="flex mx-5 md:hidden items-center justify-center">
-          <div className="">
-            <div className="flex">
-              <input
-                className="text-base w-[335px] h-[48px] pl-3 mt-10 text-left mx-auto placeholder-graybrown400 text-orange900 border-none rounded-lg"
-                id="team-question"
-                type="text"
-                placeholder="Enter your question for the team..."
-                value={teamQuestion} // Controlled input
-                onChange={(e) => setTeamQuestion(e.target.value)} // Update state on change
-              ></input>
-            </div>
-
-            {/* start button small/mobile */}
-            <div className="flex justify-end">
-              <button
-                className="group bg-orange500 mt-5 rounded-full text-orange800 font-medium px-5 py-3 max-w-[80px] hover:cursor-pointer"
-                onClick={startPressed}
-              >
-                <img
-                  src="https://brainwrite-assets.s3.amazonaws.com/white-arrow.svg"
-                  alt="enter"
-                  className="w-[23px] transition duration-300 group-hover:translate-x-2"
-                />
-              </button>
-            </div>
-          </div>
+        <div className="flex mx-5 md:hidden items-center justify-center mb-5 mt-10">
+          <input
+            className="text-base w-[335px] h-[48px] pl-3 text-left mx-auto placeholder-graybrown400  text-orange900 border-none rounded-lg"
+            id="team-question"
+            type="text"
+            placeholder="Enter your question for the team..."
+            value={teamQuestion} // Controlled input
+            onChange={(e) => setTeamQuestion(e.target.value)} // Update state on change
+          ></input>
         </div>
 
         {/* team question medium */}
         <div>
-          <div className="hidden md:flex justify-center items-center mt-6">
+          <div className="hidden md:flex justify-center items-center mt-0">
             <div>
               <input
                 className="border-2 border-none placeholder-graybrown400 text-orange900 text-base py-3 w-[60vw] pl-3 rounded-lg mr-6 text-left"
@@ -348,7 +328,92 @@ const CreateSession = () => {
             </div>
           </div>
         </div>
+
+        {/* settings box */}
+        <div className="flex flex-col md:flex-row items-stretch justify-center mx-5 gap-4 select-none">
+          <div className="w-full h-full flex flex-col gap-4 rounded-2xl max-w-[600px] bg-white p-6">
+            <div className="flex justify-start bg-profile w-full rounded-lg px-3 py-3 relative">
+              <div className="flex gap-2">
+                <img
+                  src="https://brainwrite-assets.s3.amazonaws.com/session-link.svg"
+                  alt="session invite link"
+                  className="w-6 h-6 cursor-pointer"
+                />
+                <a
+                  onClick={copyInviteLink}
+                  className="text-base font-normal cursor-pointer"
+                >
+                  Invite Link
+                </a>
+              </div>
+              <div className="absolute right-1 top-1">
+                <button
+                  onClick={copyInviteLink}
+                  className="bg-white w-[72px] h-10 rounded-lg text-base font-orange900 hover:drop-shadow-custom relative"
+                >
+                  Copy
+                  <div
+                    className={`absolute -top-8 left-1/2 transform -translate-x-1/2 bg-orange500 text-white text-xs rounded py-1 px-2 whitespace-nowrap transition-opacity duration-500 ${
+                      showTooltip ? "opacity-100" : "opacity-0"
+                    }`}
+                  >
+                    Copied!
+                  </div>
+                </button>
+              </div>
+            </div>
+            <div className="flex justify-between items-center border-[1px] border-graybrown400 w-full rounded-lg p-3">
+              <h2>Anonymity</h2>
+              <label className="flex justify-between items-center">
+                <input
+                  type="checkbox"
+                  className="mr-5 appearance-none peer invisible"
+                  checked={settings.anonymity}
+                  onChange={toggleAnonymity}
+                ></input>
+                <span className="hover:cursor-pointer w-12 h-7 flex items-center flex-shrink-0  bg-graybrown200 rounded-full p-1 after:w-5 after:h-5 after:bg-white after:rounded-full after:shadow-md peer-checked:bg-orange500 duration-300 ease-in-out after:duration-300 peer-checked:after:translate-x-5"></span>
+              </label>
+            </div>
+
+            <div>
+              <label
+                htmlFor="timePerRound"
+                className="flex font-medium ml-1 text-base mb-2 select-none -mt-1"
+              >
+                Time per Round
+              </label>
+              <Slider
+                id="timePerRound"
+                min={1}
+                max={20}
+                value={settings.timePerRound}
+                onChange={(value) => handleChange("timePerRound", value)}
+                {...sliderStyle}
+              />
+            </div>
+            <span className="flex font-medium text-graybrown400 ml-1 text-base -mt-1 select-none">
+              {settings.timePerRound} Minutes
+            </span>
+          </div>
+          {/* start button small/mobile */}
+          <div className="flex md:hidden justify-end mx-5">
+            <button
+              className="group bg-orange500 rounded-full text-orange800 font-medium px-5 py-3 max-w-[80px] hover:cursor-pointer"
+              onClick={startPressed}
+            >
+              <img
+                src="https://brainwrite-assets.s3.amazonaws.com/white-arrow.svg"
+                alt="enter"
+                className="w-[23px] transition duration-300 group-hover:translate-x-2"
+              />
+            </button>
+          </div>
+          <div className="h-[260px] pb-5 mb-5 md:pb-0 md:mb-0">
+            <ParticipantsBox participants={users} option={2} />
+          </div>
+        </div>
       </div>
+
       <div className="mt-auto w-full bottom-0">
         <BottomBar />
       </div>
