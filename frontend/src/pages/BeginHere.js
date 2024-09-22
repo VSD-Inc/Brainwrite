@@ -326,14 +326,14 @@ const BeginHere = () => {
                 </div>
               </div>
             </div>
-            <div className="text-black w-full">
+            {/* <div className="text-black w-full">
               <h1>You've stumbled onto this site early!</h1>
               <h1>
                 {
                   "We are still building and testing, check back September 22nd :)"
                 }
               </h1>
-            </div>
+            </div> */}
           </div>
         </div>
 
