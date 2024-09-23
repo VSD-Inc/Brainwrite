@@ -26,7 +26,7 @@ import BuildOn from "./pages/BuildOn.js";
 import Chrome from "./pages/Chrome.js";
 import DotVoting from "./pages/productFlow/DotVoting.js";
 import FeedbackForm from "./pages/FeedbackForm.js";
-
+import PrivacyPolicy from "./pages/PrivacyPolicy.js";
 import * as routes from "./constants/routeNames.js";
 
 import reducers from "./reducers/index.js";
@@ -70,6 +70,7 @@ const App = () => {
           <Route path={routes.feedbackForm} element={<FeedbackForm />} />
           <Route path="*" element={<div>404 Not Found</div>} />
           <Route path={routes.verifyEmail} element={<VerifyEmail />} />
+          <Route path={routes.privacyPolicy} element={<PrivacyPolicy />} />
         </Routes>
 
         {/* 
