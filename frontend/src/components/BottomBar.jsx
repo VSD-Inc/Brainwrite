@@ -2,14 +2,28 @@
 
 // src/components/TopBar.js
 import React from "react";
-
+import { useNavigate } from "react-router-dom";
+import * as routes from "../constants/routeNames.js";
 function BottomBar() {
+  const navigate = useNavigate();
+  const privacyPolicyClicked = () => {
+    navigate(routes.privacyPolicy);
+  };
   return (
     <div className="bottom-bar">
       <div className="flex justify-between items-center px-8 py-8 md:py-6 w-full text-sm font-bold bg-orange900 drop-shadow-md">
-        <div className="os-semi-bold text-white text-[0.8rem]">
-          Brainwrite.io © 2024
+        <div className="flex flex-col">
+          <div className="os-semi-bold text-white text-[0.8rem]">
+            Brainwrite.io © 2024
+          </div>
         </div>
+        <div
+          className="text-white text-[0.8rem] cursor-pointer"
+          onClick={privacyPolicyClicked}
+        >
+          Privacy Policy
+        </div>
+
         <div className="flex items-center space-x-7 md:space-x-10">
           <div>
             <a
