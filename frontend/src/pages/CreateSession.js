@@ -231,7 +231,7 @@ const CreateSession = () => {
 
   useEffect(() => {
     if (roomCode) {
-      setInviteLink(`${window.location.origin}/join/${roomCode}`);
+      setInviteLink(`${window.location.origin}/join?roomcode=${roomCode}`);
     }
   }, [roomCode]);
 
@@ -343,7 +343,7 @@ const CreateSession = () => {
                   onClick={copyInviteLink}
                   className="text-base font-normal cursor-pointer"
                 >
-                  Invite Link
+                  {inviteLink}
                 </a>
               </div>
               <div className="absolute right-1 top-1">
