@@ -261,7 +261,7 @@ export const signin = async (req, res) => {
       try {
         // Call sendVerificationEmail with the new request object
         const res = await sendVerificationEmail(verificationReq, {
-          status: () => ({ json: () => {} }), // Mock response object
+          status: () => ({ json: () => { } }), // Mock response object
         });
         verificationSent = true;
       } catch (verificationError) {
@@ -317,7 +317,7 @@ export const signup = async (req, res) => {
     try {
       // Call sendVerificationEmail with the new request object
       const res = await sendVerificationEmail(verificationReq, {
-        status: () => ({ json: () => {} }), // Mock response object
+        status: () => ({ json: () => { } }), // Mock response object
       });
       verificationSent = true;
     } catch (verificationError) {
