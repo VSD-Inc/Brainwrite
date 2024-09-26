@@ -78,24 +78,30 @@ const VerifyEmail = () => {
   };
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <h1 className="mt-20">Email Verification</h1>
-      <div className="flex flex-col">
-        <label>
-          Enter verification code:
-          <input
-            type="text"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-          />
-        </label>
-        <button type="submit" onClick={handleCodeSubmit}>
-          Verify
-        </button>
-        <div className="hover: cursor-pointer" onClick={sendCode}>
-          Didn't get it? Resend.
+    <div className="flex flex-col items-center justify-center min-h-screen w-full px-5 overflow-x-hidden relative bg-profile">
+      <div className="flex flex-col w-full h-full bg-white items-start border-[0.6px] border-graybrown400 max-w-[520px] pb-12 rounded-lg">
+        <div className="px-5 w-full">
+          <h1 className="text-2xl font-normal mt-10 text-left">Check your email</h1>
         </div>
-        <div className="text-sm text-red-400">{message}</div>
+        <hr className="w-full h-[1px] bg-graybrown400 border-0 mt-2" />
+        <hr className="w-[208px] h-[1px] bg-orange500 border-0 -mt-[1px] ml-5" />
+        <div className="px-5 w-full">
+          <label className="text-left block mt-4 text-base mb-5 max-w-[360px]">
+            A 6-digit confirmation code has been sent to <span className="font-bold">rdowling@skidmore.edu</span>. Please enter the code below to verify your email address.</label>
+          <form onSubmit={handleCodeSubmit}>
+            <input
+              type="text"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              className="w-full mt-2 py-2 border border-graybrown400 rounded-lg placeholder-graybrown400 px-3 mb-5"
+              placeholder="Enter 6-digit code"
+            />
+          </form>
+          <div className="mt-3 text-orange900 text-left text-xs" >
+            Didn't receive a code? <br className="block md:hidden"></br><span onClick={sendCode} className="text-orange500 underline cursor-pointer">Click here to send code again</span>
+          </div>
+          <div className="text-sm text-red-400 mt-2 text-left">{message}</div>
+        </div>
       </div>
     </div>
   );
