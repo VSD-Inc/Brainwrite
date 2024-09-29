@@ -18,7 +18,7 @@ export const signin = (formData, navigate) => async (dispatch) => {
     if (!data?.isVerified) {
       const id = data._id;
       try {
-        const response = await api.sendVerificationEmail(id);
+        // const response = await api.sendVerificationEmail(id);
         navigate(routes.verifyEmail);
       } catch (error) {
         console.log(error);
@@ -45,7 +45,7 @@ const redirectLogin = async (navigate) => {
   console.log("Verification status: ", verifData);
   if (!verifData?.verified) {
     try {
-      const response = await api.sendVerificationEmail(id);
+      // const response = await api.sendVerificationEmail(id);
       navigate(routes.verifyEmail);
     } catch (error) {
       console.log(error);

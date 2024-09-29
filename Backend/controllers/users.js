@@ -63,71 +63,125 @@ export const sendVerificationEmail = async (req, res) => {
     to: email,
     subject: "Email Verification",
     html: `
-    <html>
-    <head>
-      <style>
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
-        body {
-          font-family: 'Poppins', sans-serif;
-          background-color: #F0B186;
-          color: #FFFFFF;
-          margin: 0;
-          padding: 20px;
-        }
-        .container {
-          font-family: 'Poppins', sans-serif;
-          font-weight: 600;
-          max-width: 100%;
-          margin: 0 auto;
-          background-color: #F0B186;
-          padding: 20px;
-          border-radius: 8px;
-          box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-        }
-        .code-box {
-          background-color: #f0f0f0;
-          border: 1px solid #ddd;
-          border-radius: 4px;
-          padding: 15px;
-          font-size: 24px;
-          font-weight: 600;
-          text-align: center;
-          margin: 20px 0;
-        }
-        .button {
-          display: inline-block;
-          background-color: #000000;
-          color: #FFFFFF;
-          padding: 15px 25px;
-          font-size: 16px;
-          font-weight: 600;
-          text-align: center;
-          text-decoration: none;
-          border-radius: 4px;
-          margin: 20px 0;
-          transition: background-color 0.3s;
-        }
-        .button:hover {
-          background-color: #333333;
-        }
-        /* Ensure that the color of the button text is white */
-        a.button {
-          color: #FFFFFF;
-        }
-      </style>
-    </head>
-    <body>
-      <div class="container">
-        <p>Your verification code is:</p>
-        <div class="code-box">${verificationCode}</div>
-        <p>Or click the button below to verify your email:</p>
-        <p><a href="${verificationLink}" class="button">Confirm your email</a></p>
+<html>
+<head>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400&display=swap'); /* Import Poppins font */
+    body {
+      font-family: 'Poppins', 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif; /* Use Poppins, with solid fallbacks */
+      background-color: #F6F4F3;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      background-color: #FFFFFF;
+      border: 0.6px solid #ABA5A1;
+      padding-bottom: 12px;
+      border-radius: 8px;
+    }
+    .header {
+      padding: 0 20px;
+    }
+    h1 {
+      font-size: 2rem;
+      font-weight: 400;
+      margin-top: 10px;
+      text-align: left;
+    }
+    .divider {
+      width: 100%;
+      height: 1px;
+      background-color: #ABA5A1;
+      margin-top: 10px;
+    }
+    .highlight {
+      width: 168px;
+      height: 1px;
+      background-color: #E0752D;
+      margin-left: 20px;
+      margin-top: -1px;
+    }
+    .content {
+      padding: 0 20px;
+      color: #000000;
+    }
+    .text {
+      margin-top: 16px;
+      font-size: 1rem;
+      text-align: left;
+      max-width: 380px;
+      color: #000000;
+    }
+    .code-box {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 1.5rem;
+      padding: 8px;
+      border: 1px solid #ABA5A1;
+      border-radius: 8px;
+    }
+    .action-text {
+      margin-top: 24px;
+      font-size: 1rem;
+      text-align: left;
+      color: #000000;
+    }
+    .highlight-text {
+      color: #E0752D;
+      font-weight: 600;
+    }
+    .button-container {
+      margin-top: 16px;
+      text-align: left;
+    }
+    .button {
+      display: inline-block;
+      background-color: #E0752D;
+      color: #FFFFFF;
+      border-radius: 8px;
+      font-size: 1rem;
+      padding: 16px;
+      text-decoration: none;
+      text-align: center;
+    }
+    .logo-container {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .logo {
+      max-width: 150px;
+    }
+  </style>
+</head>
+<body>
+  <div class="logo-container">
+    <img src="https://brainwrite-assets.s3.amazonaws.com/BW-Logo-plus-text.svg" alt="Brainwrite Logo" class="logo"/>
+  </div>
+  <div class="container">
+    <div class="header">
+      <h1>Almost Ready!</h1>
+    </div>
+    <div class="divider"></div>
+    <div class="highlight"></div>
+    <div class="content">
+      <p class="text">
+        To verify your email, please go back to the browser window where you began setting up your Brainwrite.io account and input this code:
+      </p>
+      <div class="code-box">${verificationCode}</div>
+      <div class="action-text">
+        <span class="highlight-text">Or</span> press the button below to activate your account faster:
       </div>
-    </body>
-    </html>
-  `,
+      <div class="button-container">
+        <a href="${verificationLink}" class="button">Confirm your email</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+`,
   };
-
   transporter.sendMail(mailOptions, (error, info) => {
     if (error) {
       console.error("Error sending email:", error);
