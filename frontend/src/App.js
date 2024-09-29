@@ -27,8 +27,8 @@ import Chrome from "./pages/Chrome.js";
 import DotVoting from "./pages/productFlow/DotVoting.js";
 import FeedbackForm from "./pages/FeedbackForm.js";
 import PrivacyPolicy from "./pages/PrivacyPolicy.js";
+import EmailHTML from "./pages/login-signup/EmailHTML.js";
 import * as routes from "./constants/routeNames.js";
-
 import reducers from "./reducers/index.js";
 import { RotateCwSquare } from "lucide-react";
 
@@ -46,7 +46,6 @@ const App = () => {
           /> */}
           {/* <Route path={routes.VotingIntro} element={<VotingIntro />} /> */}
           {/* <Route path="/signup-successful" element={<SignUpSuccesful />} /> */}
-
           <Route path={routes.landingpage} element={<LandingMain />} />
           <Route path={routes.profile} element={<Profile />} />
           <Route path={routes.beginHere} element={<BeginHere />} />
@@ -62,7 +61,6 @@ const App = () => {
             element={<VotingRandomSampling />}
           /> */}
           <Route path={routes.votingRandomSampling} element={<DotVoting />} />
-
           <Route path={routes.leaderboard} element={<Leaderboard />} />
           <Route path={`${routes.savedboard}/:id`} element={<SavedBoard />} />
           <Route path={routes.buildOn} element={<BuildOn />} />
@@ -71,8 +69,8 @@ const App = () => {
           <Route path="*" element={<div>404 Not Found</div>} />
           <Route path={routes.verifyEmail} element={<VerifyEmail />} />
           <Route path={routes.privacyPolicy} element={<PrivacyPolicy />} />
+          {/* <Route path={"EmailHTML"} element={<EmailHTML />} /> */}
         </Routes>
-
         {/* 
 
    Dear John, 
