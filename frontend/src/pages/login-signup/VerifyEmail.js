@@ -19,6 +19,8 @@ const VerifyEmail = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [user, setUser] = useState(JSON.parse(localStorage.getItem("profile")));
+  const [email, setEmail] = useState("");
+
   // useEffect(() => {
   //   // dispatch(verificationAndAuth(user, navigate));
   // }, []);
@@ -55,6 +57,11 @@ const VerifyEmail = () => {
 
     verifyEmailToken();
   }, [location, dispatch, user]);
+  useEffect(() => {
+    if (user?.result?.email) {
+      setEmail(user.result.email);
+    }
+  }, []);
 
   const handleCodeSubmit = async (e) => {
     e.preventDefault();
@@ -81,13 +88,18 @@ const VerifyEmail = () => {
     <div className="flex flex-col items-center justify-center min-h-screen w-full px-5 overflow-x-hidden relative bg-profile">
       <div className="flex flex-col w-full h-full bg-white items-start border-[0.6px] border-graybrown400 max-w-[520px] pb-12 rounded-lg">
         <div className="px-5 w-full">
-          <h1 className="text-2xl font-normal mt-10 text-left">Check your email</h1>
+          <h1 className="text-2xl font-normal mt-10 text-left">
+            Check your email
+          </h1>
         </div>
         <hr className="w-full h-[1px] bg-graybrown400 border-0 mt-2" />
         <hr className="w-[208px] h-[1px] bg-orange500 border-0 -mt-[1px] ml-5" />
         <div className="px-5 w-full">
           <label className="text-left block mt-4 text-base mb-5 max-w-[360px]">
-            A 6-digit confirmation code has been sent to <span className="font-bold">rdowling@skidmore.edu</span>. Please enter the code below to verify your email address.</label>
+            A 6-digit confirmation code has been sent to{" "}
+            <span className="font-bold">{email}</span>. Please enter the code
+            below to verify your email address.
+          </label>
           <form onSubmit={handleCodeSubmit}>
             <input
               type="text"
@@ -97,8 +109,14 @@ const VerifyEmail = () => {
               placeholder="Enter 6-digit code"
             />
           </form>
-          <div className="mt-3 text-orange900 text-left text-xs" >
-            Didn't receive a code? <br className="block md:hidden"></br><span onClick={sendCode} className="text-orange500 underline cursor-pointer">Click here to send code again</span>
+          <div className="mt-3 text-orange900 text-left text-xs">
+            Didn't receive a code? <br className="block md:hidden"></br>
+            <span
+              onClick={sendCode}
+              className="text-orange500 underline cursor-pointer"
+            >
+              Click here to send code again
+            </span>
           </div>
           <div className="text-sm text-red-400 mt-2 text-left">{message}</div>
         </div>
