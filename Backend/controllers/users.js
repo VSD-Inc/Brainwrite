@@ -61,7 +61,7 @@ export const sendVerificationEmail = async (req, res) => {
   const mailOptions = {
     from: `"Brainwrite Team" <no-reply@brainwrite.io>`, // Set the sender name and email
     to: email,
-    subject: "Email Verification",
+    subject: `${verificationCode} is your Verification Code`,
     html: `
 <html>
 <head>
