@@ -114,12 +114,16 @@ const Signup = () => {
   };
 
   const validatePassword = () => {
+    // Relax some restrictions for highly secure passwords (e.g., long length)
+    const isLong = formData.password.length >= 18;
+
     return (
-      passwordRequirements.hasUpperCase &&
-      passwordRequirements.hasLowerCase &&
-      passwordRequirements.hasNumber &&
-      passwordRequirements.hasSymbol &&
-      passwordRequirements.minLength
+      isLong || // Allow long passwords even if they miss a requirement
+      (passwordRequirements.hasUpperCase &&
+        passwordRequirements.hasLowerCase &&
+        passwordRequirements.hasNumber &&
+        passwordRequirements.hasSymbol &&
+        passwordRequirements.minLength)
     );
   };
 
@@ -290,25 +294,28 @@ const Signup = () => {
               <div
                 className={`h-2 rounded ${getPasswordStrengthColor(
                   passwordStrength
-                )} ${formData.password && formData.password != ""
-                  ? "block"
-                  : "hidden"
-                  }`}
+                )} ${
+                  formData.password && formData.password != ""
+                    ? "block"
+                    : "hidden"
+                }`}
                 style={{ width: `${(passwordStrength + 1) * 20}%` }}
               ></div>
               <p
-                className={`text-xs text-orange900 mt-1 ${formData.password && formData.password != ""
-                  ? "block"
-                  : "hidden"
-                  } `}
+                className={`text-xs text-orange900 mt-1 ${
+                  formData.password && formData.password != ""
+                    ? "block"
+                    : "hidden"
+                } `}
               >
                 {getPasswordStrengthLabel(passwordStrength)}
               </p>
               <ul
-                className={`text-xs text-orange900 mt-1 ${formData.password && formData.password != ""
-                  ? "block"
-                  : "hidden"
-                  }`}
+                className={`text-xs text-orange900 mt-1 ${
+                  formData.password && formData.password != ""
+                    ? "block"
+                    : "hidden"
+                }`}
               >
                 {!passwordRequirements.hasUpperCase && (
                   <li>At least one uppercase letter</li>
