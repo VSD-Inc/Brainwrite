@@ -208,9 +208,6 @@ export const verifyCode = async (req, res) => {
   if (foundUser.verificationExpires < Date.now()) {
     return res.status(400).json({ message: "Verification code expired" });
   }
-  console.log(code);
-  console.log(parseInt(code));
-  console.log(parseInt(foundUser.verificationCode));
 
   if (code && parseInt(code) === foundUser.verificationCode) {
     foundUser.isVerified = true;
