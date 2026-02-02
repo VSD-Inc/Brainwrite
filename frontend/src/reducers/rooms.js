@@ -9,12 +9,9 @@ const roomsReducer = (state = { roomsData: null }, action) => {
       localStorage.setItem("room", JSON.stringify({ ...action?.data }));
 
       return { ...state, roomsData: action?.data };
-      // case DELETEROOM:
-      return { ...state, authData: null };
-      localStorage.setItem("room", JSON.stringify({}));
-      localStorage.setItem("roomSettings", JSON.stringify({}));
     case SAVESETTINGS:
       localStorage.setItem("roomSettings", JSON.stringify({ ...action?.data }));
+      return { ...state, roomsData: action?.data };
 
     default:
       return state;

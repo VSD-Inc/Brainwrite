@@ -1,37 +1,34 @@
 /** @format */
 
 import React, { useEffect, useState } from "react";
-import * as routes from "../../constants/routeNames.js";
+
+const votingMethods = {
+  dotVoting: {
+    type: "Dot Voting: 3-2-1 Approach",
+    context:
+      "Your session facilitator has chosen weighted dot voting. Each participant will receive 6 dots: allocate 3 to your favorite idea, 2 to your second favorite, and 1 to your third favorite.",
+  },
+  randomSampling: {
+    type: "Random Sampling",
+    context:
+      "Each team member will evaluate a random selection of ideas on a scale from 1-7. At the end, top ideas will be presented in order.",
+  },
+};
 
 const VotingIntro = ({ preVote, totalParticipants, submittedParticipants }) => {
-  const votingMethods = {
-    dotVoting: {
-      type: "Dot Voting: 3-2-1 Approach",
-      context:
-        "Your session facilitator has chosen weighted dot voting. Each participant will receive 6 dots: allocate 3 to your favorite idea, 2 to your second favorite, and 1 to your third favorite.",
-    },
-    randomSampling: {
-      type: "Random Sampling",
-      context:
-        "Each team member will evaluate a random selection of ideas on a scale from 1-7. At the end, top ideas will be presented in order.",
-    },
-  };
-  const votingMethod = "Random Sampling";
+  const votingMethod = "randomSampling";
 
   const [percentage, setPercentage] = useState(0);
   const [method, setMethod] = useState(votingMethods.dotVoting);
 
   useEffect(() => {
     setPercentage((submittedParticipants / totalParticipants) * 100);
-    console.log("Percentage: ", percentage);
   }, [submittedParticipants, totalParticipants]);
 
   useEffect(() => {
     if (votingMethod) {
-      console.log("Setting method: ", votingMethod);
       setMethod(votingMethods[votingMethod]);
     }
-    console.log("Method: ", method);
   }, [votingMethod]);
 
   return (
