@@ -1,6 +1,6 @@
 /** @format */
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useDispatch } from "react-redux";
 import { getVoterIdeas } from "../../actions/sessions.js";
 import { checkUserAuth } from "../../actions/auth.js";
@@ -10,10 +10,6 @@ import { useNavigate } from "react-router-dom";
 import VotingIntro from "./VotingIntro.js";
 import socket from "../../socket.js"; // Import the shared socket instance
 import * as routes from "../../constants/routeNames.js";
-
-const serverUrl = `${process.env.REACT_APP_SERVER_BASE_URL}`;
-
-// const socket = io(serverUrl);
 
 const getColorClasses = (colorScheme) => {
   switch (colorScheme) {
@@ -73,8 +69,8 @@ const VotingCard = ({ idea, onVote, colorScheme = "green", selectedValue }) => {
                                 : "bg-white text-graybrown400 hover:text-white"
                             }
                             ${colors.hover} focus:outline-none focus:ring-2 ${
-                colors.focus
-              }`}
+                              colors.focus
+                            }`}
             >
               {value}
             </button>
@@ -102,7 +98,7 @@ const VotingRandomSampling = () => {
   const navigate = useNavigate();
   const [userId, setUserId] = useState("");
 
-  const [user, setUser] = useState(JSON.parse(localStorage.getItem("profile")));
+  const [user] = useState(JSON.parse(localStorage.getItem("profile")));
   const [votedCards, setVotedCards] = useState([]);
 
   const [voterIdeas, setVoterIdeas] = useState([]);
@@ -112,28 +108,26 @@ const VotingRandomSampling = () => {
 
   const [submitted, setSubmitted] = useState(false);
 
-  const [roomCode, setRoomCode] = useState(
-    JSON.parse(localStorage.getItem("room"))?.roomCode
+  const [roomCode] = useState(
+    JSON.parse(localStorage.getItem("room"))?.roomCode,
   );
-  const checkAuthStatus = async () => {
+  const checkAuthStatus = useCallback(async () => {
     console.log("Checking user auth");
     const authenticated = await dispatch(checkUserAuth(user, navigate));
     if (!authenticated) {
       console.log("Not authenticated");
       navigate(routes.login);
     }
-  };
+  }, [dispatch, navigate, user]);
 
   useEffect(() => {
     if (!user) {
       console.log(!user);
       navigate(routes.login);
     } else {
-      if (user) {
-        checkAuthStatus();
-      }
+      checkAuthStatus();
     }
-  }, []);
+  }, [checkAuthStatus, navigate, user]);
 
   useEffect(() => {
     // Fetch initial ideas when component mounts
@@ -148,12 +142,12 @@ const VotingRandomSampling = () => {
     }
     setUserId(user?.result._id);
     socket.on("userSubmittedVotes", (data) => {
-      if (data.socketRoomCode == roomCode) {
+      if (data.socketRoomCode === roomCode) {
         setSubmissionCount(data.submissionCount);
       }
     });
     socket.on("voteComplete", ({ socketRoomCode }) => {
-      socketRoomCode == roomCode && navigate(routes.leaderboard);
+      socketRoomCode === roomCode && navigate(routes.leaderboard);
     });
 
     // socket.onAny((eventName, ...args) => {
@@ -164,7 +158,7 @@ const VotingRandomSampling = () => {
       socket.off("userSubmittedVotes");
       socket.off("voteComplete");
     };
-  }, [navigate, roomCode, user, userId]);
+  }, [navigate, roomCode, user]);
 
   //   useEffect(() => {
   //     socket.on("connect", () => {
@@ -177,8 +171,8 @@ const VotingRandomSampling = () => {
       navigate(routes.login);
     }
     setUserId(user?.result._id);
-  }, [user]);
-  const getVoterInfo = async () => {
+  }, [navigate, user]);
+  const getVoterInfo = useCallback(async () => {
     const data = await dispatch(getVoterIdeas(user, navigate));
     if (data) {
       setVoterIdeas(data.voterIdeas);
@@ -187,20 +181,20 @@ const VotingRandomSampling = () => {
         setSubmitted(true);
       }
       setSubmissionCount(data.submissionCount);
+      console.log("Voter data received: ", data);
     }
-    console.log("Voter data received: ", voterIdeas);
-  };
+  }, [dispatch, navigate, user]);
 
   useEffect(() => {
     console.log("voterIdeas: ", voterIdeas);
-    if (voterIdeas && voterIdeas != {}) {
+    if (Array.isArray(voterIdeas) && voterIdeas.length > 0) {
       const ideaList = voterIdeas.map((i) => {
         return i.ideaText;
       });
       setIdeas(ideaList);
     } else {
+      setIdeas([]);
     }
-    console.log(ideas);
   }, [voterIdeas]);
 
   useEffect(() => {
@@ -208,12 +202,12 @@ const VotingRandomSampling = () => {
       navigate(routes.login);
     }
     getVoterInfo();
-  }, []);
+  }, [getVoterInfo, navigate, user]);
   useEffect(() => {
     console.log("voted cards:", votedCards);
-    const allVoted = votedCards.length == ideas.length;
+    const allVoted = votedCards.length === ideas.length;
     setAllVoted(allVoted);
-  }, [votedCards]);
+  }, [ideas, votedCards]);
 
   const [currentPage, setCurrentPage] = useState(0);
   const ideasPerPage = 6;
@@ -233,7 +227,7 @@ const VotingRandomSampling = () => {
   const pageCount = Math.ceil(ideas.length / ideasPerPage);
   const currentIdeas = ideas.slice(
     currentPage * ideasPerPage,
-    (currentPage + 1) * ideasPerPage
+    (currentPage + 1) * ideasPerPage,
   );
 
   const goToPreviousPage = () => {
