@@ -9,7 +9,7 @@
 #     echo "Nginx failed to start. Exiting."
 #     exit 1
 #   fi
-
+#empty commit
 #   # Obtain initial certificates using Certbot (using staging for testing)
 #   echo "Requesting certificates from Let's Encrypt (staging)..."
 #   certbot certonly --webroot -w /usr/share/nginx/html -d brainwrite.io -d www.brainwrite.io --non-interactive --agree-tos -m vesidious@gmail.com --staging
