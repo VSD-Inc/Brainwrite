@@ -169,18 +169,18 @@ const getUserChains = async (req, res) => {
     // Find the user's idea chains
     // console.log("participants: ", session.participants);
     const participantsArray = Array.from(session.participants.values());
+    const sentIdeaChainsList = session.sentIdeaChains || [];
 
     const userCurrentChains = participantsArray.map((p) => {
       const email = p.email;
       const u_id = p.id;
-      const sentIdeaChains = session.sentIdeaChains.find(
+      const sentIdeaChains = sentIdeaChainsList.find(
         (sc) => sc.userId.toString() === u_id.toString()
       );
-      const userChainIDs = sentIdeaChains.ideaChains.map((c) => {
+      const ideaChains = sentIdeaChains?.ideaChains ?? [];
+      const userChainIDs = ideaChains.map((c) => {
         const c_id = c._id.toString();
-        // Return only the last two characters of c_id
         return c_id.slice(-2);
-        // const c_u_id = session.
       });
       return { email, userChainIDs };
     });

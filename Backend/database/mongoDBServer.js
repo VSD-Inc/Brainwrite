@@ -10,7 +10,9 @@ const password = process.env.DB_PASSWORD;
 const cluster = process.env.DB_CLUSTER;
 const dbName = process.env.DB_NAME;
 
-const uri = `mongodb+srv://${username}:${password}@${cluster}/${dbName}?retryWrites=true&w=majority`;
+const uri =
+  process.env.MONGO_URI ||
+  `mongodb+srv://${username}:${password}@${cluster}/${dbName}?retryWrites=true&w=majority`;
 
 async function connect() {
   try {

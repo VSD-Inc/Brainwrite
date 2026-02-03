@@ -31,6 +31,9 @@ export const openRoom = async (req, res) => {
 
   try {
     const userInfo = await User.findOne({ _id });
+    if (!userInfo) {
+      return res.status(404).json({ message: "User not found" });
+    }
     const email = userInfo.email;
     const fullName = userInfo.fullName;
     const profilePhoto = userInfo.profilePhoto;
@@ -162,8 +165,11 @@ export const joinRoom = async (req, res) => {
   }
 
   const _id = req.userId;
-  console.log(req.body);
-  const roomCode = req.body.roomCode.toLowerCase().replace(/\s+/g, "");
+  const rawRoomCode = req.body?.roomCode;
+  if (!rawRoomCode || typeof rawRoomCode !== "string") {
+    return res.status(400).json({ message: "Room code is required" });
+  }
+  const roomCode = rawRoomCode.toLowerCase().replace(/\s+/g, "");
   console.log("Joining room:", roomCode);
 
   try {

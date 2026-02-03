@@ -263,6 +263,12 @@ export const checkVerification = async (req, res) => {
 export const signin = async (req, res) => {
   //console.log(req.body);
   const { email, password } = req.body;
+  if (!process.env.TOKEN_KEY) {
+    console.error("Missing TOKEN_KEY env var");
+    return res
+      .status(500)
+      .json({ message: "Server misconfigured: TOKEN_KEY missing" });
+  }
   try {
     //console.log("here 1");
     const foundUser = await User.findOne({ email });
@@ -331,6 +337,7 @@ export const signin = async (req, res) => {
       isVerified: foundUser.isVerified,
     });
   } catch (error) {
+    console.error("Signin error:", error);
     res.status(500).json({ message: "Internal server error." });
   }
 };
@@ -338,6 +345,12 @@ export const signin = async (req, res) => {
 export const signup = async (req, res) => {
   console.log("Signup called!");
   const { email, password, fullName } = req.body;
+  if (!process.env.TOKEN_KEY) {
+    console.error("Missing TOKEN_KEY env var");
+    return res
+      .status(500)
+      .json({ message: "Server misconfigured: TOKEN_KEY missing" });
+  }
   console.log(req.body);
   try {
     const foundUser = await User.findOne({ email });
@@ -384,7 +397,7 @@ export const signup = async (req, res) => {
         : undefined,
     });
   } catch (error) {
-    console.log(error);
+    console.error("Signup error:", error);
     res.status(500).json({ message: "Internal server error." });
   }
 };
@@ -449,7 +462,10 @@ export const getAllSavedRooms = async (req, res) => {
 
   try {
     const userInfo = await User.findOne({ _id });
-    const savedRooms = userInfo?.savedRooms;
+    if (!userInfo) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    const savedRooms = userInfo.savedRooms || [];
     const roomData = await Promise.all(
       savedRooms.map(async (room) => {
         const sessionName = await getRoomName(room.roomId);

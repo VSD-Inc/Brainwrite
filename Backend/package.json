@@ -6,6 +6,8 @@
   "type": "module",
   "scripts": {
     "start": "nodemon index.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "docker:build": "docker build -t vesidious/brainwrite-backend:latest -f Backend/Dockerfile ../Backend",
     "docker:start": "npm run docker:build && npm run docker:run",
     "docker:run": "docker run -d -p 4000:4000 --name backend-app-container -e DB_PASSWORD='${{secrets.MONGO_PASSWORD}}' vesidious/brainwrite-backend:latest"
@@ -40,5 +42,10 @@
     "socket.io": "^4.7.5",
     "swagger-jsdoc": "^6.2.8",
     "swagger-ui-express": "^5.0.1"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^11.0.1",
+    "supertest": "^7.2.2",
+    "vitest": "^4.0.18"
   }
 }

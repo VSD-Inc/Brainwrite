@@ -1,70 +1,81 @@
-# Getting Started with Create React App
+# Brainwrite Frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+React SPA for Brainwrite. Manages the session flow: create/join, lobby, idea rounds, voting, and leaderboard.
 
-## Available Scripts
+## Tech Stack
 
-In the project directory, you can run:
+- **Create React App** – Build tooling
+- **React 18** – UI
+- **Redux Toolkit** – Global state (auth, rooms, sessions)
+- **React Router** – Routes
+- **Socket.IO client** – Real-time sync with backend
+- **Tailwind CSS** – Styling
+- **Flowbite** – UI components
 
-### `npm start`
+## Scripts
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+| Command         | Description                                                  |
+| --------------- | ------------------------------------------------------------ |
+| `npm start`     | Dev server at [http://localhost:3000](http://localhost:3000) |
+| `npm run build` | Production build                                             |
+| `npm test`      | Test runner                                                  |
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Environment Variables
 
-### `npm test`
+Create a `.env` file in `frontend/` (or `.env.local`):
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```
+REACT_APP_NODE_ENV=development
+REACT_APP_LOCAL_BASE_URL=http://localhost:4000
+REACT_APP_SERVER_BASE_URL=http://localhost:4000
+```
 
-### `npm run build`
+For production, set `REACT_APP_SERVER_BASE_URL` to your backend URL (e.g. `https://api.brainwrite.io`).
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Project Structure
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+```
+frontend/
+├── public/           # Static assets, index.html
+├── src/
+│   ├── actions/      # Redux async actions (auth, rooms, sessions, etc.)
+│   ├── api/          # Axios / API helpers
+│   ├── components/   # TopBar, BottomBar, ParticipantsBox
+│   ├── constants/    # routeNames, actionTypes
+│   ├── hooks/        # useScrollTo, etc.
+│   ├── pages/        # Route components
+│   │   ├── emailList/     # Landing, signup flow
+│   │   ├── login-signup/  # Login, Signup, VerifyEmail
+│   │   └── productFlow/   # MainFlow, DotVoting, Leaderboard, SavedBoard
+│   ├── reducers/     # Redux reducers
+│   ├── App.js        # Router, routes
+│   ├── socket.js     # Socket.IO client instance
+│   └── index.js      # Entry point
+└── package.json
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Routes (from `routeNames.js`)
 
-### `npm run eject`
+| Path                   | Page                                  |
+| ---------------------- | ------------------------------------- |
+| `/`                    | Landing                               |
+| `/signin`              | Login                                 |
+| `/signup`              | Signup                                |
+| `/dashboard`           | BeginHere (saved boards, create/join) |
+| `/create`              | Create session                        |
+| `/join`                | Join by room code                     |
+| `/waitingToStart`      | Lobby                                 |
+| `/session`             | MainFlow (idea rounds)                |
+| `/session/vote`        | DotVoting                             |
+| `/session/leaderboard` | Leaderboard                           |
+| `/board/:id`           | SavedBoard                            |
+| `/profile`             | Profile                               |
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## Docker
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+```bash
+npm run docker:build
+npm run docker:run
+```
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Runs nginx serving the built app on port 80/443.
